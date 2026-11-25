@@ -78,10 +78,40 @@ export function HeroLogo() {
   )
 }
 
-export function HeroTextTitle({ className }: { className?: string }) {
+const TITLE = "The Hunt"
+
+/** Letters rise one by one from behind a gold line that draws across, then the line fades away. */
+export function HeroTextTitle({ className, delay = 0.5 }: { className?: string; delay?: number }) {
+  const reduce = useReducedMotion()
+  const letters = TITLE.split("")
   return (
-    <h1 id="l6-title" className={cn("font-sans text-4xl font-black uppercase leading-none tracking-[0.18em] text-[var(--l6-cream)] sm:text-6xl sm:tracking-[0.22em]", className)}>
-      The Hunt
+    <h1
+      id="l6-title"
+      aria-label={TITLE}
+      className={cn("relative font-sans text-4xl font-black uppercase leading-none tracking-[0.18em] text-[var(--l6-cream)] sm:text-6xl sm:tracking-[0.22em]", className)}
+    >
+      <span aria-hidden="true" className="inline-flex overflow-hidden pb-[0.08em] pt-[0.12em]">
+        {letters.map((ch, i) => (
+          <motion.span
+            key={i}
+            className="inline-block"
+            initial={reduce ? { opacity: 0 } : { y: "110%", opacity: 0, rotate: 6 }}
+            animate={{ y: "0%", opacity: 1, rotate: 0 }}
+            transition={{ duration: reduce ? 0.3 : 0.9, delay: reduce ? delay : delay + 0.25 + i * 0.06, ease: EASE }}
+          >
+            {ch === " " ? "\u00a0" : ch}
+          </motion.span>
+        ))}
+      </span>
+      {!reduce && (
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-transparent via-[var(--l6-gold)] to-transparent"
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
+          transition={{ duration: 1.8, delay, times: [0, 0.35, 1], ease: EASE }}
+        />
+      )}
     </h1>
   )
 }

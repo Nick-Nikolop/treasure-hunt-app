@@ -30,11 +30,12 @@ export const EV = {
   landing6Cta: "landing6.cta", // props: { where: "hero" | "topbar" | "join" | "menu", target }
   landing6Hunt: "landing6.hunt", // props: { hunt: "carnival" | "pythea" | "next", where: "banner" | "chooser", action: "open" | "standings" | "locked" }
   landing6Social: "landing6.social", // props: { network: "instagram" | "tiktok" | "facebook" | "email" }
+  landing6Film: "landing6.film", // «Το TheHunt επιστρέφει» film; props: { action: "open" | "pause" | "mute" | "unmute" | "complete" | "replay" | "cta" | "close", at?: seconds, finished? }
   landing6Menu: "landing6.menu", // mobile menu; props: { action: "open" | "close" }
   // /themissingcrown carnival hunt home
-  crownCta: "crown.cta", // props: { where: "hero" | "steps" | "story" | "band" | "teams", target }
+  crownCta: "crown.cta", // props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target }
   crownFaq: "crown.faq", // props: { question, action: "open" | "close" } (never the search text)
-  crownFont: "crown.font", // design-review font picker; props: { font }
+  crownFont: "crown.font", // retired with the design-review font picker; kept so old journeys still read. props: { font }
   crownSocial: "crown.social", // props: { network: "instagram" | "tiktok" | "facebook" | "email" }
   // /ar-lab image recognition tech demo
   arTargetCreate: "ar.target_create", // props: { quality: "good" | "ok" | "poor", features }

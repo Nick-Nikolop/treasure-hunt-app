@@ -1,30 +1,163 @@
+import { BookOpen, Crown, Drama, Eye, Flag, Hourglass, KeyRound, Lock, MapPinned, Megaphone, MessagesSquare, Trophy, Users, type LucideIcon } from "lucide-react"
+
 export const CROWN = "/themissingcrown"
 /** The first step of the hunt: the poster cipher. */
 export const START = "/carnival-intro"
 
-export const STEPS = [
+export const PRIZE_NOTE = "* Συνολικό έπαθλο. Οι όροι και ο τρόπος που μοιράζεται ανακοινώνονται σύντομα."
+
+export const HERO_IMAGE = {
+  src: "/crown/crown-hero-hd.webp",
+  alt: "Χρυσό στέμμα με κόκκινες πέτρες και μαργαριτάρια πάνω σε βυσσινί βελούδο",
+}
+
+interface Point {
+  icon: LucideIcon
+  title: string
+  body: string
+}
+
+/** The four promises on the torn paper strip under the hero, two lines each. `mark` = prize asterisk. */
+export const TRUST: { icon: LucideIcon; lines: [string, string]; mark?: boolean }[] = [
+  { icon: Drama, lines: ["Σε συνεργασία με το", "Καλαματιανό Καρναβάλι"] },
+  { icon: Trophy, lines: ["Συνολικό", "έπαθλο 1.000 €"], mark: true },
+  { icon: Hourglass, lines: ["Το κυνήγι έχει", "διάρκεια 3 εβδομάδες"] },
+  { icon: MapPinned, lines: ["Με σκηνικό όλη", "την Καλαμάτα"] },
+]
+
+export interface Showpiece {
+  title: string
+  body: string
+  image: string
+  alt: string
+  position?: string
+  badge?: { label: string; solid?: boolean }
+}
+
+export const TREASURE: Showpiece[] = [
   {
-    title: "Φτιάξε την ομάδα σου",
-    body: "Μάζεψε την παρέα σου και δώσε όνομα στην ομάδα. Θα ψάξετε μαζί, θα λύσετε μαζί και θα φτάσετε μαζί ως το τέλος.",
-    image: "/landing/step-team.png",
-    alt: "Παρέα φίλων με χειμωνιάτικα ρούχα κοιτά μαζί έναν χάρτη και ένα κινητό σε πλακόστρωτο στενό τη νύχτα",
-    position: "object-[52%_45%]",
-  },
-  {
-    title: "Λύσε τους γρίφους",
-    body: "Κάθε γρίφος σε στέλνει σε ένα πραγματικό σημείο της Καλαμάτας. Πόσοι είναι; Θα το μάθεις μόνο αν παίξεις.",
-    image: "/landing/step-riddle.png",
-    alt: "Γυναικεία χέρια κρατούν παπύρο με τον γρίφο «Η Πύλη των Δύο Φρουρών» σε πλακόστρωτο στενό τη νύχτα",
-    position: "object-[52%_45%]",
-  },
-  {
-    title: "Φέρε πίσω το στέμμα",
-    body: "Ακολούθησε τα ίχνη ως το τέλος και κέρδισε το έπαθλο.",
+    title: "Το στέμμα",
+    body: "Ανήκει στην Ιζαμπώ, την πριγκίπισσα που γεννήθηκε στο κάστρο της πόλης. Στη δική μας εκδοχή της ιστορίας της το στέμμα χάθηκε, και όλα τα ίχνη οδηγούν σε αυτό.",
     image: "/crown/crown-velvet.webp",
     alt: "Χρυσό στέμμα με κόκκινες πέτρες πάνω σε βελούδο, μέσα σε παλιό ξύλινο σεντούκι",
     position: "object-[68%_50%]",
   },
+  {
+    title: "Το έπαθλο",
+    body: "Συνολικό έπαθλο 1.000 €* για τις νικητήριες ομάδες. Λύσε τους γρίφους με την ομάδα σου και ακολούθησε τα ίχνη ως το τέλος της διαδρομής.",
+    image: "/landing/mission-carnival.webp",
+    alt: "Σφραγισμένος φάκελος με κόκκινο βουλοκέρι TH δίπλα σε χρυσή καρναβαλική μάσκα",
+    position: "object-[50%_60%]",
+  },
+]
+
+export const STEPS = [
+  {
+    title: "Κάνε εγγραφή",
+    body: "Φτιάξε τον λογαριασμό σου στο The Hunt για να μπεις στο κυνήγι. Για τις καρναβαλικές ομάδες η συμμετοχή είναι δωρεάν.",
+    image: "/crown/step-phone.webp",
+    alt: "Χέρι κρατά ένα κινητό με το χρυσό σήμα TH του The Hunt στην οθόνη, σε πλακόστρωτο στενό τη νύχτα",
+    position: "object-[50%_50%]",
+  },
+  {
+    title: "Φτιάξε την ομάδα σου",
+    body: "Μάζεψε την παρέα σου και δώσε όνομα στην ομάδα. Θα ψάξετε μαζί, θα λύσετε μαζί και θα φτάσετε μαζί ως το τέλος.",
+    image: "/crown/step-crew.webp",
+    alt: "Πέντε φίλοι με χειμωνιάτικα ρούχα κοιτούν μαζί έναν χάρτη και ένα κινητό σε ηλιόλουστη πλατεία της πόλης",
+    position: "object-[50%_50%]",
+  },
+  {
+    title: "Λύσε τους γρίφους",
+    body: "Κάθε γρίφος σε στέλνει σε ένα πραγματικό σημείο της Καλαμάτας. Πόσοι είναι; Θα το μάθεις μόνο αν παίξεις.",
+    image: "/crown/step-riddle.webp",
+    alt: "Χέρια σκυμμένα πάνω από έναν παλιό χάρτη, με ένα δάχτυλο να δείχνει το σημαδεμένο σημείο στο τέλος μιας διακεκομμένης διαδρομής",
+    position: "object-[50%_100%]",
+  },
 ] as const
+
+/** Decorative backdrop of the whole band: the coins sit on its right half, the left is bare velvet for the text. */
+export const CHANCE_IMAGE = "/crown/chance-coins-florin.webp"
+
+export const CHANCE: Point[] = [
+  {
+    icon: Eye,
+    title: "Παρατήρηση, λογική, συνεργασία",
+    body: "Άλλος προσέχει τις λεπτομέρειες, άλλος ξέρει την πόλη, άλλος λύνει τους γρίφους. Στην ομάδα όλοι έχουν ρόλο.",
+  },
+  {
+    icon: BookOpen,
+    title: "Δεν χρειάζεται να ξέρεις την ιστορία",
+    body: "Ό,τι χρειάζεσαι θα το βρεις στον δρόμο. Αν ξέρεις ήδη την Ιζαμπώ, θα δεις μια εναλλακτική εκδοχή της ιστορίας της.",
+  },
+  {
+    icon: Users,
+    title: "Παίζεις με την παρέα σου",
+    body: "Το χαμένο στέμμα είναι φτιαγμένο για ομάδες. Όσο περισσότερα μάτια κοιτάζουν, τόσο λιγότερα στοιχεία ξεφεύγουν.",
+  },
+  {
+    icon: MessagesSquare,
+    title: "Μια κοινότητα δίπλα σου",
+    body: "Στα social μας ανακοινώνουμε τα νέα και τα στοιχεία. Εκεί θα βρεις κι άλλους κυνηγούς.",
+  },
+]
+
+/** Decorative backdrop of every experience card: an engraved map of the Peloponnese. */
+export const EXPERIENCE_MAP = "/crown/map-peloponnese.webp"
+
+export const EXPERIENCE: Point[] = [
+  {
+    icon: KeyRound,
+    title: "Η δυσκολία ανεβαίνει",
+    body: "Οι πρώτοι γρίφοι λύνονται εύκολα, όμως η πρόκληση μεγαλώνει σε κάθε βήμα. Κάθε λύση σε φέρνει πιο κοντά στον θησαυρό.",
+  },
+  {
+    icon: Users,
+    title: "Ένα παιχνίδι για ομάδες",
+    body: "Μάζεψε την παρέα σου και μοιράστε τους ρόλους. Όσο περισσότερα μάτια κοιτάζουν, τόσο λιγότερα στοιχεία ξεφεύγουν.",
+  },
+  {
+    icon: Crown,
+    title: "Ένας αληθινός θησαυρός",
+    body: "Στο τέλος της διαδρομής περιμένει το χαμένο στέμμα της Ιζαμπώ, μαζί με συνολικό έπαθλο 1.000 €* για τις νικητήριες ομάδες.",
+  },
+]
+
+export const RULES: Point[] = [
+  {
+    icon: Flag,
+    title: "Ένας νικητής",
+    body: "Κερδίζει η ομάδα που θα φτάσει πρώτη στο στέμμα. Μόλις βρεθεί, το κυνήγι τελειώνει για όλους.",
+  },
+  {
+    icon: Lock,
+    title: "Οι γρίφοι μένουν κρυφοί",
+    body: "Πόσοι είναι και πού οδηγούν δεν το ξέρει καμία ομάδα από πριν. Θα το μάθεις μόνο αν παίξεις.",
+  },
+  {
+    icon: Megaphone,
+    title: "Όλα ανακοινώνονται δημόσια",
+    body: "Τα νέα, τα στοιχεία και οι νικητές βγαίνουν πρώτα στα social μας. Οι όροι του επάθλου ανακοινώνονται σύντομα.",
+  },
+]
+
+export const CREW: Showpiece[] = [
+  {
+    title: "Καρναβαλικές ομάδες",
+    body: "Η ομάδα σας ετοιμάζει ήδη τις στολές της; Η συμμετοχή στο κυνήγι είναι δωρεάν για όλες τις καρναβαλικές ομάδες. Μαζέψτε το πλήρωμα και ξεκινήστε από την αφίσα.",
+    image: "/crown/crew-carnival.webp",
+    alt: "Πέντε φίλοι με καρναβαλικές στολές και μάσκες περπατούν μαζί σε πλακόστρωτο στενό τη νύχτα, ανάμεσα σε κομφετί και γιορτινά φώτα",
+    position: "object-[50%_50%]",
+    badge: { label: "Δωρεάν", solid: true },
+  },
+  {
+    title: "Παρέες και φίλοι",
+    body: "Δεν ανήκεις σε καρναβαλική ομάδα; Μάζεψε την παρέα σου και μπες κι εσύ στο κυνήγι. Οι λεπτομέρειες της συμμετοχής ανακοινώνονται σύντομα.",
+    image: "/landing/about-team-church.webp",
+    alt: "Τέσσερις κυνηγοί σκυμμένοι πάνω από ένα κινητό σε βρεγμένη πλατεία τη νύχτα",
+    position: "object-[50%_35%]",
+    badge: { label: "Σύντομα" },
+  },
+]
 
 export const LEDGER = [
   { label: "Διάρκεια", value: "3", note: "εβδομάδες" },

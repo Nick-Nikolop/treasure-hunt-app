@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { CHOOSER, EASE, HUB, NAV } from "./data"
 import { TopbarBrand } from "./brand-mark"
 
-export function Topbar({ tools }: { tools?: ReactNode }) {
+export function Topbar({ tools, brand, brandLabel = "The Hunt, αρχική" }: { tools?: ReactNode; brand?: ReactNode; brandLabel?: string }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -48,10 +48,10 @@ export function Topbar({ tools }: { tools?: ReactNode }) {
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-5 sm:gap-6 sm:px-8">
           <Link
             href={HUB}
-            aria-label="The Hunt, αρχική"
+            aria-label={brandLabel}
             className="flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
           >
-            <TopbarBrand />
+            {brand ?? <TopbarBrand />}
           </Link>
 
           <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 lg:flex">

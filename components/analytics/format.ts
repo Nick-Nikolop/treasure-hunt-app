@@ -167,6 +167,24 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: p.error ? str(p.error) : p.confidence != null ? `confidence ${Math.round(Number(p.confidence) * 100)}%` : null,
         tone: p.matched ? "key" : "normal",
       }
+    case "landing6.film": {
+      const at = p.at != null ? `at ${String(p.at)}s` : null
+      const texts: Record<string, string> = {
+        open: "Opened the 'The Hunt returns' video",
+        pause: "Paused the 'The Hunt returns' video",
+        mute: "Muted the 'The Hunt returns' video",
+        unmute: "Unmuted the 'The Hunt returns' video",
+        complete: "Watched the 'The Hunt returns' video to the end",
+        replay: "Replayed the 'The Hunt returns' video",
+        cta: "Clicked 'See the hunts' after the video",
+        close: p.finished ? "Closed the 'The Hunt returns' video after finishing" : "Closed the 'The Hunt returns' video early",
+      }
+      return {
+        text: texts[str(p.action) ?? ""] ?? "Used the 'The Hunt returns' video",
+        detail: at,
+        tone: p.action === "complete" || p.action === "cta" ? "key" : p.action === "open" ? "normal" : "quiet",
+      }
+    }
     case "landing6.menu":
       return { text: p.action === "open" ? "Opened the mobile menu" : "Closed the mobile menu", detail: null, tone: "quiet" }
     case "carnival.opening":

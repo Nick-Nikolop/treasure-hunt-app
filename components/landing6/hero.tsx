@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics-client"
 import { CHOOSER, EASE } from "./data"
 import { HeroLogo, HeroTextTitle } from "./brand-mark"
 import { QuestButton } from "./quest-button"
+import { FilmButton } from "@/components/returns/film-button"
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null)
@@ -53,10 +54,11 @@ export function Hero() {
           Η πόλη γίνεται το ταμπλό. Γρίφοι σε πραγματικά σημεία, μια ιστορία σε κάθε γωνιά κι ένας θησαυρός στο τέλος.
         </motion.p>
 
-        <motion.div {...rise(4)} className="sm:pt-2">
+        <motion.div {...rise(4)} className="flex items-center gap-3 sm:gap-4 sm:pt-2">
           <QuestButton href={CHOOSER} track="landing6-hero-begin" onClick={() => track(EV.landing6Cta, { where: "hero", target: "hunts" })}>
             Ξεκίνα το κυνήγι
           </QuestButton>
+          <FilmButton />
         </motion.div>
       </motion.div>
 
