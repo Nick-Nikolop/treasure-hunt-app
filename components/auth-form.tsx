@@ -37,6 +37,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
   // paths to avoid open-redirects. Default home.
   const rawRedirect = searchParams.get("redirect")
   const dest = rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/"
+  // Better Auth rejects a callbackURL containing "#" (INVALID_CALLBACK_URL), so the
+  // email link drops the fragment; the in-app redirect after sign-in keeps it.
+  const emailCallback = dest.split("#")[0] || "/"
   // The carnival puzzle keeps taking new players while general sign-ups are closed.
   const canSignUp = REGISTRATION_OPEN || isCarnivalPath(dest)
 
@@ -104,6 +107,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     if (c.includes("EXIST") || /exist/i.test(message ?? "")) return a.errEmailTaken
     if (c.includes("NOT_VERIFIED") || /not verified|verify/i.test(message ?? ""))
       return a.errEmailNotVerified
+    if (c.includes("CALLBACK") || c.includes("ORIGIN")) return a.errGeneric
     if (c.includes("INVALID") || c.includes("CREDENTIAL") || c.includes("PASSWORD"))
       return a.errInvalidCredentials
     return message || a.errGeneric
@@ -118,7 +122,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   async function resendVerification() {
     setResending(true)
     setResent(false)
-    await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: dest })
+    await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: emailCallback })
     setResending(false)
     setResent(true)
     track(EV.verifyResent, { mode: trackingMode }, { category: "auth" })
@@ -186,7 +190,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         lastName: lastName.trim() || undefined,
         yearOfBirth,
         termsVersion: TERMS_VERSION,
-        callbackURL: dest,
+        callbackURL: emailCallback,
       })
       setLoading(false)
       if (error) {
