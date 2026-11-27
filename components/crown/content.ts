@@ -2,7 +2,7 @@ import { BookOpen, Crown, Drama, Eye, Flag, Hourglass, KeyRound, Lock, MapPinned
 
 export const CROWN = "/themissingcrown"
 /** The first step of the hunt: the poster cipher. */
-export const START = "/carnival-intro"
+export const START = "/themissingcrown/team"
 
 /** The total cash prize, as it is printed everywhere on the page. */
 export const PRIZE = "2.000 €"

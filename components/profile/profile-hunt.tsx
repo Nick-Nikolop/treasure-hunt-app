@@ -1,12 +1,11 @@
 "use client"
 
 import { motion, useReducedMotion } from "framer-motion"
-import { ArrowRight, Crown, KeyRound, Users } from "lucide-react"
+import { ArrowRight, Crown, Hourglass, KeyRound, Users } from "lucide-react"
 import Link from "next/link"
 import { EASE } from "@/components/landing6/data"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
-import type { PrologueStatus } from "@/lib/carnival-intro/account"
 import { CROWN_TEAM_PATH } from "@/lib/crown-team"
 import { cn } from "@/lib/utils"
 import { Initials, ProfileCard } from "./profile-card"
@@ -14,8 +13,6 @@ import type { ProfileCrew } from "./profile-view"
 
 const PRIMARY =
   "group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-night)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l6-ash)]"
-const SECONDARY =
-  "group inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--l6-cream)]/20 px-6 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-cream)] transition hover:border-[var(--l6-gold)]/60 hover:text-[var(--l6-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
 
 const Arrow = () => <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
 
@@ -108,25 +105,18 @@ export function HuntCard({ crew, maxCrew, index }: { crew: ProfileCrew | null; m
   )
 }
 
-export function PrologueCard({ prologue, index }: { prologue: PrologueStatus; index: number }) {
-  const copy = prologue.found
-    ? { title: "Βρήκες το κλειδί", body: "Ο πρόλογος λύθηκε. Η ομάδα σου είναι έτοιμη για το υπόλοιπο κυνήγι.", cta: "Δες τον πρόλογο" }
-    : prologue.attempts
-      ? { title: "Είσαι κοντά", body: "Έχεις ήδη δοκιμάσει κλειδιά στην αφίσα. Οι σημειώσεις σου σε περιμένουν εκεί που τις άφησες.", cta: "Συνέχισε τον πρόλογο" }
-      : { title: "Ο πρόλογος σε περιμένει", body: "Όλα ξεκινούν από την αφίσα του καρναβαλιού. Είναι δωρεάν και τον παίζεις όποτε θέλεις.", cta: "Ξεκίνα τον πρόλογο" }
-
+/** The carnival sample is a taste of the hunt, not its prologue, and it stays closed for now. */
+export function SampleCard({ index }: { index: number }) {
   return (
-    <ProfileCard id="profile-prologue" icon={KeyRound} eyebrow="Ο πρόλογος" title={copy.title} index={index}>
-      <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">{copy.body}</p>
-      <Link
-        href="/carnival-intro"
-        onClick={() => track(EV.profileLink, { target: "prologue" })}
-        data-track="profile-prologue"
-        className={cn(SECONDARY, "self-start")}
-      >
-        {copy.cta}
-        <Arrow />
-      </Link>
+    <ProfileCard id="profile-sample" icon={KeyRound} eyebrow="Σύντομα" title="Μια γεύση από όσα έρχονται" index={index}>
+      <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">
+        Ετοιμάζουμε ένα μικρό δείγμα του κυνηγιού: μια αφίσα, ένα κρυπτογραφημένο μήνυμα κι ένα κλειδί που θα πρέπει να βρεις μόνος σου. Δεν είναι ο
+        πρόλογος, είναι μια πρώτη ματιά στον τρόπο που παίζεται το The Hunt.
+      </p>
+      <p className="inline-flex items-center gap-2 self-start rounded-full border border-dashed border-[var(--l6-gold)]/45 px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-gold)]">
+        <Hourglass className="size-4" aria-hidden="true" />
+        Έρχεται σύντομα
+      </p>
     </ProfileCard>
   )
 }

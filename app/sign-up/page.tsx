@@ -4,8 +4,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { AuthForm } from "@/components/auth-form"
 import { RegistrationClosedDialog } from "@/components/pythea/registration-closed-dialog"
-import { REGISTRATION_OPEN } from "@/lib/registration"
-import { isCarnivalPath } from "@/lib/carnival-intro/limits"
+import { REGISTRATION_OPEN, isSignUpEntry } from "@/lib/registration"
 
 export const metadata: Metadata = {
   title: "Εγγραφή",
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ redirect?: string }> }) {
   const { redirect: target } = await searchParams
-  const fromCarnival = isCarnivalPath(target)
+  const fromCarnival = isSignUpEntry(target)
   const session = await auth.api.getSession({ headers: await headers() })
   if (session?.user) redirect(fromCarnival ? target! : "/")
 

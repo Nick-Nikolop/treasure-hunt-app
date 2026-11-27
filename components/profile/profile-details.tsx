@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { Check, Loader2, UserRoundPen } from "lucide-react"
+import { ArrowRight, Check, Loader2, UserRoundPen } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition, type FormEvent } from "react"
 import { updateProfile } from "@/app/profile/actions"
@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics-client"
 import { BIRTH_YEAR_MIN, NAME_MAX, birthYearMax } from "@/lib/profile"
 import { cn } from "@/lib/utils"
 import { ProfileCard } from "./profile-card"
+import { ProfileConfirm } from "./profile-confirm"
 import type { ProfileUser } from "./profile-view"
 
 export function DetailsCard({ user, index }: { user: ProfileUser; index: number }) {
@@ -21,16 +22,30 @@ export function DetailsCard({ user, index }: { user: ProfileUser; index: number 
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [pending, startTransition] = useTransition()
+  const [asking, setAsking] = useState(false)
 
   const dirty =
     firstName.trim() !== user.firstName || lastName.trim() !== user.lastName || year.trim() !== (user.yearOfBirth ? String(user.yearOfBirth) : "")
+
+  const savedYear = user.yearOfBirth ? String(user.yearOfBirth) : ""
+  const changes = [
+    { label: "Όνομα", from: user.firstName, to: firstName.trim() },
+    { label: "Επώνυμο", from: user.lastName, to: lastName.trim() },
+    { label: "Έτος γέννησης", from: savedYear, to: year.trim() },
+  ].filter((c) => c.from !== c.to)
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
     setSaved(false)
+    if (!firstName.trim() || !lastName.trim()) return setError("Συμπλήρωσε όνομα και επώνυμο.")
+    setAsking(true)
+  }
+
+  function save() {
     startTransition(async () => {
       const res = await updateProfile({ firstName, lastName, yearOfBirth: year.trim() })
+      setAsking(false)
       track(EV.profileUpdate, res.ok ? { ok: true } : { ok: false, reason: "invalid" })
       if (!res.ok) {
         setError(res.error)
@@ -128,6 +143,34 @@ export function DetailsCard({ user, index }: { user: ProfileUser; index: number 
           {saved ? "Τα στοιχεία σου αποθηκεύτηκαν." : ""}
         </p>
       </form>
+
+      <ProfileConfirm
+        open={asking}
+        kind="profile_save"
+        icon={UserRoundPen}
+        title="Αποθήκευση αλλαγών;"
+        body={
+          <div className="flex flex-col gap-4">
+            <p>Θα αλλάξουν τα παρακάτω στοιχεία του λογαριασμού σου:</p>
+            <ul className="flex flex-col divide-y divide-[var(--l6-cream)]/10 rounded-xl border border-[var(--l6-cream)]/10 bg-[var(--l6-night)]/60 text-left">
+              {changes.map((c) => (
+                <li key={c.label} className="flex flex-col gap-1 px-4 py-3">
+                  <span className="font-sans text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--l6-gold)]">{c.label}</span>
+                  <span className="flex flex-wrap items-center gap-2 break-all font-sans text-sm">
+                    <span className="text-[var(--l6-cream)]/50 line-through">{c.from || "Κενό"}</span>
+                    <ArrowRight className="size-3.5 shrink-0 text-[var(--l6-gold)]" aria-label="γίνεται" />
+                    <span className="font-semibold text-[var(--l6-cream)]">{c.to || "Κενό"}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        }
+        confirmLabel="Ναι, αποθήκευσε"
+        pending={pending}
+        onConfirm={save}
+        onCancel={() => setAsking(false)}
+      />
     </ProfileCard>
   )
 }

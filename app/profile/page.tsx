@@ -7,7 +7,6 @@ import { ProfileView } from "@/components/profile/profile-view"
 import { getMyCrew } from "@/app/themissingcrown/team/actions"
 import { TEAM } from "@/components/crown/content"
 import { getMyPastCrews } from "@/lib/past-crews"
-import { getPrologueStatus } from "@/lib/carnival-intro/account"
 import { PROFILE_PATH } from "@/lib/profile"
 
 export const dynamic = "force-dynamic"
@@ -23,11 +22,7 @@ export default async function ProfilePage() {
   if (!session?.user) redirect(`/sign-in?redirect=${PROFILE_PATH}`)
   const u = session.user
 
-  const [crew, pastCrews, prologue] = await Promise.all([
-    getMyCrew().catch(() => null),
-    getMyPastCrews(u.id).catch(() => []),
-    getPrologueStatus(u.id).catch(() => ({ found: false, attempts: 0 })),
-  ])
+  const [crew, pastCrews] = await Promise.all([getMyCrew().catch(() => null), getMyPastCrews(u.id).catch(() => [])])
 
   return (
     <Shell>
@@ -54,7 +49,6 @@ export default async function ProfilePage() {
           }
         }
         maxCrew={TEAM.max}
-        prologue={prologue}
         pastCrews={pastCrews}
       />
     </Shell>

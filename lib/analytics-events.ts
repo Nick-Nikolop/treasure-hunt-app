@@ -35,7 +35,9 @@ export const EV = {
   landing6Nav: "landing6.nav", // top bar link; props: { bar: "site" | "hunt", where: "topbar" | "menu", target: nav id | "all-hunts" | "sign-in" | "team" }
   // /themissingcrown carnival hunt home
   crownCta: "crown.cta", // scrolls to the "choose how you join" section. props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target: "paths" (older: "carnival-intro") }
-  crownPath: "crown.path", // picked a way into the hunt. props: { path: "prologue" | "full" | "carnival", target }
+  crownPath: "crown.path", // picked a way into the hunt. props: { path: "prologue" | "full" | "carnival", target } (target "too-early" = registration not open, showed the popup)
+  crownEarly: "crown.early", // «Είναι ακόμα νωρίς» popup. props: { action: "close" | "instagram" | "film", path }
+  crownFilm: "crown.film", // «Δύο διαδρομές, ένα στέμμα» explainer film. props: { action: "open" | "pause" | "mute" | "unmute" | "seek" | "complete" | "replay" | "instagram" | "close", where?, at?, from?, finished? }
   crownSwipe: "crown.swipe", // phone card rows: first time a card is reached. props: { section: "steps" | "experience" | "paths", card: 1-based }
   crownFaq: "crown.faq", // props: { question, action: "open" | "close" } (never the search text)
   crownFont: "crown.font", // retired with the design-review font picker; kept so old journeys still read. props: { font }
@@ -85,6 +87,8 @@ export const EV = {
   passwordChange: "auth.password.change", // props: { ok, reason? }
   sessionsRevoke: "auth.sessions.revoke", // signed out every other device. props: { ok }
   profileLink: "auth.profile.link", // props: { target: "team" | "prologue" | "hunts" }
+  profileConfirm: "auth.profile.confirm", // confirmation popup before a change. props: { kind, action: "shown" | "confirm" | "cancel" }
+  passwordForm: "auth.password.form", // opened / closed the hidden change-password form. props: { open }
   // Hunt
   scanResult: "hunt.scan_result", // props: { status, leadOrder }
   leadUnlocked: "hunt.lead_unlocked", // props: { leadOrder, source }

@@ -1,7 +1,7 @@
 "use client"
 
-import { motion, useReducedMotion } from "framer-motion"
-import { Eye, EyeOff, Loader2, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { Eye, EyeOff, KeyRound, Loader2, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition, type FormEvent } from "react"
 import { AuthAlert, authInput, authLabel, authPrimary, authSecondary } from "@/components/auth/auth-frame"
@@ -11,6 +11,7 @@ import { flush, track } from "@/lib/analytics-client"
 import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 import { ProfileCard } from "./profile-card"
+import { ProfileConfirm } from "./profile-confirm"
 
 const MIN_LENGTH = 8
 
@@ -86,8 +87,12 @@ function StrengthMeter({ score }: { score: number }) {
   )
 }
 
+type Ask = "password" | "devices" | "logout" | null
+
 export function SecurityCard({ index }: { index: number }) {
   const router = useRouter()
+  const reduce = useReducedMotion()
+  const [formOpen, setFormOpen] = useState(false)
   const [current, setCurrent] = useState("")
   const [next, setNext] = useState("")
   const [confirm, setConfirm] = useState("")
@@ -96,6 +101,21 @@ export function SecurityCard({ index }: { index: number }) {
   const [pending, startTransition] = useTransition()
   const [devices, setDevices] = useState<"idle" | "busy" | "done" | "error">("idle")
   const [signingOut, setSigningOut] = useState(false)
+  const [ask, setAsk] = useState<Ask>(null)
+
+  function resetForm() {
+    setCurrent("")
+    setNext("")
+    setConfirm("")
+    setError(null)
+  }
+
+  function toggleForm(open: boolean) {
+    track(EV.passwordForm, { open })
+    if (open) setDone(false)
+    else resetForm()
+    setFormOpen(open)
+  }
 
   function onChangePassword(e: FormEvent) {
     e.preventDefault()
@@ -104,8 +124,13 @@ export function SecurityCard({ index }: { index: number }) {
     if (next.length < MIN_LENGTH) return setError(`Ο νέος κωδικός χρειάζεται τουλάχιστον ${MIN_LENGTH} χαρακτήρες.`)
     if (next !== confirm) return setError("Οι δύο νέοι κωδικοί δεν ταιριάζουν.")
     if (next === current) return setError("Ο νέος κωδικός πρέπει να είναι διαφορετικός από τον τωρινό.")
+    setAsk("password")
+  }
+
+  function changePassword() {
     startTransition(async () => {
       const res = await authClient.changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true })
+      setAsk(null)
       if (res.error) {
         const wrong = res.error.status === 400
         track(EV.passwordChange, { ok: false, reason: wrong ? "wrong_current" : "error" })
@@ -113,10 +138,9 @@ export function SecurityCard({ index }: { index: number }) {
         return
       }
       track(EV.passwordChange, { ok: true })
+      resetForm()
+      setFormOpen(false)
       setDone(true)
-      setCurrent("")
-      setNext("")
-      setConfirm("")
     })
   }
 
@@ -126,6 +150,7 @@ export function SecurityCard({ index }: { index: number }) {
     const ok = !res.error
     track(EV.sessionsRevoke, { ok })
     setDevices(ok ? "done" : "error")
+    setAsk(null)
   }
 
   async function onSignOut() {
@@ -139,18 +164,92 @@ export function SecurityCard({ index }: { index: number }) {
 
   return (
     <ProfileCard id="profile-security" icon={ShieldCheck} eyebrow="Ασφάλεια" title="Κωδικός και συσκευές" index={index}>
-      <form onSubmit={onChangePassword} className="flex flex-col gap-4" noValidate>
-        <PasswordField label="Τωρινός κωδικός" value={current} onChange={setCurrent} autoComplete="current-password" />
-        <PasswordField label="Νέος κωδικός" value={next} onChange={setNext} autoComplete="new-password" />
-        <StrengthMeter score={strength(next)} />
-        <PasswordField label="Επανάληψη νέου κωδικού" value={confirm} onChange={setConfirm} autoComplete="new-password" />
-        {error && <AuthAlert>{error}</AuthAlert>}
-        {done && <AuthAlert tone="ok">Ο κωδικός άλλαξε. Οι άλλες συσκευές αποσυνδέθηκαν για ασφάλεια.</AuthAlert>}
-        <button type="submit" disabled={pending || !current || !next || !confirm} className={cn(authPrimary, "mt-1")}>
-          {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+      {done && <AuthAlert tone="ok">Ο κωδικός άλλαξε. Οι άλλες συσκευές αποσυνδέθηκαν για ασφάλεια.</AuthAlert>}
+
+      {!formOpen && (
+        <button
+          type="button"
+          onClick={() => toggleForm(true)}
+          aria-expanded={false}
+          aria-controls="profile-password-form"
+          data-track="profile-password-open"
+          className={authSecondary}
+        >
+          <KeyRound className="size-4" aria-hidden="true" />
           Αλλαγή κωδικού
         </button>
-      </form>
+      )}
+
+      <AnimatePresence initial={false}>
+        {formOpen && (
+          <motion.div
+            key="password-form"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+            className="-m-1 overflow-hidden p-1"
+          >
+            <form id="profile-password-form" onSubmit={onChangePassword} className="flex flex-col gap-4" noValidate>
+              <PasswordField label="Τωρινός κωδικός" value={current} onChange={setCurrent} autoComplete="current-password" />
+              <PasswordField label="Νέος κωδικός" value={next} onChange={setNext} autoComplete="new-password" />
+              <StrengthMeter score={strength(next)} />
+              <PasswordField label="Επανάληψη νέου κωδικού" value={confirm} onChange={setConfirm} autoComplete="new-password" />
+              {error && <AuthAlert>{error}</AuthAlert>}
+              <div className="mt-1 grid gap-3 sm:grid-cols-[1fr_1.4fr]">
+                <button
+                  type="button"
+                  onClick={() => toggleForm(false)}
+                  disabled={pending}
+                  data-track="profile-password-close"
+                  className={authSecondary}
+                >
+                  Άκυρο
+                </button>
+                <button type="submit" disabled={pending || !current || !next || !confirm} className={authPrimary}>
+                  {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                  Αλλαγή κωδικού
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <ProfileConfirm
+        open={ask === "password"}
+        kind="password_change"
+        icon={KeyRound}
+        title="Αλλάζεις τον κωδικό σου;"
+        body="Από εδώ και πέρα θα μπαίνεις με τον νέο κωδικό. Για ασφάλεια, όλες οι άλλες συσκευές θα αποσυνδεθούν."
+        confirmLabel="Ναι, άλλαξέ τον"
+        pending={pending}
+        onConfirm={changePassword}
+        onCancel={() => setAsk(null)}
+      />
+      <ProfileConfirm
+        open={ask === "devices"}
+        kind="sessions_revoke"
+        icon={MonitorSmartphone}
+        title="Αποσύνδεση άλλων συσκευών;"
+        body="Όπου αλλού είσαι συνδεδεμένος θα χρειαστεί να μπεις ξανά. Αυτή η συσκευή μένει συνδεδεμένη."
+        confirmLabel="Ναι, αποσύνδεσέ τες"
+        pending={devices === "busy"}
+        onConfirm={onRevokeOthers}
+        onCancel={() => setAsk(null)}
+      />
+      <ProfileConfirm
+        open={ask === "logout"}
+        kind="logout"
+        icon={LogOut}
+        tone="danger"
+        title="Θέλεις να αποσυνδεθείς;"
+        body="Θα βγεις από τον λογαριασμό σου σε αυτή τη συσκευή. Μπορείς να ξαναμπείς όποτε θέλεις."
+        confirmLabel="Αποσύνδεση"
+        pending={signingOut}
+        onConfirm={onSignOut}
+        onCancel={() => setAsk(null)}
+      />
 
       <div aria-hidden="true" className="relative h-px bg-[var(--l6-cream)]/10">
         <span className="absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[var(--l6-gold)]" />
@@ -164,13 +263,13 @@ export function SecurityCard({ index }: { index: number }) {
         {devices === "done" && <AuthAlert tone="ok">Οι άλλες συσκευές αποσυνδέθηκαν.</AuthAlert>}
         {devices === "error" && <AuthAlert>Δεν έγινε η αποσύνδεση. Δοκίμασε ξανά.</AuthAlert>}
         <div className="grid gap-3 xl:grid-cols-[1.4fr_1fr]">
-          <button type="button" onClick={onRevokeOthers} disabled={devices === "busy"} className={cn(authSecondary, "h-12 px-4 text-xs")}>
+          <button type="button" onClick={() => setAsk("devices")} disabled={devices === "busy"} className={cn(authSecondary, "h-12 px-4 text-xs")}>
             {devices === "busy" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             Αποσύνδεση άλλων συσκευών
           </button>
           <button
             type="button"
-            onClick={onSignOut}
+            onClick={() => setAsk("logout")}
             disabled={signingOut}
             className={cn(authSecondary, "h-12 px-4 text-xs hover:border-[#e0707f]/60 hover:text-[#f6c3c9]")}
           >

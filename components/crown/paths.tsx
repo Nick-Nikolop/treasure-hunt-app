@@ -1,8 +1,10 @@
 "use client"
 
 import { motion } from "framer-motion"
+import { Play } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { useState } from "react"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { cn } from "@/lib/utils"
@@ -10,6 +12,9 @@ import { Frame } from "@/components/landing6/ornaments"
 import { Band, PrizeNote, Title, useReveal } from "./band"
 import { JOIN_ID, PATHS, PATH_FACTS, SHOW_PRICES, START, type Path } from "./content"
 import { SWIPE_ITEM, SwipeRow } from "./swipe"
+import { REGISTRATION_OPEN } from "@/lib/registration"
+import { useCrownFilm } from "./film/player"
+import { TooEarlyDialog } from "./too-early"
 
 function Price({ price }: { price: Path["price"] }) {
   if (price === "free" || price === "soon") {
@@ -43,7 +48,7 @@ function TearLine({ featured }: { featured: boolean }) {
 }
 
 /** One way into the hunt, cut like an admission ticket. The whole ticket is the link. */
-function PathCard({ path, index }: { path: Path; index: number }) {
+function PathCard({ path, index, onEarly }: { path: Path; index: number; onEarly: (path: Path["id"]) => void }) {
   const reveal = useReveal()
   const featured = Boolean(path.featured)
   return (
@@ -85,19 +90,38 @@ function PathCard({ path, index }: { path: Path; index: number }) {
             <p className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--l6-cream)]/65">{path.terms}</p>
           </div>
           {/* No transform or filter here: either would shrink the stretched ::after to the button itself. */}
-          <Link
-            href={START}
-            data-track={`crown-path-${path.id}`}
-            onClick={() => track(EV.crownPath, { path: path.id, target: "carnival-intro" })}
-            className={cn(
+          {REGISTRATION_OPEN ? (
+            <Link
+              href={START}
+              data-track={`crown-path-${path.id}`}
+              onClick={() => track(EV.crownPath, { path: path.id, target: "team" })}
+              className={cn(
               "inline-flex min-h-11 w-full items-center justify-center rounded-full border px-4 py-3 text-center font-sans text-sm font-bold uppercase tracking-[0.1em] transition-colors md:px-5 md:tracking-[0.16em] duration-300 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l6-night)]",
               featured
                 ? "border-[var(--l6-gold)] bg-[var(--l6-gold)] text-[var(--l6-night)] hover:border-[var(--l6-cream)] hover:bg-[var(--l6-cream)]"
                 : "border-[var(--l6-gold)]/60 text-[var(--l6-cream)] hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)] hover:text-[var(--l6-night)]",
             )}
-          >
-            {path.cta}
-          </Link>
+            >
+              {path.cta}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              data-track={`crown-path-${path.id}`}
+              onClick={() => {
+                track(EV.crownPath, { path: path.id, target: "too-early" })
+                onEarly(path.id)
+              }}
+              className={cn(
+              "inline-flex min-h-11 w-full items-center justify-center rounded-full border px-4 py-3 text-center font-sans text-sm font-bold uppercase tracking-[0.1em] transition-colors md:px-5 md:tracking-[0.16em] duration-300 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l6-night)]",
+              featured
+                ? "border-[var(--l6-gold)] bg-[var(--l6-gold)] text-[var(--l6-night)] hover:border-[var(--l6-cream)] hover:bg-[var(--l6-cream)]"
+                : "border-[var(--l6-gold)]/60 text-[var(--l6-cream)] hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)] hover:text-[var(--l6-night)]",
+            )}
+            >
+              {path.cta}
+            </button>
+          )}
         </div>
         <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 border", featured ? "border-[var(--l6-gold)]" : "border-[var(--l6-gold)]/35")} />
         {featured && <Frame className="inset-1.5 sm:inset-2" />}
@@ -109,6 +133,8 @@ function PathCard({ path, index }: { path: Path; index: number }) {
 /** Where every «Ξεκίνα το κυνήγι» button lands: the three ways into the hunt. */
 export function Paths() {
   const reveal = useReveal()
+  const [early, setEarly] = useState<Path["id"] | null>(null)
+  const film = useCrownFilm("paths")
   return (
     <Band tone="paper" id={JOIN_ID} labelledBy="join-title">
       <Title
@@ -118,9 +144,24 @@ export function Paths() {
         lead={<p>Όλοι ξεκινούν από τον ίδιο πρόλογο, χωρίς κόστος. Η διαφορά είναι πόσο μακριά θα φτάσεις και αν θα διεκδικήσεις το έπαθλο.</p>}
         light
       />
+      <motion.div {...reveal()} className="-mt-4 flex justify-center md:-mt-6">
+        <button
+          type="button"
+          onClick={film.open}
+          onPointerEnter={film.prepare}
+          onFocus={film.prepare}
+          data-track="crown-paths-film"
+          className="group inline-flex min-h-12 items-center gap-3 rounded-full border border-[var(--l6-night)]/25 py-1.5 pl-1.5 pr-5 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--l6-night)] transition-colors hover:border-[var(--l6-wine)] hover:text-[var(--l6-wine)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-wine)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l6-cream)]"
+        >
+          <span className="flex size-9 items-center justify-center rounded-full bg-[var(--l6-night)] text-[var(--l6-gold)] transition-colors group-hover:bg-[var(--l6-wine)]">
+            <Play className="size-3.5 translate-x-px fill-current" aria-hidden="true" />
+          </span>
+          Δες πώς λειτουργεί
+        </button>
+      </motion.div>
       <SwipeRow section="paths" count={PATHS.length} className="md:grid md:grid-cols-3 md:gap-5 md:py-5 lg:gap-8">
         {PATHS.map((path, i) => (
-          <PathCard key={path.id} path={path} index={i} />
+          <PathCard key={path.id} path={path} index={i} onEarly={setEarly} />
         ))}
       </SwipeRow>
       <div className="flex flex-col gap-6">
@@ -140,6 +181,15 @@ export function Paths() {
         {/* The asterisk it explains only appears in this section next to the priced ticket. */}
         {SHOW_PRICES && <PrizeNote tone="paper" />}
       </div>
+      <TooEarlyDialog
+        path={early}
+        onClose={() => setEarly(null)}
+        onWatch={() => {
+          film.open()
+          setEarly(null)
+        }}
+      />
+      {film.player}
     </Band>
   )
 }

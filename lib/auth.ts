@@ -3,8 +3,7 @@ import { APIError } from "better-auth/api"
 import { Pool } from "pg"
 import { logActivity } from "@/lib/activity"
 import { anonIdFromCookieHeader, linkVisitor } from "@/lib/journey"
-import { REGISTRATION_OPEN } from "@/lib/registration"
-import { isCarnivalPath } from "@/lib/carnival-intro/limits"
+import { REGISTRATION_OPEN, isSignUpEntry } from "@/lib/registration"
 
 // Relay a transactional email to the Google Apps Script web app. The script
 // routes by `type` ("registration" -> Registration Logs sheet, "password_reset"
@@ -106,10 +105,10 @@ export const auth = betterAuth({
           // hiding the form only stops the honest path, while this rejects any
           // direct POST to the sign-up endpoint too. Throwing here aborts the
           // insert, so no half-created account is left behind.
-          // The carnival puzzle still takes new players: sign-ups started from it
-          // carry its page as the verification callback.
+          // The Missing Crown still takes new players: sign-ups started from it
+          // carry one of its pages as the verification callback.
           const callbackURL = (ctx?.body as { callbackURL?: unknown } | undefined)?.callbackURL
-          if (!REGISTRATION_OPEN && !isCarnivalPath(callbackURL)) {
+          if (!REGISTRATION_OPEN && !isSignUpEntry(callbackURL)) {
             throw new APIError("FORBIDDEN", {
               code: "REGISTRATION_CLOSED",
               message: "Registration is closed: the hunt has already begun.",

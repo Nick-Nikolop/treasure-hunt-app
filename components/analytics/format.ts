@@ -64,6 +64,8 @@ const NAMED: Record<string, [string, EventTone]> = {
   "auth.password.change": ["Changed their password", "normal"],
   "auth.sessions.revoke": ["Signed out their other devices", "normal"],
   "auth.profile.link": ["Followed a link from their profile", "normal"],
+  "auth.profile.confirm": ["Answered a profile confirmation popup", "normal"],
+  "auth.password.form": ["Opened or closed the change-password form", "normal"],
   "hunt.journal_open": ["Opened the journal", "normal"],
   "hunt.finished": ["Finished the hunt", "key"],
   "hunt.cooldown_shown": ["Hit a cooldown", "normal"],
@@ -165,9 +167,36 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
             : p.path === "carnival"
               ? "Chose the carnival team entry on The Missing Crown page"
               : "Chose the free prologue on The Missing Crown page",
-        detail: null,
+        detail: p.target === "too-early" ? "registration not open yet, saw the 'too early' popup" : null,
         tone: "key",
       }
+    case "crown.early": {
+      const texts: Record<string, string> = {
+        close: "Closed the 'too early' popup on The Missing Crown",
+        instagram: "Opened Instagram from the 'too early' popup",
+        film: "Opened the explainer video from the 'too early' popup",
+      }
+      return { text: texts[str(p.action) ?? ""] ?? "Used the 'too early' popup", detail: str(p.path), tone: p.action === "close" ? "quiet" : "normal" }
+    }
+    case "crown.film": {
+      const at = p.at != null ? `at ${String(p.at)}s` : null
+      const texts: Record<string, string> = {
+        open: "Opened the 'Two paths, one crown' video",
+        pause: "Paused the 'Two paths, one crown' video",
+        mute: "Muted the 'Two paths, one crown' video",
+        unmute: "Unmuted the 'Two paths, one crown' video",
+        complete: "Watched the 'Two paths, one crown' video to the end",
+        replay: "Replayed the 'Two paths, one crown' video",
+        seek: p.from != null ? `Skipped in the 'Two paths, one crown' video (from ${String(p.from)}s)` : "Skipped in the 'Two paths, one crown' video",
+        instagram: "Opened Instagram after the 'Two paths, one crown' video",
+        close: p.finished ? "Closed the 'Two paths, one crown' video after finishing" : "Closed the 'Two paths, one crown' video early",
+      }
+      return {
+        text: texts[str(p.action) ?? ""] ?? "Used the 'Two paths, one crown' video",
+        detail: [str(p.where), at].filter(Boolean).join(" · ") || null,
+        tone: p.action === "complete" || p.action === "instagram" ? "key" : p.action === "open" ? "normal" : "quiet",
+      }
+    }
     case "crown.swipe":
       return { text: "Swiped to another card on The Missing Crown page", detail: [str(p.section), p.card != null ? `card ${p.card}` : null].filter(Boolean).join(" · "), tone: "quiet" }
     case "crown.faq":

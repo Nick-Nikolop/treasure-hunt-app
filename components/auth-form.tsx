@@ -22,8 +22,7 @@ import { ConsentCheckbox } from "@/components/pythea/consent-checkbox"
 import { track, trackTiming } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
 import { TERMS_VERSION } from "@/lib/legal"
-import { REGISTRATION_OPEN } from "@/lib/registration"
-import { CARNIVAL_PATH, isCarnivalPath } from "@/lib/carnival-intro/limits"
+import { REGISTRATION_OPEN, SIGN_UP_ENTRY, isSignUpEntry } from "@/lib/registration"
 
 type Mode = "sign-in" | "sign-up"
 
@@ -40,8 +39,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   // Better Auth rejects a callbackURL containing "#" (INVALID_CALLBACK_URL), so the
   // email link drops the fragment; the in-app redirect after sign-in keeps it.
   const emailCallback = dest.split("#")[0] || "/"
-  // The carnival puzzle keeps taking new players while general sign-ups are closed.
-  const canSignUp = REGISTRATION_OPEN || isCarnivalPath(dest)
+  // The Missing Crown keeps taking new players while general sign-ups are closed.
+  const canSignUp = REGISTRATION_OPEN || isSignUpEntry(dest)
 
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
@@ -231,9 +230,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   const redirectQuery = rawRedirect ? `?redirect=${encodeURIComponent(rawRedirect)}` : ""
-  // While general registration is closed, "create account" goes through the carnival entry,
+  // While general registration is closed, "create account" goes through The Missing Crown team page,
   // the one sign-up path the server still accepts.
-  const signUpQuery = canSignUp ? redirectQuery : `?redirect=${encodeURIComponent(CARNIVAL_PATH)}`
+  const signUpQuery = canSignUp ? redirectQuery : `?redirect=${encodeURIComponent(SIGN_UP_ENTRY)}`
   const switchHref = isSignUp ? `/sign-in${redirectQuery}` : `/sign-up${signUpQuery}`
   // The "check your email" screen must keep the return path too, or a new carnival player who signs in
   // from it lands on the home page, which is still held by maintenance.

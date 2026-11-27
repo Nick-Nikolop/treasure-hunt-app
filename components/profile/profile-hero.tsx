@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "framer-motion"
 import { BadgeCheck, CalendarDays, Crown, MailWarning, ShieldCheck } from "lucide-react"
 import { EASE } from "@/components/landing6/data"
-import type { PrologueStatus } from "@/lib/carnival-intro/account"
 import { Initials } from "./profile-card"
 import type { ProfileCrew, ProfileUser } from "./profile-view"
 
@@ -68,17 +67,14 @@ function Stat({ label, value, note, index }: { label: string; value: string; not
 export function ProfileHero({
   user,
   crew,
-  prologue,
   huntCount,
 }: {
   user: ProfileUser
   crew: ProfileCrew | null
-  prologue: PrologueStatus
   huntCount: number
 }) {
   const reduce = useReducedMotion()
   const displayName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.name || "Εξερευνητής"
-  const prologueValue = prologue.found ? "Λύθηκε" : prologue.attempts ? "Σε εξέλιξη" : "Δεν ξεκίνησε"
 
   return (
     <section aria-labelledby="profile-name" className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 pb-10 pt-12 sm:px-8 sm:pt-16 lg:pb-14">
@@ -131,7 +127,7 @@ export function ProfileHero({
 
       <dl className="grid grid-cols-3 divide-x divide-[var(--l6-gold)]/30 border-y border-[var(--l6-gold)]/30">
         <Stat index={0} label="Ομάδα" value={crew?.name ?? "Καμία ακόμα"} note={crew ? `${crew.members.length} άτομα` : undefined} />
-        <Stat index={1} label="Πρόλογος" value={prologueValue} note={prologue.attempts ? `${prologue.attempts} κλειδιά` : undefined} />
+        <Stat index={1} label="Πρόλογος" value="Σύντομα" />
         <Stat index={2} label="Κυνήγια" value={String(huntCount)} note={huntCount === 1 ? "συμμετοχή" : "συμμετοχές"} />
       </dl>
     </section>
