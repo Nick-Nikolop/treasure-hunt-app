@@ -23,7 +23,7 @@ import { track, trackTiming } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
 import { TERMS_VERSION } from "@/lib/legal"
 import { REGISTRATION_OPEN } from "@/lib/registration"
-import { isCarnivalPath } from "@/lib/carnival-intro/limits"
+import { CARNIVAL_PATH, isCarnivalPath } from "@/lib/carnival-intro/limits"
 
 type Mode = "sign-in" | "sign-up"
 
@@ -231,7 +231,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   const redirectQuery = rawRedirect ? `?redirect=${encodeURIComponent(rawRedirect)}` : ""
-  const switchHref = `${isSignUp ? "/sign-in" : "/sign-up"}${redirectQuery}`
+  // While general registration is closed, "create account" goes through the carnival entry,
+  // the one sign-up path the server still accepts.
+  const signUpQuery = canSignUp ? redirectQuery : `?redirect=${encodeURIComponent(CARNIVAL_PATH)}`
+  const switchHref = isSignUp ? `/sign-in${redirectQuery}` : `/sign-up${signUpQuery}`
   // The "check your email" screen must keep the return path too, or a new carnival player who signs in
   // from it lands on the home page, which is still held by maintenance.
   const signInHref = `/sign-in${redirectQuery}`
@@ -483,9 +486,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </button>
           </form>
 
-          {/* Only offer the switch to sign-up while registration is open; on the
-              sign-in screen it would otherwise point at the closed notice. */}
-          {(isSignUp || canSignUp) && (
+          {(
             <>
               <div aria-hidden="true" className="my-7 flex items-center gap-4">
                 <span className="h-px flex-1 bg-[var(--l6-cream)]/10" />

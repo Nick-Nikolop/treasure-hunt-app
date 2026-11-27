@@ -1032,7 +1032,7 @@ const el = {
       "Κάνουμε κάποιες διορθώσεις στην πορεία. Η σελίδα θα επιστρέψει το συντομότερο δυνατό. Η πρόοδός σου είναι ασφαλής.",
     maintHome: "Επιστροφή στην αρχική",
     // sign in
-    signInEyebrow: "ΚΑΛΩΣ ΗΡΘΕΣ ΠΙΣΩ",
+    signInEyebrow: "ΚΑΛΩΣ ΗΡΘΕΣ",
     signInTitle: "Σύνδεση",
     signInSubtitle: "Συνέχισε την πορεία σου από εκεί που την άφησες.",
     signInCta: "Σύνδεση",
@@ -2151,7 +2151,7 @@ const en: Dictionary = {
       "We are making some fixes to the trail. The page will be back as soon as possible. Your progress is safe.",
     maintHome: "Back to home",
     // sign in
-    signInEyebrow: "WELCOME BACK",
+    signInEyebrow: "WELCOME",
     signInTitle: "Sign in",
     signInSubtitle: "Pick up your course right where you left off.",
     signInCta: "Sign in",
