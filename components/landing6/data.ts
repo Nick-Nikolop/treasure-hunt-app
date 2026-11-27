@@ -171,7 +171,7 @@ export const CROWN_BAR: BarConfig = {
   kind: "hunt",
   nav: CROWN_NAV,
   back: BACK_TO_HUNTS,
-  cta: { href: `${CROWN}#join`, label: "Δήλωσε ομάδα", menuLabel: "Δήλωσε ομάδα", target: "join" },
+  cta: { href: `${CROWN}/team`, label: "Δήλωσε ομάδα", menuLabel: "Δήλωσε ομάδα", target: "team" },
 }
 
 /** The carnival puzzle page: same hunt links, the gold button leads back to the hunt. */

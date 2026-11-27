@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion"
 import type { ReactNode } from "react"
 import { EV } from "@/lib/analytics-events"
+import { scrollToHash } from "@/lib/scroll-to-hash"
 import { track } from "@/lib/analytics-client"
 import { cn } from "@/lib/utils"
 import { EASE } from "@/components/landing6/data"
@@ -127,7 +128,16 @@ export function Title({
 export function Begin({ where, tone = "solid", className }: { where: string; tone?: "solid" | "ghost" | "paper"; className?: string }) {
   return (
     <div className={cn("flex justify-center", className)}>
-      <QuestButton href={`#${JOIN_ID}`} tone={tone} size="lg" track={`crown-${where}-begin`} onClick={() => track(EV.crownCta, { where, target: "paths" })}>
+      <QuestButton
+        href={`#${JOIN_ID}`}
+        tone={tone}
+        size="lg"
+        track={`crown-${where}-begin`}
+        onClick={(e) => {
+          track(EV.crownCta, { where, target: "paths" })
+          scrollToHash(e, `#${JOIN_ID}`)
+        }}
+      >
         Ξεκίνα το κυνήγι
       </QuestButton>
     </div>

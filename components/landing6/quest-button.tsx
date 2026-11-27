@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
+import type { MouseEvent, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 /**
@@ -19,7 +19,7 @@ export function QuestButton({
 }: {
   href: string
   children: ReactNode
-  onClick?: () => void
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void
   /** `paper` is the same flat gold face framed by an even dark shadow, so it stands out on cream sections. */
   tone?: "solid" | "ghost" | "paper"
   size?: "md" | "lg"

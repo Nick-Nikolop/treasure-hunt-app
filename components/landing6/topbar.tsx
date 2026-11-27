@@ -8,7 +8,8 @@ import { useEffect, useState, type ReactNode } from "react"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { useSession } from "@/lib/auth-client"
-import { CROWN_TEAM_PATH } from "@/lib/crown-team"
+import { PROFILE_PATH } from "@/lib/profile"
+import { scrollToHash } from "@/lib/scroll-to-hash"
 import { cn } from "@/lib/utils"
 import { EASE, HUB, SITE_BAR, type BarConfig, type NavLink } from "./data"
 import { TopbarBrand } from "./brand-mark"
@@ -17,17 +18,17 @@ import { AdminSettingsButton } from "./admin-settings"
 const ROUND_BUTTON =
   "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-cream)]/15 text-[var(--l6-cream)] transition hover:border-[var(--l6-gold)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
 
-/** Sign-in when signed out, The Missing Crown team page when signed in. Hidden while the session is still loading. */
+/** Sign-in when signed out, the account profile when signed in. Hidden while the session is still loading. */
 function AccountButton({ bar }: { bar: BarConfig["kind"] }) {
   const { data: session, isPending } = useSession()
   const signedIn = !!session?.user
-  const label = signedIn ? "Η ομάδα μου" : "Σύνδεση"
+  const label = signedIn ? "Το προφίλ μου" : "Σύνδεση"
   return (
     <Link
-      href={signedIn ? CROWN_TEAM_PATH : "/sign-in"}
+      href={signedIn ? PROFILE_PATH : "/sign-in"}
       aria-label={label}
       title={label}
-      onClick={() => track(EV.landing6Nav, { bar, where: "topbar", target: signedIn ? "team" : "sign-in" })}
+      onClick={() => track(EV.landing6Nav, { bar, where: "topbar", target: signedIn ? "profile" : "sign-in" })}
       className={cn(ROUND_BUTTON, "relative", isPending && "invisible")}
     >
       {signedIn ? <UserRound className="size-[18px]" aria-hidden="true" /> : <LogIn className="size-[18px]" aria-hidden="true" />}
@@ -126,7 +127,10 @@ export function Topbar({
                   key={l.href}
                   href={l.href}
                   aria-current={current ? "page" : undefined}
-                  onClick={() => onNav(l.id, "topbar")}
+                  onClick={(e) => {
+                    onNav(l.id, "topbar")
+                    scrollToHash(e, l.href)
+                  }}
                   className={cn(
                     "rounded-full px-4 py-2 font-sans text-[13px] font-semibold transition hover:bg-[var(--l6-cream)]/[0.06] hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]",
                     current ? "text-[var(--l6-gold)]" : "text-[var(--l6-cream)]/75",
@@ -144,7 +148,10 @@ export function Topbar({
             <AccountButton bar={kind} />
             <Link
               href={cta.href}
-              onClick={() => track(EV.landing6Cta, { where: "topbar", target: cta.target })}
+              onClick={(e) => {
+                track(EV.landing6Cta, { where: "topbar", target: cta.target })
+                scrollToHash(e, cta.href)
+              }}
               className="group hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--l6-gold)] pl-5 pr-4 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-night)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-cream)] sm:inline-flex"
             >
               {cta.label}
@@ -185,7 +192,11 @@ export function Topbar({
                     <Link
                       href={l.href}
                       aria-current={current ? "page" : undefined}
-                      onClick={() => onNav(l.id, "menu")}
+                      onClick={(e) => {
+                        onNav(l.id, "menu")
+                        // Wait for the menu to close and release the page scroll lock.
+                        scrollToHash(e, l.href, 80)
+                      }}
                       className={cn(
                         "flex items-center justify-between border-b border-[var(--l6-cream)]/10 py-5 font-serif text-3xl font-bold focus-visible:outline-none focus-visible:text-[var(--l6-gold)]",
                         current ? "text-[var(--l6-gold)]" : "text-[var(--l6-cream)]",

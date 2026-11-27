@@ -80,6 +80,11 @@ export const EV = {
   resetRequest: "auth.reset.request",
   resetComplete: "auth.reset.complete",
   logout: "auth.logout",
+  // /profile account page
+  profileUpdate: "auth.profile.update", // props: { ok, reason? } (never the typed values)
+  passwordChange: "auth.password.change", // props: { ok, reason? }
+  sessionsRevoke: "auth.sessions.revoke", // signed out every other device. props: { ok }
+  profileLink: "auth.profile.link", // props: { target: "team" | "prologue" | "hunts" }
   // Hunt
   scanResult: "hunt.scan_result", // props: { status, leadOrder }
   leadUnlocked: "hunt.lead_unlocked", // props: { leadOrder, source }

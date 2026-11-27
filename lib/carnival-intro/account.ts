@@ -93,6 +93,19 @@ export async function attemptKey(userId: string, input: string): Promise<KeyAtte
   }
 }
 
+export type PrologueStatus = { found: boolean; attempts: number }
+
+/** For the profile: has this account found the poster key, and how many keys has it tried. */
+export async function getPrologueStatus(userId: string): Promise<PrologueStatus> {
+  await ensureStorage()
+  const { rows } = await pool.query<{ attempts: string; found: boolean }>(
+    `SELECT count(*) AS attempts, coalesce(bool_or(result = 'correct'), false) AS found
+     FROM carnival_key_attempt WHERE "userId" = $1`,
+    [userId],
+  )
+  return { found: Boolean(rows[0]?.found), attempts: Number(rows[0]?.attempts ?? 0) }
+}
+
 export async function clearKeyAttempts(userId: string): Promise<void> {
   await ensureStorage()
   await pool.query(`DELETE FROM carnival_key_attempt WHERE "userId" = $1`, [userId])
