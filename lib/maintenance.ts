@@ -27,7 +27,7 @@ export const JOURNAL_MAINTENANCE = false
  * `BOOTSTRAP_SUPERADMIN_EMAIL`. Other superadmins are locked out too, on purpose.
  * Flip to `false` to reopen the site.
  */
-export const SITE_MAINTENANCE = true
+export const SITE_MAINTENANCE = false
 
 /**
  * These two allow-lists were ONE list until 07-31, which made the two very

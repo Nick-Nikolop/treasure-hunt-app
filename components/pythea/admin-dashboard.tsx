@@ -33,6 +33,8 @@ import {
   Images,
   Gauge,
   Medal,
+  Archive,
+  Eye,
 } from "lucide-react"
 import { AdminProofsPanel } from "@/components/pythea/admin-proofs-panel"
 import { AdminGalleryPanel } from "@/components/pythea/admin-gallery-panel"
@@ -50,6 +52,8 @@ import { AdminActivityChart } from "@/components/pythea/admin-activity-chart"
 import { AdminPhasePanel } from "@/components/pythea/admin-phase-panel"
 import { AdminLocationPanel } from "@/components/pythea/admin-location-panel"
 import { AdminFinalePanel } from "@/components/pythea/admin-finale-panel"
+import { AdminCrownPanel } from "@/components/pythea/admin-crown-panel"
+import type { CrownAdminData } from "@/lib/crown-admin"
 import { MAX_CREW_SIZE } from "@/lib/teams"
 import { cn } from "@/lib/utils"
 import {
@@ -75,6 +79,7 @@ import {
 import type { ActivityPage } from "@/lib/activity"
 
 type Tab =
+  | "crown"
   | "progress"
   | "users"
   | "teams"
@@ -164,10 +169,12 @@ export function AdminDashboard({
   data,
   currentUserId,
   isBootstrap = false,
+  crown,
 }: {
   data: AdminData
   currentUserId: string
   isBootstrap?: boolean
+  crown: CrownAdminData | null
 }) {
   const router = useRouter()
   // People vs entrants: a crew races as ONE entrant sharing one position, so the
@@ -179,7 +186,15 @@ export function AdminDashboard({
   const entrantCount = data.teams.length + soloPeople
 
   // Progress opens first: it is the "where is everyone" view admins want mid-hunt.
-  const [tab, setTab] = useState<Tab>("progress")
+  // The live hunt («Το χαμένο στέμμα») opens first; the Pythea tabs are the archive of the finished one.
+  const [tab, setTab] = useState<Tab>("crown")
+  const inPythea = tab !== "crown" && tab !== "users"
+  // Accounts are global, crews are per hunt: each user row names both crews.
+  const crownTeamOf = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const c of crown?.crews ?? []) for (const m of c.members) map.set(m.userId, c.name)
+    return map
+  }, [crown])
   const [query, setQuery] = useState("")
   // Users tab: narrow the list to whoever is online/idle right now.
   const [onlineOnly, setOnlineOnly] = useState(false)
@@ -273,6 +288,7 @@ export function AdminDashboard({
     too_long: "Name is too long.",
     bad_value: "That progress value is out of range.",
     empty_team: "That team has no members to set progress for.",
+    pythea_archived: "Το κυνήγι του Πυθέα είναι αρχείο: μόνο προβολή.",
   }
 
   function runAction(fn: () => Promise<ActionResult>, successText: string) {
@@ -380,7 +396,7 @@ export function AdminDashboard({
             Control room
           </h1>
           <p className="mt-1 font-sans text-sm text-muted-foreground">
-            Superadmin tools. Changes here are immediate and permanent.
+            Το χαμένο στέμμα, όλοι οι χρήστες και το αρχείο του Πυθέα (μόνο προβολή).
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
@@ -415,12 +431,47 @@ export function AdminDashboard({
       )}
 
       {/* Tab bar */}
-      <div className="mt-6 flex flex-wrap gap-1 rounded-sm border border-border p-1">
-        <TabButton active={tab === "progress"} onClick={() => setTab("progress")} icon={Gauge}>
-          Progress
+      <nav aria-label="Analytics" className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="font-sans text-[11px] font-bold tracking-chip text-muted-foreground">ANALYTICS</span>
+        {[
+          { href: "/analytics", label: "Από πού έρχονται (πηγές)", icon: Link2 },
+          { href: "/analytics/people", label: "Άνθρωποι & διαδρομές", icon: Users },
+          { href: "/oldanalytics", label: "Αναφορά Πυθέα", icon: BarChart3 },
+        ].map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-full border border-brass/40 px-3 py-1.5 font-sans text-xs font-bold text-brass transition-colors hover:bg-brass hover:text-background"
+          >
+            <l.icon className="size-3.5" aria-hidden="true" />
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+
+      {/* Top level: the live hunt, the accounts (shared by every hunt), and the finished Pythea hunt. */}
+      <div className="mt-3 flex flex-wrap gap-1 rounded-sm border border-border p-1">
+        <TabButton active={tab === "crown"} onClick={() => setTab("crown")} icon={Crown}>
+          Χαμένο στέμμα
         </TabButton>
         <TabButton active={tab === "users"} onClick={() => setTab("users")} icon={Users}>
-          Users
+          Χρήστες (όλοι)
+        </TabButton>
+        <TabButton active={inPythea} onClick={() => !inPythea && setTab("progress")} icon={Archive}>
+          Πυθέας · αρχείο
+        </TabButton>
+      </div>
+
+      {inPythea && (
+        <>
+        <p className="mt-3 flex items-center gap-2 rounded-sm border border-brass/30 bg-brass/5 px-3 py-2 font-sans text-xs text-muted-foreground">
+          <Eye className="size-3.5 shrink-0 text-brass" aria-hidden="true" />
+          Το κυνήγι του Πυθέα έχει τελειώσει. Εδώ βλέπεις τα πάντα, αλλά δεν αλλάζει τίποτα, για κανέναν admin.
+        </p>
+      <div className="mt-2 flex flex-wrap gap-1 rounded-sm border border-border p-1">
+        <TabButton active={tab === "progress"} onClick={() => setTab("progress")} icon={Gauge}>
+          Progress
         </TabButton>
         <TabButton active={tab === "teams"} onClick={() => setTab("teams")} icon={Crown}>
           Teams
@@ -500,6 +551,8 @@ export function AdminDashboard({
             Standings
           </Link>
         </div>
+        </>
+      )}
 
       {/* Same reconciliation as the Progress tab, phrased for whichever list is
           open, so a lower entrant count never reads as missing people. */}
@@ -629,7 +682,13 @@ export function AdminDashboard({
 
       {/* Content */}
       <div className="mt-5">
-        {tab === "progress" ? (
+        {tab === "crown" ? (
+          crown ? (
+            <AdminCrownPanel data={crown} />
+          ) : (
+            <p className="font-sans text-sm text-destructive">Τα στοιχεία του κυνηγιού δεν φόρτωσαν. Κάνε ανανέωση.</p>
+          )
+        ) : tab === "progress" ? (
           <AdminProgressPanel
             users={data.users}
             teams={data.teams}
@@ -652,33 +711,7 @@ export function AdminDashboard({
                 snapshotAt={presence.takenAt}
                 isSelf={u.id === currentUserId}
                 pending={pending}
-                hasTeams={data.teams.length > 0}
-                onSetProgress={() => {
-                  const label =
-                    [u.firstName, u.lastName].filter(Boolean).join(" ") || u.name || u.email
-                  setProgressTarget({
-                    kind: "user",
-                    id: u.id,
-                    label,
-                    current: u.progress,
-                    teamName: u.teamName ?? null,
-                  })
-                  setProgressValue(String(Math.max(1, u.progress)))
-                }}
-                onResetProgress={() =>
-                  setConfirm({
-                    title: "Reset progress",
-                    body: u.teamName
-                      ? `Reset ${u.email} back to the start? This moves their whole team "${u.teamName}" back to the start too, since a team shares one progress.`
-                      : `Reset ${u.email} back to the start? They will hold no QR leads.`,
-                    confirmLabel: "Reset",
-                    run: () => adminResetUserProgress(u.id),
-                  })
-                }
-                onAssign={() => {
-                  setAssignTarget(u)
-                  setAssignValue("")
-                }}
+                crownTeam={crownTeamOf.get(u.id) ?? null}
                 onResetPassword={() => setPwTarget({ id: u.id, email: u.email })}
                 onViewActivity={() => {
                   const label =
@@ -690,14 +723,6 @@ export function AdminDashboard({
                     () => adminSetRole(u.id, u.role === "superadmin" ? "user" : "superadmin"),
                     u.role === "superadmin" ? "Superadmin revoked." : "User promoted to superadmin.",
                   )
-                }
-                onKick={() =>
-                  setConfirm({
-                    title: "Kick from team",
-                    body: `Remove ${u.email} from "${u.teamName}"? If they own the team, ownership transfers to the next member.`,
-                    confirmLabel: "Kick",
-                    run: () => adminKickFromTeam(u.id),
-                  })
                 }
                 onDelete={() =>
                   setConfirm({
@@ -713,77 +738,37 @@ export function AdminDashboard({
           </ul>
         ) : tab === "teams" ? (
           <ul className="flex flex-col gap-3">
-            <li className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  setCreateValue("")
-                  setCreateOpen(true)
-                }}
-                disabled={pending}
-                className="inline-flex items-center gap-2 rounded-sm bg-brass px-4 py-2.5 font-sans text-sm font-bold tracking-chip text-background transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-              >
-                <Plus className="size-4" />
-                New team
-              </button>
-            </li>
             {filteredTeams.map((tm) => (
               <TeamCard
                 key={tm.id}
                 tm={tm}
                 totalLeads={data.totalLeads}
                 pending={pending}
-                onRename={() => {
-                  setRenameTeam(tm)
-                  setRenameValue(tm.name)
-                }}
-                onSetProgress={() => {
-                  setProgressTarget({ kind: "team", id: tm.id, label: tm.name, current: tm.progress })
-                  setProgressValue(String(Math.max(1, tm.progress)))
-                }}
                 onViewActivity={() => openActivity({ kind: "team", id: tm.id, label: tm.name })}
-                onResetProgress={() =>
-                  setConfirm({
-                    title: "Reset team progress",
-                    body: `Reset "${tm.name}" back to the start? Every member will hold no QR leads.`,
-                    confirmLabel: "Reset",
-                    run: () => adminResetTeamProgress(tm.id),
-                  })
-                }
-                onDisband={() =>
-                  setConfirm({
-                    title: "Disband team",
-                    body: `Disband "${tm.name}"? All ${tm.members.length} member(s) will be removed and the team deleted. This cannot be undone.`,
-                    confirmLabel: "Disband",
-                    run: () => adminDisbandTeam(tm.id),
-                  })
-                }
-                onKick={(userId, email) =>
-                  setConfirm({
-                    title: "Kick from team",
-                    body: `Remove ${email} from "${tm.name}"?`,
-                    confirmLabel: "Kick",
-                    run: () => adminKickFromTeam(userId),
-                  })
-                }
               />
             ))}
             {filteredTeams.length === 0 && <Empty>No teams match your search.</Empty>}
           </ul>
         ) : tab === "hints" ? (
-          <AdminHintsPanel hints={data.hints} leadOptions={data.leadOptions} />
+          <ReadOnly>
+            <AdminHintsPanel hints={data.hints} leadOptions={data.leadOptions} />
+          </ReadOnly>
         ) : tab === "campaigns" ? (
           <div className="flex flex-col gap-8">
             <AdminSourcesPanel snapshot={data.sources} />
-            <AdminCampaignsPanel campaigns={data.campaigns} />
+            <ReadOnly>
+              <AdminCampaignsPanel campaigns={data.campaigns} />
+            </ReadOnly>
           </div>
         ) : tab === "leads" ? (
-          <AdminLeadsPanel
-            leads={data.leads}
-            tokens={data.tokens}
-            leadBgWashPct={data.leadBgWashPct}
-            compassOpacityPct={data.compassOpacityPct}
-          />
+          <ReadOnly>
+            <AdminLeadsPanel
+              leads={data.leads}
+              tokens={data.tokens}
+              leadBgWashPct={data.leadBgWashPct}
+              compassOpacityPct={data.compassOpacityPct}
+            />
+          </ReadOnly>
         ) : tab === "activity" ? (
           <AdminActivityPanel
             key={activityKey}
@@ -794,26 +779,32 @@ export function AdminDashboard({
         ) : tab === "analytics" ? (
           <AdminAnalyticsPanel initial={data.analytics} />
         ) : tab === "phase" ? (
-          <AdminPhasePanel data={data.phase} />
+          <ReadOnly>
+            <AdminPhasePanel data={data.phase} />
+          </ReadOnly>
         ) : tab === "proofs" ? (
-          <AdminProofsPanel />
+          <AdminProofsPanel readOnly />
         ) : tab === "gallery" ? (
           <AdminGalleryPanel />
         ) : tab === "location" && isBootstrap ? (
           <AdminLocationPanel />
         ) : tab === "finale" ? (
-          <AdminFinalePanel />
+          <ReadOnly>
+            <AdminFinalePanel />
+          </ReadOnly>
         ) : (
-          <HuntRulesPanel
-            solveCooldownSeconds={data.solveCooldownSeconds}
-            pending={pending}
-            onSave={(solveCooldownSeconds) =>
-              runAction(
-                () => adminSaveHuntRules({ solveCooldownSeconds }),
-                "Hunt rules saved.",
-              )
-            }
-          />
+          <ReadOnly>
+            <HuntRulesPanel
+              solveCooldownSeconds={data.solveCooldownSeconds}
+              pending={pending}
+              onSave={(solveCooldownSeconds) =>
+                runAction(
+                  () => adminSaveHuntRules({ solveCooldownSeconds }),
+                  "Hunt rules saved.",
+                )
+              }
+            />
+          </ReadOnly>
         )}
       </div>
 
@@ -1243,6 +1234,15 @@ function TabButton({
   )
 }
 
+/** Archive view: every input and button inside is disabled, the server refuses the change anyway. */
+function ReadOnly({ children }: { children: React.ReactNode }) {
+  return (
+    <fieldset disabled aria-label="Μόνο προβολή" className="m-0 min-w-0 border-0 p-0 [&_button:disabled]:cursor-not-allowed">
+      {children}
+    </fieldset>
+  )
+}
+
 function Empty({ children }: { children: React.ReactNode }) {
   return (
     <li className="rounded-sm border border-dashed border-border px-4 py-10 text-center font-sans text-sm text-muted-foreground">
@@ -1303,14 +1303,10 @@ function UserCard({
   snapshotAt,
   isSelf,
   pending,
-  hasTeams,
-  onSetProgress,
-  onResetProgress,
-  onAssign,
+  crownTeam,
   onResetPassword,
   onViewActivity,
   onToggleRole,
-  onKick,
   onDelete,
 }: {
   u: AdminUserRow
@@ -1321,14 +1317,11 @@ function UserCard({
   snapshotAt: number
   isSelf: boolean
   pending: boolean
-  hasTeams: boolean
-  onSetProgress: () => void
-  onResetProgress: () => void
-  onAssign: () => void
+  /** Their crew in «Το χαμένο στέμμα»; the Pythea crew comes from `u.teamName`. */
+  crownTeam: string | null
   onResetPassword: () => void
   onViewActivity: () => void
   onToggleRole: () => void
-  onKick: () => void
   onDelete: () => void
 }) {
   const displayName =
@@ -1375,15 +1368,22 @@ function UserCard({
           </div>
           <p className="truncate font-sans text-xs text-muted-foreground">{u.email}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-sans text-[11px] text-muted-foreground">
-            {u.teamName ? (
-              <span>
-                Team: <span className="text-foreground">{u.teamName}</span>
-                {u.teamRole === "owner" && " (owner)"}
-              </span>
-            ) : (
-              <span>No team</span>
-            )}
+            <span>
+              Στέμμα:{" "}
+              {crownTeam ? <span className="text-foreground">{crownTeam}</span> : "χωρίς ομάδα"}
+            </span>
             <span aria-hidden>·</span>
+            <span>
+              Πυθέας:{" "}
+              {u.teamName ? (
+                <>
+                  <span className="text-foreground">{u.teamName}</span>
+                  {u.teamRole === "owner" && " (αρχηγός)"}
+                </>
+              ) : (
+                "χωρίς ομάδα"
+              )}
+            </span>
             <ProgressBadge progress={u.progress} total={totalLeads} />
             <span aria-hidden>·</span>
             <span>Joined {fmtDate(u.createdAt)}</span>
@@ -1446,20 +1446,6 @@ function UserCard({
       </div>
       <div className="flex flex-wrap gap-2">
         <IconBtn
-          onClick={onSetProgress}
-          disabled={pending}
-          title="Set progress"
-          icon={Flag}
-          label="Progress"
-        />
-        <IconBtn
-          onClick={onResetProgress}
-          disabled={pending || u.progress === 0}
-          title="Reset progress to start"
-          icon={RotateCcw}
-          label="Reset"
-        />
-        <IconBtn
           onClick={onToggleRole}
           disabled={pending || isSelf}
           title={isSelf ? "You can't change your own role" : "Toggle superadmin"}
@@ -1481,16 +1467,6 @@ function UserCard({
           label="Activity"
         />
         <IconBtn
-          onClick={onAssign}
-          disabled={pending || !hasTeams}
-          title={hasTeams ? (u.teamId ? "Move to another team" : "Assign to a team") : "No teams exist yet"}
-          icon={UserPlus}
-          label={u.teamId ? "Move" : "Assign"}
-        />
-        {u.teamId && (
-          <IconBtn onClick={onKick} disabled={pending} title="Kick from team" icon={UserMinus} label="Kick" />
-        )}
-        <IconBtn
           onClick={onDelete}
           disabled={pending || isSelf}
           title={isSelf ? "You can't delete yourself" : "Delete account"}
@@ -1507,22 +1483,12 @@ function TeamCard({
   tm,
   totalLeads,
   pending,
-  onRename,
-  onSetProgress,
-  onResetProgress,
   onViewActivity,
-  onDisband,
-  onKick,
 }: {
   tm: AdminTeamRow
   totalLeads: number
   pending: boolean
-  onRename: () => void
-  onSetProgress: () => void
-  onResetProgress: () => void
   onViewActivity: () => void
-  onDisband: () => void
-  onKick: (userId: string, email: string) => void
 }) {
   return (
     <li className="rounded-sm border border-border bg-card/40 p-4">
@@ -1542,29 +1508,12 @@ function TeamCard({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <IconBtn onClick={onSetProgress} disabled={pending} title="Set team progress" icon={Flag} label="Progress" />
-          <IconBtn
-            onClick={onResetProgress}
-            disabled={pending || tm.progress === 0}
-            title="Reset team progress"
-            icon={RotateCcw}
-            label="Reset"
-          />
-          <IconBtn onClick={onRename} disabled={pending} title="Rename team" icon={Pencil} label="Rename" />
           <IconBtn
             onClick={onViewActivity}
             disabled={pending}
             title="View this team's activity log"
             icon={Activity}
             label="Activity"
-          />
-          <IconBtn
-            onClick={onDisband}
-            disabled={pending}
-            title="Disband team"
-            danger
-            icon={Trash2}
-            label="Disband"
           />
         </div>
       </div>
@@ -1586,16 +1535,6 @@ function TeamCard({
                 {m.email}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onKick(m.userId, m.email)}
-              disabled={pending}
-              title="Kick from team"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-border px-2 py-1 font-sans text-[11px] font-bold tracking-chip text-muted-foreground transition-colors hover:border-destructive hover:text-destructive disabled:opacity-40"
-            >
-              <UserMinus className="size-3" />
-              Kick
-            </button>
           </li>
         ))}
       </ul>

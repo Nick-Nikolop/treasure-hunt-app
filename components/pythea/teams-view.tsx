@@ -19,12 +19,7 @@ import { useI18n } from "@/components/pythea/language-provider"
 import { InviteDialog } from "@/components/pythea/invite-dialog"
 import { ConfirmDialog } from "@/components/pythea/confirm-dialog"
 import { RenameDialog } from "@/components/pythea/rename-dialog"
-import {
-  createCrew,
-  joinCrewByCode,
-  leaveCrew,
-  removeMember,
-} from "@/app/teams/actions"
+import { useCrewApi } from "@/components/pythea/crew-api"
 import type { Crew } from "@/lib/teams"
 import { track } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
@@ -73,6 +68,7 @@ export function TeamsView({ crew, maxSize, rostersLocked }: Props) {
  */
 function LockedEmptyPanel() {
   const { t } = useI18n()
+  const { homePath } = useCrewApi()
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -91,7 +87,7 @@ function LockedEmptyPanel() {
         {t.teams.lockedEmptyBody}
       </p>
       <Link
-        href="/journal"
+        href={homePath}
         className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-night)] transition-transform hover:-translate-y-0.5"
       >
         <Compass className="size-4" />
@@ -105,6 +101,7 @@ function LockedEmptyPanel() {
 
 function EmptyPanel() {
   const { t } = useI18n()
+  const { actions, hunt } = useCrewApi()
   const [name, setName] = useState("")
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -119,9 +116,9 @@ function EmptyPanel() {
     e.preventDefault()
     setError(null)
     startTransition(async () => {
-      const res = await createCrew(name)
+      const res = await actions.createCrew(name)
       if (!res.ok) setError(errText(res.error))
-      else track(EV.teamCreate, undefined, { category: "team" })
+      else track(EV.teamCreate, { hunt }, { category: "team" })
       // On success the action revalidates /teams and the server re-renders.
     })
   }
@@ -130,9 +127,9 @@ function EmptyPanel() {
     e.preventDefault()
     setError(null)
     startTransition(async () => {
-      const res = await joinCrewByCode(code)
+      const res = await actions.joinCrewByCode(code)
       if (!res.ok) setError(errText(res.error))
-      else track(EV.teamJoin, undefined, { category: "team" })
+      else track(EV.teamJoin, { hunt }, { category: "team" })
     })
   }
 
@@ -243,6 +240,7 @@ function CrewPanel({
   rostersLocked: boolean
 }) {
   const { t } = useI18n()
+  const { actions, hunt } = useCrewApi()
   const [inviteOpen, setInviteOpen] = useState(false)
   const [renameOpen, setRenameOpen] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
@@ -253,8 +251,8 @@ function CrewPanel({
 
   function handleLeave() {
     startTransition(async () => {
-      await leaveCrew()
-      track(EV.teamLeave, undefined, { category: "team" })
+      await actions.leaveCrew()
+      track(EV.teamLeave, { hunt }, { category: "team" })
       setLeaveOpen(false)
     })
   }
@@ -263,7 +261,7 @@ function CrewPanel({
     if (!removeTarget) return
     const target = removeTarget
     startTransition(async () => {
-      await removeMember(target.userId)
+      await actions.removeMember(target.userId)
       setRemoveTarget(null)
     })
   }

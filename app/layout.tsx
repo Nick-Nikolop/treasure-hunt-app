@@ -13,6 +13,8 @@ import { SourceTracker } from '@/components/pythea/source-tracker'
 import { getPhaseContext, getPublicPhase } from '@/lib/phase-guard'
 import { isHeldByMaintenance } from '@/lib/site-maintenance'
 import { MaintenanceScreen } from '@/components/pythea/maintenance-screen'
+import { ViewAsBanner } from '@/components/landing6/view-as-banner'
+import { getViewAsState, VIEW_AS_COOKIE } from '@/lib/view-as'
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, type Locale } from '@/lib/i18n'
 import { SITE, TEASER, SITE_URL, KEYWORDS, BRAND, BRAND_NAME_EN, VERIFICATION } from '@/lib/seo'
 import './globals.css'
@@ -145,6 +147,7 @@ export default async function RootLayout({
   // the same effective phase and open tabs can auto-advance at each boundary.
   const phaseCtx = await getPhaseContext()
   const heldByMaintenance = await isHeldByMaintenance()
+  const viewAs = store.get(VIEW_AS_COOKIE) ? await getViewAsState() : null
   const phaseValue = {
     phase: phaseCtx.phase,
     isSuperadmin: phaseCtx.isSuperadmin,
@@ -192,6 +195,7 @@ export default async function RootLayout({
                 Exception: the cookie banner is back, because identified
                 analytics only run after the visitor accepts it. */}
             <CookieConsent />
+            {viewAs && <ViewAsBanner name={viewAs.name} email={viewAs.email} />}
           </LanguageProvider>
           <AnalyticsProvider />
           <BehaviorTracker />

@@ -225,7 +225,7 @@ export function Crew() {
   const reveal = useReveal()
   return (
     <Band id="teams" labelledBy="crew-title" backdrop={WINE_GLOW}>
-      <Title id="crew-title" pre="ΜΑΖΕΨΕ" main="ΤΟ ΠΛΗΡΩΜΑ ΣΟΥ" lead={<p>Το στέμμα το κυνηγάς με παρέα. Δες πώς μπορείς να πάρεις μέρος.</p>} />
+      <Title id="crew-title" pre="ΜΑΖΕΨΕ" main="ΤΗΝ ΟΜΑΔΑ ΣΟΥ" lead={<p>Το στέμμα το κυνηγάς με παρέα. Δες πώς μπορείς να πάρεις μέρος.</p>} />
       <div className="grid gap-12 md:grid-cols-2 md:gap-10 lg:gap-16">
         {CREW.map((item, i) => (
           <Showcase key={item.title} item={item} index={i} />

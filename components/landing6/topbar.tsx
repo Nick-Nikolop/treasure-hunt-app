@@ -8,21 +8,23 @@ import { useEffect, useState, type ReactNode } from "react"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { useSession } from "@/lib/auth-client"
+import { CROWN_TEAM_PATH } from "@/lib/crown-team"
 import { cn } from "@/lib/utils"
 import { EASE, HUB, SITE_BAR, type BarConfig, type NavLink } from "./data"
 import { TopbarBrand } from "./brand-mark"
+import { AdminSettingsButton } from "./admin-settings"
 
 const ROUND_BUTTON =
   "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-cream)]/15 text-[var(--l6-cream)] transition hover:border-[var(--l6-gold)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
 
-/** Sign-in when signed out, the team page when signed in. Hidden while the session is still loading. */
+/** Sign-in when signed out, The Missing Crown team page when signed in. Hidden while the session is still loading. */
 function AccountButton({ bar }: { bar: BarConfig["kind"] }) {
   const { data: session, isPending } = useSession()
   const signedIn = !!session?.user
   const label = signedIn ? "Η ομάδα μου" : "Σύνδεση"
   return (
     <Link
-      href={signedIn ? "/teams" : "/sign-in"}
+      href={signedIn ? CROWN_TEAM_PATH : "/sign-in"}
       aria-label={label}
       title={label}
       onClick={() => track(EV.landing6Nav, { bar, where: "topbar", target: signedIn ? "team" : "sign-in" })}
@@ -54,7 +56,10 @@ export function Topbar({
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const { kind, nav, cta, back } = config
+  const { kind, cta, back } = config
+  const { data: session } = useSession()
+  const signedIn = !!session?.user
+  const nav = config.nav.filter((l) => (signedIn ? !l.signedOut : !l.signedIn))
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -135,6 +140,7 @@ export function Topbar({
 
           <div className="flex shrink-0 items-center gap-2">
             {tools}
+            <AdminSettingsButton className={ROUND_BUTTON} />
             <AccountButton bar={kind} />
             <Link
               href={cta.href}

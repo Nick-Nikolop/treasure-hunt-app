@@ -98,6 +98,10 @@ export const EV = {
   teamJoin: "team.join",
   teamLeave: "team.leave",
   inviteCopy: "team.invite_copy",
+  pastCrewView: "team.past_crew_view", // props: { hunt, position }
+  // Founder tools
+  adminSettings: "admin.settings", // props: { action: "open" }
+  adminViewAs: "admin.view_as", // props: { action: "start" | "stop", ok? }
   // Leaderboard
   leaderboardView: "leaderboard.view",
 } as const

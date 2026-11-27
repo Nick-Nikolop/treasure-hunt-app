@@ -5,7 +5,7 @@ import QRCode from "qrcode"
 import { Check, Copy, Link2, RefreshCw } from "lucide-react"
 import { ModalShell } from "@/components/pythea/modal-shell"
 import { useI18n } from "@/components/pythea/language-provider"
-import { regenerateInvite } from "@/app/teams/actions"
+import { useCrewApi } from "@/components/pythea/crew-api"
 import { track } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
 
@@ -27,6 +27,7 @@ export function InviteDialog({
   canRegenerate: boolean
 }) {
   const { t } = useI18n()
+  const { actions, joinPath, hunt } = useCrewApi()
   const [origin, setOrigin] = useState("")
   const [qr, setQr] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -36,7 +37,7 @@ export function InviteDialog({
     if (typeof window !== "undefined") setOrigin(window.location.origin)
   }, [])
 
-  const link = origin ? `${origin}/teams/join/${inviteCode}` : ""
+  const link = origin ? `${origin}${joinPath}/${inviteCode}` : ""
 
   // Regenerate the QR whenever the link changes.
   useEffect(() => {
@@ -62,7 +63,7 @@ export function InviteDialog({
     if (!link) return
     try {
       await navigator.clipboard.writeText(link)
-      track(EV.inviteCopy, undefined, { category: "team" })
+      track(EV.inviteCopy, { hunt }, { category: "team" })
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -72,7 +73,7 @@ export function InviteDialog({
 
   function handleRegenerate() {
     startTransition(async () => {
-      await regenerateInvite()
+      await actions.regenerateInvite()
       // The server revalidates /teams; the parent re-renders with the new code,
       // which flows back in as a new `inviteCode` prop and refreshes the QR.
     })

@@ -6,7 +6,7 @@ import { useTransition, useState } from "react"
 import { motion } from "framer-motion"
 import { Anchor, ArrowLeft, Lock, Users } from "lucide-react"
 import { useI18n } from "@/components/pythea/language-provider"
-import { joinCrewByCode } from "@/app/teams/actions"
+import { useCrewApi } from "@/components/pythea/crew-api"
 
 /**
  * Confirm-and-join card shown to a signed-in visitor who opened an invite
@@ -29,6 +29,7 @@ export function JoinView({
 }) {
   const { t } = useI18n()
   const router = useRouter()
+  const { actions, teamPath } = useCrewApi()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -37,9 +38,9 @@ export function JoinView({
   function handleJoin() {
     setError(null)
     startTransition(async () => {
-      const res = await joinCrewByCode(code)
+      const res = await actions.joinCrewByCode(code)
       if (res.ok) {
-        router.push("/teams")
+        router.push(teamPath)
         router.refresh()
       } else {
         const errors = t.teams.errors as Record<string, string>
@@ -102,7 +103,7 @@ export function JoinView({
                 {t.teams.errors.already_in_team}
               </p>
               <Link
-                href="/teams"
+                href={teamPath}
                 className="mt-4 inline-flex items-center justify-center rounded-full border border-[var(--l6-cream)]/12 px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-cream)] transition-colors hover:border-[var(--l6-gold)] hover:text-[var(--l6-gold)]"
               >
                 {t.teams.goToCrew}

@@ -91,6 +91,25 @@ export const teamMember = pgTable("team_member", {
   joinedAt: timestamp("joinedAt").notNull().defaultNow(),
 })
 
+// The Missing Crown keeps its own teams: same shape as `team` / `team_member`, separate tables, so a
+// player can be in one crew per hunt and the Pythea game code never sees these rows. Created on first
+// use by `ensureCrownTeamStorage()` (lib/crown-team-storage.ts), which is what gets them into production.
+export const crownTeam = pgTable("crown_team", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  ownerId: text("ownerId").notNull(),
+  inviteCode: text("inviteCode").notNull().unique(),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+})
+
+export const crownTeamMember = pgTable("crown_team_member", {
+  id: text("id").primaryKey(),
+  teamId: text("teamId").notNull(),
+  userId: text("userId").notNull().unique(),
+  role: text("role").notNull().default("member"),
+  joinedAt: timestamp("joinedAt").notNull().defaultNow(),
+})
+
 // One row per (user, lead) the user has unlocked. This is the history that
 // powers both progression and the leaderboard ("reached lead N at time T").
 // `source` records how it was unlocked: "gps" (automated location check passed),

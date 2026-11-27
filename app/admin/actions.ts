@@ -157,6 +157,10 @@ import { randomUUID } from "node:crypto"
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
+/** «Το ταξίδι του Πυθέα» is over: its control-room tabs are an archive. Every admin can look, nobody can change it. */
+const PYTHEA_ARCHIVED = true
+const PYTHEA_LOCKED = { ok: false as const, error: "pythea_archived" }
+
 /** Build the actor fields for an activity log entry from the acting admin. */
 function adminActor(admin: AdminUser) {
   return {
@@ -701,6 +705,7 @@ export async function adminDecideProof(
   | { ok: true; decision: "approved" | "rejected"; unlock?: string }
   | { ok: false; error: string; blockedBy?: { name: string; createdAt: Date } }
 > {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const existing = await getProofById(id)
@@ -763,6 +768,7 @@ export async function adminDeleteProofs(input: {
   ids?: string[]
   all?: boolean
 }): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const deleted = input.all
@@ -865,6 +871,7 @@ export async function adminSavePhase(input: {
    */
   huntCloseMs?: number | null
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const overrides: PhaseOverride[] = ["auto", "1", "2", "3"]
@@ -948,6 +955,7 @@ export async function adminSavePhase(input: {
  * to be taken off the list (GDPR erasure) or to clean up bad entries.
  */
 export async function adminRemovePhaseLead(email: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const clean = String(email ?? "").trim().toLowerCase()
@@ -983,6 +991,7 @@ export async function adminSaveLead(input: {
   body: string
   bodyEn: string
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const id = (input.id ?? "").trim()
@@ -1025,6 +1034,7 @@ export async function adminSaveLead(input: {
  * the needle direction is part of the finale puzzle. Superadmin only.
  */
 export async function adminSetCompassOpacity(pct: number): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   if (!Number.isFinite(pct)) return { ok: false, error: "bad_value" }
@@ -1051,6 +1061,7 @@ export async function adminSetCompassOpacity(pct: number): Promise<ActionResult>
  * hides it behind solid parchment. Superadmin only.
  */
 export async function adminSetLeadBgWash(pct: number): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   if (!Number.isFinite(pct)) return { ok: false, error: "bad_value" }
@@ -1080,6 +1091,7 @@ export async function adminSaveHuntRules(input: {
   /** Anti-cheat cooldown between consecutive QR solves, in seconds. */
   solveCooldownSeconds?: number
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const cooldown = input.solveCooldownSeconds
@@ -1269,6 +1281,7 @@ export async function adminSetPassword(
 
 /** Remove a user from whatever team they're in (kick). Handles ownership. */
 export async function adminKickFromTeam(targetUserId: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const membership = await db
@@ -1313,6 +1326,7 @@ export async function adminAssignToTeam(
   targetUserId: string,
   teamId: string,
 ): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   // Target must exist.
@@ -1379,6 +1393,7 @@ export async function adminAssignToTeam(
 
 /** Disband a team entirely: remove all members and delete the team. */
 export async function adminDisbandTeam(teamId: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const rows = await db
@@ -1411,6 +1426,7 @@ export async function adminDisbandTeam(teamId: string): Promise<ActionResult> {
 
 /** Rename any team. */
 export async function adminRenameTeam(teamId: string, name: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const trimmed = name.trim()
@@ -1447,6 +1463,7 @@ export async function adminRenameTeam(teamId: string, name: string): Promise<Act
  * 8 seats open for users to be assigned into via adminAssignToTeam.
  */
 export async function adminCreateTeam(name: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
 
   const trimmed = name.trim()
@@ -1502,6 +1519,7 @@ export async function adminSetUserProgress(
   targetLead: number,
   stage: ProgressStage = "lead",
 ): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const total = await getTotalLeads()
@@ -1565,6 +1583,7 @@ export async function adminSetTeamProgress(
   targetLead: number,
   stage: ProgressStage = "lead",
 ): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const total = await getTotalLeads()
@@ -1621,11 +1640,13 @@ export async function adminSetTeamProgress(
 
 /** Reset a single user's progress back to the start (no QR leads held). */
 export async function adminResetUserProgress(targetUserId: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   return adminSetUserProgress(targetUserId, 0)
 }
 
 /** Reset an entire team's progress back to the start. */
 export async function adminResetTeamProgress(teamId: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   return adminSetTeamProgress(teamId, 0)
 }
 
@@ -1639,6 +1660,7 @@ export async function adminResetTeamProgress(teamId: string): Promise<ActionResu
 export async function adminResetAllProgress(): Promise<
   { ok: true; cleared: number } | { ok: false; error: string }
 > {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   // Count affected players for the activity log before clearing.
@@ -1668,6 +1690,7 @@ export async function adminSetLeadToken(
   leadId: string,
   desired: string,
 ): Promise<ActionResult & { takenBy?: string }> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   if (typeof leadId !== "string" || !leadId || typeof desired !== "string") {
     return { ok: false, error: "bad_value" }
@@ -1693,6 +1716,7 @@ export async function adminSetLeadToken(
 
 /** Issue a fresh QR token for a lead, invalidating the old printed code. */
 export async function adminRegenerateToken(leadOrder: number): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   const order = Math.floor(leadOrder)
   const total = await getTotalLeads()
@@ -1715,6 +1739,7 @@ export async function adminRegenerateToken(leadOrder: number): Promise<ActionRes
  * after players have progress can shift who is "ahead" — the UI warns about it.
  */
 export async function adminReorderLeads(orderedIds: string[]): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
     return { ok: false, error: "bad_value" }
@@ -1749,6 +1774,7 @@ export async function adminAddLead(input: {
   country: string
   countryEn: string
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const country = (input.country ?? "").trim()
   const countryEn = (input.countryEn ?? "").trim()
@@ -1774,6 +1800,7 @@ export async function adminAddLead(input: {
  * the time-gated opener always exists.
  */
 export async function adminRemoveLead(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const leadId = (id ?? "").trim()
   if (!leadId) return { ok: false, error: "bad_value" }
@@ -1835,6 +1862,7 @@ export async function adminUploadLeadStamp(
   url: string,
   aspect: string,
 ): Promise<{ ok: true; url: string; aspect: string } | { ok: false; error: string }> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const leadId = (id ?? "").trim()
@@ -1873,6 +1901,7 @@ export async function adminUploadLeadStamp(
 
 /** Clear a lead's uploaded stamp, reverting it to the bundled/default art. */
 export async function adminClearLeadStamp(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const leadId = (id ?? "").trim()
   if (!leadId) return { ok: false, error: "bad_value" }
@@ -1911,6 +1940,7 @@ export async function adminUploadLeadBackground(
   id: string,
   url: string,
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const leadId = (id ?? "").trim()
@@ -1948,6 +1978,7 @@ export async function adminUploadLeadBackground(
 
 /** Clear a lead's uploaded background, reverting it to the bundled landmark art. */
 export async function adminClearLeadBackground(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const leadId = (id ?? "").trim()
   if (!leadId) return { ok: false, error: "bad_value" }
@@ -1985,6 +2016,7 @@ export async function adminSetLeadCompassVariant(
   id: string,
   variant: string,
 ): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const leadId = (id ?? "").trim()
   if (!leadId) return { ok: false, error: "bad_value" }
@@ -2020,6 +2052,7 @@ export async function adminSaveLeadGeo(input: {
   lng: string
   radiusM: string
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const leadId = (input.id ?? "").trim()
   if (!leadId) return { ok: false, error: "bad_value" }
@@ -2276,6 +2309,7 @@ export async function adminSetFinaleGrant(input: {
   view: FinaleView
   granted: boolean
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   if (!FINALE_VIEWS.includes(input.view)) return { ok: false, error: "bad_value" }
 
@@ -2380,6 +2414,7 @@ export async function adminSaveFinale(input: {
   holdBody?: string
   holdBodyEn?: string
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const current = await getFinaleConfig()
@@ -2440,6 +2475,7 @@ export async function adminSaveFinale(input: {
  * what makes the release alert targetable.
  */
 export async function adminSetTrailEndHold(input: { enabled: boolean }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const enabled = input.enabled === true
 
@@ -2521,6 +2557,7 @@ export async function adminSaveFinaleGeo(input: {
   lng: string
   radiusM: string
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
 
   const gate = parseGate(input.lat, input.lng, input.radiusM)
@@ -2586,6 +2623,7 @@ export async function adminCreateHint(input: {
   body: string
   leadOrder: number | null
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   const title = input.title?.trim() ?? ""
   const body = input.body?.trim() ?? ""
@@ -2603,6 +2641,7 @@ export async function adminUpdateHint(
   id: string,
   input: { title: string; body: string; leadOrder: number | null },
 ): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   const title = input.title?.trim() ?? ""
   const body = input.body?.trim() ?? ""
@@ -2617,6 +2656,7 @@ export async function adminUpdateHint(
 
 /** Delete a hint. Its shareable link stops working immediately. */
 export async function adminDeleteHint(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   await deleteHint(id)
   revalidatePath("/admin")
@@ -2625,6 +2665,7 @@ export async function adminDeleteHint(id: string): Promise<ActionResult> {
 
 /** Issue a fresh link for a hint, invalidating the old one. */
 export async function adminRegenerateHintToken(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   await regenerateHintToken(id)
   revalidatePath("/admin")
@@ -2638,6 +2679,7 @@ export async function adminCreateCampaign(input: {
   name: string
   label: string | null
 }): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   const admin = await requireAdmin()
   const name = input.name?.trim() ?? ""
   const label = input.label?.trim() ? input.label.trim() : null
@@ -2661,6 +2703,7 @@ export async function adminUpdateCampaign(
   id: string,
   input: { name: string; label: string | null },
 ): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   const name = input.name?.trim() ?? ""
   const label = input.label?.trim() ? input.label.trim() : null
@@ -2674,6 +2717,7 @@ export async function adminUpdateCampaign(
 
 /** Delete a campaign link and all of its recorded visits. */
 export async function adminDeleteCampaign(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   await deleteCampaign(id)
   revalidatePath("/admin")
@@ -2682,6 +2726,7 @@ export async function adminDeleteCampaign(id: string): Promise<ActionResult> {
 
 /** Issue a fresh token for a campaign link, invalidating the old one. */
 export async function adminRegenerateCampaignToken(id: string): Promise<ActionResult> {
+  if (PYTHEA_ARCHIVED) return PYTHEA_LOCKED
   await requireAdmin()
   await regenerateCampaignToken(id)
   revalidatePath("/admin")

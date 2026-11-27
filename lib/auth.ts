@@ -10,9 +10,15 @@ import { isCarnivalPath } from "@/lib/carnival-intro/limits"
 // routes by `type` ("registration" -> Registration Logs sheet, "password_reset"
 // -> Password Change sheet), logs the row, and sends the email via MailApp.
 // Failures are logged but never thrown, so they can't break auth flows.
+// Hardcoded fallbacks (owner's request) so the v0 preview and any project missing
+// the env vars can still send mail. Env vars win when set.
+const APPS_SCRIPT_WEBHOOK_FALLBACK =
+  "https://script.google.com/macros/s/AKfycbwGZ7mFwP4bvvqb7iK0Hu9Q5-SxSXLsdbnXZwZBfFLlfJKsXXzWp1iv-Jrd8pp9L7lH/exec"
+const APPS_SCRIPT_SECRET_FALLBACK = "efgkjhweliu2#!@%fdafjuho31r"
+
 async function sendWebhookEmail(type: "registration" | "password_reset", email: string, link: string) {
-  const webhook = process.env.APPS_SCRIPT_WEBHOOK_URL
-  const secret = process.env.APPS_SCRIPT_SECRET
+  const webhook = process.env.APPS_SCRIPT_WEBHOOK_URL || APPS_SCRIPT_WEBHOOK_FALLBACK
+  const secret = process.env.APPS_SCRIPT_SECRET || APPS_SCRIPT_SECRET_FALLBACK
   if (!webhook || !secret) {
     console.log(`[v0] Skipping ${type} email: webhook env vars not set`)
     return

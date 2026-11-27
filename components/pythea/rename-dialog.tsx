@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { ModalShell } from "@/components/pythea/modal-shell"
 import { useI18n } from "@/components/pythea/language-provider"
-import { renameCrew } from "@/app/teams/actions"
+import { useCrewApi } from "@/components/pythea/crew-api"
 
 /** Owner-only dialog for renaming the crew. */
 export function RenameDialog({
@@ -17,6 +17,7 @@ export function RenameDialog({
 }) {
   const { t } = useI18n()
   const [name, setName] = useState(currentName)
+  const { actions } = useCrewApi()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -24,7 +25,7 @@ export function RenameDialog({
     e.preventDefault()
     setError(null)
     startTransition(async () => {
-      const res = await renameCrew(name)
+      const res = await actions.renameCrew(name)
       if (res.ok) {
         onClose()
       } else {

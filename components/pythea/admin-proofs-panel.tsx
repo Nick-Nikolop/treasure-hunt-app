@@ -211,7 +211,7 @@ function ms(d: Date | string | null, fallback: number): number {
   return Number.isFinite(n) ? n : fallback
 }
 
-export function AdminProofsPanel() {
+export function AdminProofsPanel({ readOnly = false }: { readOnly?: boolean } = {}) {
   const [data, setData] = useState<{
     pending: AdminProofRow[]
     recent: AdminProofRow[]
@@ -607,7 +607,7 @@ export function AdminProofsPanel() {
                       order the crews actually reached it.
                     </p>
                   </div>
-                ) : rejecting === p.id ? (
+                ) : readOnly ? null : rejecting === p.id ? (
                   <div className="mt-4 space-y-2">
                     <textarea
                       value={reason}
@@ -701,6 +701,7 @@ export function AdminProofsPanel() {
               <span className="font-sans text-[10px] tracking-chip text-muted-foreground/40">
                 TIMES: ATHENS
               </span>
+              {!readOnly && (
               <button
                 type="button"
                 onClick={toggleAll}
@@ -713,8 +714,9 @@ export function AdminProofsPanel() {
                 )}
                 {allSelected ? "CLEAR" : "SELECT ALL"}
               </button>
+              )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className={readOnly ? "hidden" : "flex items-center gap-2"}>
               {selected.size > 0 && (
                 <button
                   type="button"
@@ -880,6 +882,7 @@ export function AdminProofsPanel() {
                       onClick={() => toggle(p.id)}
                       aria-label={selected.has(p.id) ? "Deselect" : "Select"}
                       aria-pressed={selected.has(p.id)}
+                      hidden={readOnly}
                       className="shrink-0 text-muted-foreground transition-colors hover:text-brass"
                     >
                       {selected.has(p.id) ? (

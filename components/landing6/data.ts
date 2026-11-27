@@ -120,6 +120,10 @@ export interface NavLink {
   label: string
   /** Short id for tracking. */
   id: string
+  /** Shown only to signed-in players. */
+  signedIn?: boolean
+  /** Shown only before signing in. */
+  signedOut?: boolean
 }
 
 export interface BarCta {
@@ -143,7 +147,8 @@ export const SITE_BAR: BarConfig = {
   kind: "site",
   nav: [
     { id: "hunts", href: CHOOSER, label: "Κυνήγια" },
-    { id: "standings", href: "/standings", label: "Κατάταξη" },
+    { id: "how-to-play", href: "/themissingcrown#how", label: "Πώς παίζω;", signedOut: true },
+    { id: "standings", href: "/standings", label: "Κατάταξη", signedIn: true },
     { id: "about", href: `${HUB}#about`, label: "Ποιοι είμαστε" },
     { id: "contact", href: `${HUB}#socials`, label: "Επικοινωνία" },
   ],

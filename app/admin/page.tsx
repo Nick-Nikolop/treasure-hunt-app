@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { Download } from "lucide-react"
 import { getAdminUser, isBootstrapEmail } from "@/lib/admin"
 import { getAdminData } from "@/app/admin/actions"
+import { getCrownAdminData } from "@/lib/crown-admin"
 import { Atmosphere } from "@/components/pythea/atmosphere"
 import { AdminDashboard } from "@/components/pythea/admin-dashboard"
 
@@ -19,7 +20,13 @@ export default async function AdminPage() {
   const admin = await getAdminUser()
   if (!admin) redirect("/")
 
-  const data = await getAdminData()
+  const [data, crown] = await Promise.all([
+    getAdminData(),
+    getCrownAdminData().catch((err) => {
+      console.error("[admin] crown data failed:", (err as Error)?.message)
+      return null
+    }),
+  ])
 
   return (
     <>
@@ -29,6 +36,7 @@ export default async function AdminPage() {
           data={data}
           currentUserId={admin.id}
           isBootstrap={isBootstrapEmail(admin.email)}
+          crown={crown}
         />
       </div>
       <a
