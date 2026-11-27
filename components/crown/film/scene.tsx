@@ -5,15 +5,16 @@ import { crownTitle } from "../fonts"
  * «Δύο διαδρομές, ένα στέμμα» explainer film for the «Διάλεξε πώς θα μπεις» section. Every frame is a pure
  * function of `t` (seconds), driven by the soundtrack's currentTime, so picture and sound cannot drift.
  *
- * Soundtrack public/crown/film/film-v2.mp3 (71.6 s) = Suno "The Treasure Hunt" with its first 3.4 s trimmed
- * + ElevenLabs narration starting 0.6 s in, ducked under the voice, softer dip on «Όμως...». The narration
- * cues are the `B` table below; the music's first swell lands on `B.reveal` and its last hit on `B.hit`.
+ * Soundtrack public/crown/film/film-v3.mp3 (71.6 s) = Suno "The Treasure Hunt" with its first 3.4 s trimmed,
+ * ducked under the ElevenLabs narration (voiceover.mp3), each line placed on its cue by
+ * scripts/crown-film-mix.mjs. The narration cues are the `B` table below; the music's first swell lands on
+ * `B.reveal` and its last hit on `B.hit`.
  *
  * One map carries the whole story: prologue → fork → two routes → crown → final trial → treasure. The camera
  * only moves twice (prologue close-up → first half → whole map); a soft spotlight follows the narration.
  */
 export const CROWN_FILM = {
-  src: "/crown/film/film-v2.mp3",
+  src: "/crown/film/film-v3.mp3",
   duration: 71.6,
   title: "Δύο διαδρομές, ένα στέμμα",
 }
@@ -25,7 +26,7 @@ const B = {
   reveal: 3.6,
   prologue: 3.8,
   paths: 7.99,
-  crown: 10.9,
+  crown: 10.4,
   team: 14.1,
   teamFree: 16.26,
   points: 20.16,
@@ -39,8 +40,8 @@ const B = {
   who: 44.98,
   holders: 46.95,
   anytime: 50.17,
-  buy: 53.7,
-  share: 57.2,
+  buy: 53.3,
+  share: 56.5,
   shareEnd: 59.6,
   tag1: 60.04,
   tag2: 61.48,
@@ -1114,23 +1115,23 @@ const HEADLINES: { a: number; b: number; text: string }[] = [
 ]
 
 const SUBS: { a: number; b: number; text: string }[] = [
-  { a: 3.8, b: 7.8, text: "Η περιπέτεια ξεκινά με έναν δωρεάν πρόλογο, ανοιχτό σε όλους!" },
-  { a: 7.99, b: 10.9, text: "Από εκεί και πέρα, δύο διαφορετικές διαδρομές" },
-  { a: 10.9, b: 13.7, text: "οδηγούν στο χαμένο στέμμα της Ιζαμπώς." },
+  { a: 3.8, b: 7.75, text: "Η περιπέτεια ξεκινά με έναν δωρεάν πρόλογο, ανοιχτό σε όλους!" },
+  { a: 7.99, b: 10.4, text: "Από εκεί και πέρα, δύο διαφορετικές διαδρομές" },
+  { a: 10.4, b: 13.1, text: "οδηγούν στο χαμένο στέμμα της Ιζαμπώς." },
   { a: 14.1, b: 16.05, text: "Είσαι μέλος καρναβαλικής ομάδας;" },
-  { a: 16.26, b: 19.7, text: "Συνεχίζεις δωρεάν μέχρι την ανακάλυψη του στέμματος!" },
-  { a: 20.16, b: 22.8, text: "Παράλληλα, βοηθάς το καρναβαλικό σου group" },
-  { a: 22.8, b: 25.72, text: "να διεκδικήσει το έπαθλο των καρναβαλικών παιχνιδιών." },
+  { a: 16.26, b: 19.5, text: "Συνεχίζεις δωρεάν μέχρι την ανακάλυψη του στέμματος!" },
+  { a: 20.16, b: 22.58, text: "Παράλληλα, βοηθάς το καρναβαλικό σου group" },
+  { a: 22.58, b: 25.5, text: "να διεκδικήσει το έπαθλο των καρναβαλικών παιχνιδιών." },
   { a: 26.1, b: 28.15, text: "Δεν είσαι μέλος καρναβαλικής ομάδας;" },
-  { a: 28.36, b: 32.78, text: "Με την ατομική σου είσοδο, αποκτάς πρόσβαση σε ολόκληρο το παιχνίδι!" },
+  { a: 28.36, b: 32.5, text: "Με την ατομική σου είσοδο, αποκτάς πρόσβαση σε ολόκληρο το παιχνίδι!" },
   { a: 33.32, b: 36.05, text: "Όμως... η ιστορία δεν τελειώνει εκεί." },
-  { a: 36.29, b: 40.93, text: "Μετά την ανακάλυψη του στέμματος, σε περιμένει μια τελευταία δοκιμασία." },
-  { a: 41.16, b: 44.45, text: "Και ένας θησαυρός αξίας δύο χιλιάδων ευρώ!" },
+  { a: 36.29, b: 40.6, text: "Μετά την ανακάλυψη του στέμματος, σε περιμένει μια τελευταία δοκιμασία." },
+  { a: 41.16, b: 44.4, text: "Και ένας θησαυρός αξίας δύο χιλιάδων ευρώ!" },
   { a: 44.98, b: 46.42, text: "Ποιος μπορεί να τον διεκδικήσει;" },
-  { a: 46.95, b: 49.72, text: "Όλοι όσοι έχουν αποκτήσει την ατομική τους είσοδο!" },
-  { a: 50.17, b: 53.7, text: "Ακόμα κι αν συμμετέχεις με την καρναβαλική σου ομάδα," },
-  { a: 53.7, b: 57.2, text: "μπορείς να αποκτήσεις την ατομική σου είσοδο οποιαδήποτε στιγμή" },
-  { a: 57.2, b: 59.58, text: "και να διεκδικήσεις το μερίδιό σου από τον θησαυρό!" },
+  { a: 46.95, b: 49.8, text: "Όλοι όσοι έχουν αποκτήσει την ατομική τους είσοδο!" },
+  { a: 50.17, b: 53.3, text: "Ακόμα κι αν συμμετέχεις με την καρναβαλική σου ομάδα," },
+  { a: 53.3, b: 56.5, text: "μπορείς να αποκτήσεις την ατομική σου είσοδο οποιαδήποτε στιγμή" },
+  { a: 56.5, b: 58.9, text: "και να διεκδικήσεις το μερίδιό σου από τον θησαυρό!" },
 ]
 
 /** Full narration text, for screen readers. */
