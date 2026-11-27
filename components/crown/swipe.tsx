@@ -1,15 +1,26 @@
 "use client"
 
-import { useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { cn } from "@/lib/utils"
 
-/** Width and snapping for each card of a `SwipeRow`; the next card peeks in from the edge. */
-export const SWIPE_ITEM = "max-md:w-[84%] max-md:shrink-0 max-md:snap-center"
+/**
+ * Width and snapping for each card of a `SwipeRow`; the next card peeks in from the edge.
+ * On phones the cards skip their entrance reveal (the `!` beats framer's inline style), so the
+ * peeking neighbours are already there instead of fading in while you swipe.
+ */
+export const SWIPE_ITEM = "max-md:w-[84%] max-md:shrink-0 max-md:snap-center max-md:!opacity-100 max-md:![transform:none]"
+
+const PHONE = "(max-width: 767px)"
+const AUTO_EVERY = 4200
+const AUTO_GLIDE = 1400
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
 /**
  * A row of cards that sits side by side and swipes sideways on phones, with dots underneath.
+ * Until the visitor touches it, the row glides to the next card on its own every few seconds.
  * From `md` up it is whatever grid `className` describes.
  */
 export function SwipeRow({
@@ -27,9 +38,75 @@ export function SwipeRow({
 }) {
   const ref = useRef<HTMLUListElement & HTMLOListElement>(null)
   const [active, setActive] = useState(0)
+  const activeRef = useRef(0)
   const seen = useRef(new Set([0]))
+  const touched = useRef(false)
+  const glide = useRef(0)
 
   const cards = () => Array.from(ref.current?.children ?? []) as HTMLElement[]
+
+  const leftOf = (i: number) => {
+    const row = ref.current
+    const card = cards()[i]
+    if (!row || !card) return null
+    return card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2
+  }
+
+  const stopGlide = () => {
+    cancelAnimationFrame(glide.current)
+    glide.current = 0
+  }
+
+  /** Snapping stays off while the row runs by itself (it would nudge each stop); the first touch turns it back on. */
+  const restoreSnap = () => {
+    if (ref.current) ref.current.style.scrollSnapType = ""
+  }
+
+  /** The browser's smooth scroll is too quick for a self-running row, so ease it by hand. */
+  const glideTo = (i: number) => {
+    const row = ref.current
+    const to = leftOf(i)
+    if (!row || to == null) return
+    stopGlide()
+    const from = row.scrollLeft
+    const start = performance.now()
+    row.style.scrollSnapType = "none"
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / AUTO_GLIDE)
+      row.scrollLeft = from + (to - from) * easeInOut(t)
+      if (t < 1) glide.current = requestAnimationFrame(step)
+      else stopGlide()
+    }
+    glide.current = requestAnimationFrame(step)
+  }
+
+  const onTouch = () => {
+    if (touched.current) return
+    touched.current = true
+    stopGlide()
+    restoreSnap()
+  }
+
+  useEffect(() => {
+    const row = ref.current
+    if (!row) return
+    const phone = window.matchMedia(PHONE)
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let visible = false
+    const seenOnScreen = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.6 })
+    seenOnScreen.observe(row)
+    const timer = window.setInterval(() => {
+      if (touched.current || !visible || !phone.matches || reduce.matches || document.hidden) return
+      glideTo((activeRef.current + 1) % count)
+    }, AUTO_EVERY)
+    return () => {
+      window.clearInterval(timer)
+      seenOnScreen.disconnect()
+      stopGlide()
+      restoreSnap()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count])
 
   const onScroll = () => {
     const row = ref.current
@@ -44,9 +121,11 @@ export function SwipeRow({
         nearest = i
       }
     })
-    if (nearest === active) return
+    if (nearest === activeRef.current) return
+    activeRef.current = nearest
     setActive(nearest)
-    if (!seen.current.has(nearest)) {
+    // Only the visitor's own swipes count, not the row moving by itself.
+    if (touched.current && !seen.current.has(nearest)) {
       seen.current.add(nearest)
       track(EV.crownSwipe, { section, card: nearest + 1 })
     }
@@ -54,16 +133,16 @@ export function SwipeRow({
 
   const goTo = (i: number) => {
     const row = ref.current
-    const card = cards()[i]
-    if (!row || !card) return
+    const left = leftOf(i)
+    if (!row || left == null) return
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" })
+    row.scrollTo({ left, behavior: reduce ? "auto" : "smooth" })
   }
 
   const List = ordered ? "ol" : "ul"
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5" onPointerDown={onTouch} onTouchStart={onTouch} onWheel={onTouch} onKeyDown={onTouch} onFocus={onTouch}>
       <List
         ref={ref}
         onScroll={onScroll}

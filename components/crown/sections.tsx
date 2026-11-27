@@ -236,9 +236,19 @@ export function Crew() {
           <div key={r.label} className={cn("flex flex-col items-center gap-2 px-1 py-6 text-center", i > 0 && "border-l border-[var(--l6-gold)]/40")}>
             <dt className="font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--l6-cream)]/65 sm:text-[11px]">{r.label}</dt>
             <dd className="font-serif text-2xl font-black leading-none text-[var(--l6-cream)] sm:whitespace-nowrap sm:text-4xl">
-              {r.value}
+              {"mark" in r ? (
+                // The asterisk hangs outside the figure so the amount itself stays centred under its label.
+                <span className="relative whitespace-nowrap">
+                  {r.value}
+                  <span aria-hidden="true" className="absolute left-full top-0 pl-0.5 text-[0.7em] text-[var(--l6-gold)]">
+                    *
+                  </span>
+                  <span className="sr-only">*</span>
+                </span>
+              ) : (
+                r.value
+              )}
               {"note" in r && <span className="block pt-1 font-serif text-sm font-semibold italic text-[var(--l6-gold)] sm:ml-2 sm:inline sm:pt-0 sm:text-base">{r.note}</span>}
-              {"mark" in r && <span className="text-[var(--l6-gold)]">*</span>}
             </dd>
           </div>
         ))}
@@ -267,19 +277,19 @@ export function Community() {
           Θέλεις να μάθεις πρώτος τα νέα, τα στοιχεία και πότε βρέθηκε το στέμμα; Ακολούθησέ μας. Εκεί ανακοινώνουμε τα πάντα και εκεί θα βρεις κι άλλους κυνηγούς.
         </p>
       </motion.div>
-      <ul className="flex flex-wrap justify-center gap-3">
+      <ul className="flex w-full max-w-md justify-center gap-2 sm:w-auto sm:max-w-none sm:gap-3">
         {SOCIALS.map((s) => {
           const Icon = SOCIAL_ICON[s.id]
           return (
-            <li key={s.id}>
+            <li key={s.id} className="min-w-0 flex-1 sm:flex-none">
               <a
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track(EV.crownSocial, { network: s.id })}
-                className="inline-flex h-12 items-center gap-2.5 rounded-full border border-[var(--l6-gold)]/40 px-5 font-sans text-sm font-bold text-[var(--l6-cream)] transition hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)] hover:text-[var(--l6-night)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+                className="inline-flex h-12 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--l6-gold)]/40 px-2 font-sans text-[13px] font-bold text-[var(--l6-cream)] transition hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)] hover:text-[var(--l6-night)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] sm:gap-2.5 sm:px-5 sm:text-sm"
               >
-                <Icon className="size-4" aria-hidden="true" />
+                <Icon className="size-4 shrink-0 max-[350px]:hidden" aria-hidden="true" />
                 {s.label}
                 <span className="sr-only">(ανοίγει σε νέα καρτέλα)</span>
               </a>
