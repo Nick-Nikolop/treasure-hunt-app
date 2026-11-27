@@ -80,51 +80,51 @@ export function InviteDialog({
 
   return (
     <ModalShell open={open} onClose={onClose} labelledBy="invite-title">
-      <h2 id="invite-title" className="font-serif text-2xl font-black text-foreground">
+      <h2 id="invite-title" className="font-serif text-2xl font-black text-[var(--l6-cream)]">
         {t.teams.inviteTitle}
       </h2>
-      <p className="mt-2 text-pretty font-serif leading-relaxed text-muted-foreground">
+      <p className="mt-2 text-pretty font-sans leading-relaxed text-[var(--l6-cream)]/60">
         {t.teams.inviteSubtitle}
       </p>
 
       {/* QR */}
       <div className="mt-6 flex justify-center">
-        <div className="rounded-md border border-border bg-white p-3">
+        <div className="rounded-2xl border border-[var(--l6-cream)]/12 bg-white p-3">
           {qr ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={qr || "/placeholder.svg"} alt={t.teams.qrAlt} width={200} height={200} className="size-48" />
           ) : (
             <div className="flex size-48 items-center justify-center" aria-hidden>
-              <span className="size-8 animate-pulse rounded-full border border-muted-foreground/40" />
+              <span className="size-8 animate-pulse rounded-full border border-[var(--l6-cream)]/30" />
             </div>
           )}
         </div>
       </div>
 
       {/* Link + copy */}
-      <label className="mt-6 block font-sans text-[11px] font-bold tracking-chip text-muted-foreground">
+      <label className="mt-6 block font-sans text-[11px] font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
         {t.teams.inviteLinkLabel}
       </label>
       <div className="mt-2 flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-sm border border-border bg-background px-3 py-2.5">
-          <Link2 className="size-4 shrink-0 text-brass" />
-          <span className="truncate font-mono text-sm text-foreground">{link}</span>
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)] px-3 py-2.5">
+          <Link2 className="size-4 shrink-0 text-[var(--l6-gold)]" />
+          <span className="truncate font-mono text-sm text-[var(--l6-cream)]">{link}</span>
         </div>
         <button
           type="button"
           onClick={handleCopy}
           aria-label={t.teams.copy}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-border px-3 py-2.5 font-sans text-xs font-bold tracking-chip text-foreground transition-colors hover:border-brass hover:text-brass"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--l6-cream)]/12 px-3 py-2.5 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-cream)] transition-colors hover:border-[var(--l6-gold)] hover:text-[var(--l6-gold)]"
         >
-          {copied ? <Check className="size-4 text-brass" /> : <Copy className="size-4" />}
+          {copied ? <Check className="size-4 text-[var(--l6-gold)]" /> : <Copy className="size-4" />}
           {copied ? t.teams.copied : t.teams.copy}
         </button>
       </div>
 
       {/* Code (readable fallback) */}
-      <p className="mt-3 font-sans text-[11px] font-bold tracking-chip text-muted-foreground">
+      <p className="mt-3 font-sans text-[11px] font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
         {t.teams.inviteCodeLabel}:{" "}
-        <span className="font-mono text-sm tracking-widest text-foreground">{inviteCode}</span>
+        <span className="font-mono text-sm tracking-widest text-[var(--l6-cream)]">{inviteCode}</span>
       </p>
 
       <div className="mt-7 flex items-center justify-between gap-3">
@@ -133,7 +133,7 @@ export function InviteDialog({
             type="button"
             onClick={handleRegenerate}
             disabled={pending}
-            className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-chip text-muted-foreground transition-colors hover:text-brass disabled:opacity-50"
+            className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-cream)]/60 transition-colors hover:text-[var(--l6-gold)] disabled:opacity-50"
             title={t.teams.regenerateHint}
           >
             <RefreshCw className={`size-3.5 ${pending ? "animate-spin" : ""}`} />
@@ -145,7 +145,7 @@ export function InviteDialog({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center justify-center rounded-sm bg-brass px-6 py-2.5 font-sans text-sm font-bold tracking-chip text-primary-foreground transition-transform hover:-translate-y-0.5"
+          className="inline-flex items-center justify-center rounded-full bg-[var(--l6-gold)] px-6 py-2.5 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-night)] transition-transform hover:-translate-y-0.5"
         >
           {t.teams.close}
         </button>

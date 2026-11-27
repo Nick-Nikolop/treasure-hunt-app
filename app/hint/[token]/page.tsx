@@ -3,14 +3,14 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { getHintByToken, hintLeadCountry } from "@/lib/hints"
-import { Atmosphere } from "@/components/pythea/atmosphere"
+import { Shell } from "@/components/landing6/shell"
 import { HintView, HintNotFound } from "@/components/pythea/hint-view"
 
 // Hints can change at any time and are gated per session, so never cache.
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Μια βοήθεια — Το Ταξίδι του Πυθέα",
+  title: "Μια βοήθεια",
   robots: { index: false, follow: false },
 }
 
@@ -34,9 +34,8 @@ export default async function HintPage({
     : { country: null, countryEn: null }
 
   return (
-    <>
-      <Atmosphere />
-      <div className="flex min-h-screen flex-col items-center justify-center px-5 py-16">
+    <Shell>
+      <div className="flex min-h-[70svh] flex-col items-center justify-center px-5 py-16">
         {hint ? (
           <HintView
             hint={{
@@ -50,6 +49,6 @@ export default async function HintPage({
           <HintNotFound />
         )}
       </div>
-    </>
+    </Shell>
   )
 }

@@ -27,12 +27,15 @@ export function SwipeRow({
   section,
   count,
   ordered = false,
+  dark = false,
   className,
   children,
 }: {
   section: string
   count: number
   ordered?: boolean
+  /** Gold dots for rows that sit on the night background instead of paper. */
+  dark?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -168,7 +171,13 @@ export function SwipeRow({
               aria-hidden="true"
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300",
-                i === active ? "w-6 bg-[var(--l6-wine)]" : "w-1.5 bg-[var(--l6-night)]/30",
+                i === active
+                  ? dark
+                    ? "w-6 bg-[var(--l6-gold)]"
+                    : "w-6 bg-[var(--l6-wine)]"
+                  : dark
+                    ? "w-1.5 bg-[var(--l6-cream)]/30"
+                    : "w-1.5 bg-[var(--l6-night)]/30",
               )}
             />
           </button>

@@ -8,6 +8,8 @@ import type { ReactNode } from "react"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { CHOOSER, CONTACT_EMAIL, EASE, HUNTS, SOCIALS } from "./data"
+import { SWIPE_ITEM, SwipeRow } from "@/components/crown/swipe"
+import { cn } from "@/lib/utils"
 import { HuntBanner } from "./hunt-banner"
 import { Frame, RoseDivider, TikTokIcon } from "./ornaments"
 
@@ -36,10 +38,15 @@ export function HuntsSection() {
   return (
     <section id="hunts" aria-labelledby="hunts-title" className="flex scroll-mt-24 flex-col gap-12 sm:gap-16">
       <Heading id="hunts-title" kicker="Τα κυνήγια μας" title="Κάθε κυνήγι, μια άλλη ιστορία" lead={<p>Άλλος γρίφος, άλλος κόσμος, ίδιο παιχνίδι: η πόλη κρύβει κάτι και το βρίσκεις μόνο αν κοιτάξεις καλύτερα.</p>} />
-      <div className="grid gap-6 sm:gap-10 lg:auto-rows-fr">
+      {/* Phones: the two hunts swipe sideways like the Missing Crown cards. From md up they stack as wide banners. */}
+      <SwipeRow section="hub-hunts" count={2} dark className="md:grid md:gap-10 lg:auto-rows-fr">
+        <li className={cn(SWIPE_ITEM, "flex")}>
           <HuntBanner hunt={carnival} />
-        <HuntBanner hunt={pythea} flip />
-      </div>
+        </li>
+        <li className={cn(SWIPE_ITEM, "flex")}>
+          <HuntBanner hunt={pythea} flip />
+        </li>
+      </SwipeRow>
     </section>
   )
 }

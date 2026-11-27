@@ -1,9 +1,7 @@
 import type { Metadata } from "next"
 import { cookies, headers } from "next/headers"
 import { auth } from "@/lib/auth"
-import { Atmosphere } from "@/components/pythea/atmosphere"
-import { SiteHeader } from "@/components/pythea/site-header"
-import { SiteFooter } from "@/components/pythea/site-footer"
+import { Shell } from "@/components/landing6/shell"
 import { GuideView } from "@/components/pythea/guide-view"
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, getDictionary } from "@/lib/i18n"
 
@@ -37,11 +35,8 @@ export default async function GuidePage() {
     : null
 
   return (
-    <>
-      <Atmosphere />
-      <SiteHeader initialUser={initialUser} />
+    <Shell>
       <GuideView isLoggedIn={initialUser !== null} />
-      <SiteFooter />
-    </>
+    </Shell>
   )
 }

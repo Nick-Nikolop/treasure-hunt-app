@@ -2,10 +2,9 @@ import type { Metadata } from "next"
 import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
-import { Atmosphere } from "@/components/pythea/atmosphere"
-import { SiteHeader } from "@/components/pythea/site-header"
+import { Shell } from "@/components/landing6/shell"
+import { JournalProgressPill } from "@/components/pythea/journal-progress-pill"
 import { PoreiaView } from "@/components/pythea/poreia-view"
-import { SiteFooter } from "@/components/pythea/site-footer"
 import { ClueControls } from "@/components/pythea/clue-controls"
 import { buildClueState, isOverrideAuthorized, PREVIEW_COOKIE } from "@/lib/clues"
 import {
@@ -31,7 +30,7 @@ import { JournalMaintenanceDialog } from "@/components/pythea/journal-maintenanc
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Η Διαδρομή του Πυθέα του Μεσσήνιου",
+  title: "Η Διαδρομή",
   description: "Τα στοιχεία του κυνηγιού θησαυρού, ένα κάθε φορά.",
   // Keep the clue page out of search engines.
   robots: { index: false, follow: false },
@@ -63,20 +62,11 @@ export default async function PoreiaPage() {
       isMaintenanceBypassEmail(session.user.email) || (await getAdminUser()) !== null
     if (!bypass) {
       return (
-        <>
-          <Atmosphere />
+        <Shell>
           <JournalMaintenanceDialog />
-        </>
+        </Shell>
       )
     }
-  }
-
-  // Pass the server-resolved user to the topbar for a flash-free first paint.
-  const initialUser = {
-    firstName: (session.user as { firstName?: string | null }).firstName ?? null,
-    name: session.user.name ?? null,
-    email: session.user.email,
-    role: (session.user as { role?: string | null }).role ?? null,
   }
 
   // A player's progress is the furthest any member of their crew has reached,
@@ -167,13 +157,12 @@ export default async function PoreiaPage() {
     : null
 
   return (
-    <>
-      <Atmosphere />
-      <SiteHeader
-        initialUser={initialUser}
-        progress={{ unlocked: state.unlockedCount, total: state.total, current }}
-      />
-      <div className="flex min-h-screen flex-col">
+    <Shell
+      tools={
+        <JournalProgressPill unlocked={state.unlockedCount} total={state.total} current={current} />
+      }
+    >
+      <div className="flex flex-col">
         <PoreiaView
           unlocked={unlocked}
           locked={state.locked}
@@ -191,7 +180,6 @@ export default async function PoreiaPage() {
           washPct={leadBgWashPct}
           compassOpacityPct={compassOpacityPct}
         />
-        <SiteFooter />
       </div>
       {showControls && (
         <ClueControls
@@ -200,6 +188,6 @@ export default async function PoreiaPage() {
           overrideActive={Boolean(overrideActive)}
         />
       )}
-    </>
+    </Shell>
   )
 }

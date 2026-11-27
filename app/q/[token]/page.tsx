@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth"
 import { unlockByToken, resolveScanContext } from "@/lib/hunt"
 import { getAdminUser } from "@/lib/admin"
 import { getPhaseContext } from "@/lib/phase-guard"
-import { Atmosphere } from "@/components/pythea/atmosphere"
+import { Shell } from "@/components/landing6/shell"
 import { ScanResult } from "@/components/pythea/scan-result"
 import { ScanGate } from "@/components/pythea/scan-gate"
 
@@ -14,7 +14,7 @@ import { ScanGate } from "@/components/pythea/scan-gate"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Σάρωση σημαδιού — Το Ταξίδι του Πυθέα",
+  title: "Σάρωση σημαδιού",
   robots: { index: false, follow: false },
 }
 
@@ -45,9 +45,8 @@ export default async function ScanPage({
   const isSuperAdmin = !!(await getAdminUser())
 
   return (
-    <>
-      <Atmosphere />
-      <div className="flex min-h-screen flex-col items-center justify-center px-5 py-16">
+    <Shell>
+      <div className="flex min-h-[70svh] flex-col items-center justify-center px-5 py-16">
         {ctx.mode === "verify" ? (
           <ScanGate
             token={token}
@@ -62,6 +61,6 @@ export default async function ScanPage({
           />
         )}
       </div>
-    </>
+    </Shell>
   )
 }

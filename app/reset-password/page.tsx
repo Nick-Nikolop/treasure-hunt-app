@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { ResetPasswordForm } from "@/components/reset-password-form"
 
 export const metadata: Metadata = {
-  title: "Επαναφορά κωδικού · Πυθέας",
+  title: "Επαναφορά κωδικού",
   robots: { index: false, follow: false },
 }
 

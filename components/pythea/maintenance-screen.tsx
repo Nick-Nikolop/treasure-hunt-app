@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react"
 import { Hammer, LogIn, Wrench, Loader2 } from "lucide-react"
 import { signIn } from "@/lib/auth-client"
 import { checkMaintenanceLogin } from "@/app/actions/maintenance-login"
+import { Shell } from "@/components/landing6/shell"
 
 const REVEAL_TAPS = 5
 const REVEAL_WINDOW_MS = 1500
@@ -66,7 +67,7 @@ function ForgeAnimation() {
         {SPARKS.map((s, i) => (
           <span
             key={i}
-            className="maint-spark absolute size-1.5 rounded-full bg-brass"
+            className="maint-spark absolute size-1.5 rounded-full bg-[var(--l6-gold)]"
             style={{ "--sx": s.x, "--sy": s.y } as React.CSSProperties}
           />
         ))}
@@ -84,9 +85,9 @@ function ForgeAnimation() {
       </div>
 
       <div className="maint-hammer absolute left-[122px] top-1 z-10 size-24 origin-bottom-right">
-        <Hammer className="size-24 -scale-x-100 text-foreground" strokeWidth={1.5} />
+        <Hammer className="size-24 -scale-x-100 text-[var(--l6-cream)]" strokeWidth={1.5} />
       </div>
-      <div className="absolute inset-x-6 bottom-5 h-px bg-gradient-to-r from-transparent via-brass/60 to-transparent" />
+      <div className="absolute inset-x-6 bottom-5 h-px bg-gradient-to-r from-transparent via-[var(--l6-gold)]/60 to-transparent" />
     </div>
   )
 }
@@ -141,15 +142,12 @@ export function MaintenanceScreen() {
   }
 
   return (
-    <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10">
+    <Shell hideTopbar>
+    <main className="relative z-10 flex min-h-svh items-center justify-center px-4 py-10">
       <style>{FORGE_CSS}</style>
-      <section className="relative w-full max-w-lg overflow-hidden rounded-sm border border-brass/40 bg-card/60">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass to-transparent"
-        />
-        <div className="px-5 pb-7 pt-6 text-center sm:px-8">
-          <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-chip text-brass">
+      <section className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--l6-cream)]/10 bg-[var(--l6-ash)]">
+        <div className="px-5 pb-8 pt-7 text-center sm:px-8">
+          <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--l6-gold)]">
             <Wrench className="size-3.5" aria-hidden />
             ΣΥΝΤΗΡΗΣΗ
           </p>
@@ -160,13 +158,13 @@ export function MaintenanceScreen() {
 
           <h1
             onClick={handleTap}
-            className="mt-2 cursor-default select-none text-balance font-serif text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+            className="mt-2 cursor-default select-none text-balance font-serif text-3xl font-bold leading-tight text-[var(--l6-cream)] sm:text-4xl">
             Υπό συντήρηση
           </h1>
-          <p className="mx-auto mt-3 max-w-[46ch] text-pretty font-serif text-sm leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-3 max-w-[46ch] text-pretty font-sans text-sm leading-relaxed text-[var(--l6-cream)]/65">
             Κάνουμε κάποιες βελτιώσεις στον ιστότοπο. Θα είμαστε ξανά online σύντομα.
           </p>
-          <p className="mt-1 font-serif text-xs italic text-muted-foreground/70">
+          <p className="mt-1 font-sans text-xs text-[var(--l6-cream)]/45">
             The site is under maintenance. Back soon.
           </p>
 
@@ -181,7 +179,7 @@ export function MaintenanceScreen() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email"
-                className="w-full rounded-sm border border-border bg-background/70 px-3 py-2.5 font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-brass/60 focus:ring-1 focus:ring-brass/40"
+                className="w-full rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)]/70 px-4 py-3 font-sans text-sm text-[var(--l6-cream)] outline-none placeholder:text-[var(--l6-cream)]/35 focus:border-[var(--l6-gold)]/60 focus:ring-1 focus:ring-[var(--l6-gold)]/40"
               />
               <label className="sr-only" htmlFor="maint-password">Κωδικός</label>
               <input
@@ -192,12 +190,12 @@ export function MaintenanceScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Κωδικός"
-                className="w-full rounded-sm border border-border bg-background/70 px-3 py-2.5 font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-brass/60 focus:ring-1 focus:ring-brass/40"
+                className="w-full rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)]/70 px-4 py-3 font-sans text-sm text-[var(--l6-cream)] outline-none placeholder:text-[var(--l6-cream)]/35 focus:border-[var(--l6-gold)]/60 focus:ring-1 focus:ring-[var(--l6-gold)]/40"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-sm border border-brass bg-brass/15 px-4 py-2.5 font-sans text-[10px] font-bold tracking-chip text-brass transition-colors hover:bg-brass hover:text-primary-foreground disabled:opacity-60"
+                className="mt-1 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/15 px-4 py-2.5 font-sans text-[10px] font-bold tracking-[0.18em] uppercase text-[var(--l6-gold)] transition-colors hover:bg-[var(--l6-gold)] hover:text-[var(--l6-night)] disabled:opacity-60"
               >
                 {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <LogIn className="size-3.5" aria-hidden />}
                 ΣΥΝΔΕΣΗ
@@ -207,8 +205,8 @@ export function MaintenanceScreen() {
                   role="alert"
                   className={
                     message.tone === "nope"
-                      ? "maint-nope mt-2 rounded-sm border border-brass/50 bg-brass/10 px-3 py-2 text-center font-serif text-sm text-brass"
-                      : "mt-2 text-center font-sans text-xs text-destructive"
+                      ? "maint-nope mt-2 rounded-xl border border-[var(--l6-gold)]/50 bg-[var(--l6-gold)]/10 px-3 py-2 text-center font-serif text-sm text-[var(--l6-gold)]"
+                      : "mt-2 text-center font-sans text-xs text-red-300"
                   }
                 >
                   {message.text}
@@ -219,5 +217,6 @@ export function MaintenanceScreen() {
         </div>
       </section>
     </main>
+    </Shell>
   )
 }

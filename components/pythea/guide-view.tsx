@@ -30,7 +30,7 @@ export function GuideView({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
   const g = t.guide
 
   return (
-    <main className="relative mx-auto max-w-6xl px-5 pb-28 pt-28 md:px-8 md:pb-40 md:pt-36">
+    <main className="relative mx-auto max-w-6xl px-5 pb-28 pt-10 md:px-8 md:pb-40 md:pt-16">
       {/* Hero */}
       <motion.div {...REVEAL} className="mb-4 flex items-center gap-4">
         <span className="font-sans text-xs font-bold tracking-chip text-brass">{g.eyebrow}</span>

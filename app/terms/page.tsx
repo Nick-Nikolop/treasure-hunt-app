@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { Atmosphere } from "@/components/pythea/atmosphere"
 import { LegalDocument } from "@/components/pythea/legal-document"
 
 export const metadata: Metadata = {
@@ -10,10 +9,5 @@ export const metadata: Metadata = {
 }
 
 export default function TermsPage() {
-  return (
-    <>
-      <Atmosphere />
-      <LegalDocument />
-    </>
-  )
+  return <LegalDocument />
 }

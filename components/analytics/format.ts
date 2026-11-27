@@ -124,6 +124,17 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: str(p.where),
         tone: "normal",
       }
+    case "landing6.nav":
+      return {
+        text:
+          p.target === "sign-in"
+            ? "Opened sign-in from the top bar"
+            : p.target === "team"
+              ? "Opened their team from the top bar"
+              : `Top bar link: ${str(p.target) ?? "?"}`,
+        detail: [str(p.bar), str(p.where)].filter(Boolean).join(" · ") || null,
+        tone: "quiet",
+      }
     case "landing6.hunt":
       return {
         text:

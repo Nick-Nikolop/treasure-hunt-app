@@ -98,7 +98,7 @@ export const HUNTS: Hunt[] = [
     status: "soon",
     statusLabel: "Σύντομα",
     kicker: "The Hunt · Καλαμάτα",
-    title: "Η επόμενη αποστολή",
+    title: "Έρχονται περισσότερα",
     body: ["Ο φάκελος είναι ακόμα σφραγισμένος. Ακολούθησέ μας για να μάθεις πρώτος πότε ανοίγει."],
     facts: [],
     image: "/landing/hero-kalamata-map.webp",
@@ -115,9 +115,64 @@ export const SOCIALS = [
 
 export const CONTACT_EMAIL = LEGAL_ORG.contactEmail
 
-export const NAV = [
-  { href: `${HUB}#hunts`, label: "Τα κυνήγια" },
-  { href: `${HUB}#pythea`, label: "Αρχείο" },
-  { href: `${HUB}#about`, label: "Ποιοι είμαστε" },
-  { href: `${HUB}#socials`, label: "Επικοινωνία" },
-] as const
+export interface NavLink {
+  href: string
+  label: string
+  /** Short id for tracking. */
+  id: string
+}
+
+export interface BarCta {
+  href: string
+  label: string
+  /** Label of the big button at the bottom of the phone menu. */
+  menuLabel: string
+  target: string
+}
+
+export interface BarConfig {
+  kind: "site" | "hunt"
+  nav: readonly NavLink[]
+  cta: BarCta
+  /** Hunt pages: a quiet way back to every hunt. */
+  back?: NavLink
+}
+
+/** Site pages: real pages first, then the two hub sections that have no page of their own. */
+export const SITE_BAR: BarConfig = {
+  kind: "site",
+  nav: [
+    { id: "hunts", href: CHOOSER, label: "Κυνήγια" },
+    { id: "standings", href: "/standings", label: "Κατάταξη" },
+    { id: "about", href: `${HUB}#about`, label: "Ποιοι είμαστε" },
+    { id: "contact", href: `${HUB}#socials`, label: "Επικοινωνία" },
+  ],
+  cta: { href: CHOOSER, label: "Παίξε", menuLabel: "Διάλεξε κυνήγι", target: "hunts" },
+}
+
+export const CROWN = "/themissingcrown"
+
+const CROWN_NAV: readonly NavLink[] = [
+  { id: "treasure", href: `${CROWN}#treasure`, label: "Έπαθλο" },
+  { id: "how", href: `${CROWN}#how`, label: "Πώς παίζεται" },
+  { id: "teams", href: `${CROWN}#teams`, label: "Ομάδες" },
+  { id: "faq", href: `${CROWN}#faq`, label: "FAQ" },
+]
+
+const BACK_TO_HUNTS: NavLink = { id: "all-hunts", href: CHOOSER, label: "Όλα τα κυνήγια" }
+
+/** The Missing Crown page: its own sections, team sign-up as the gold button. */
+export const CROWN_BAR: BarConfig = {
+  kind: "hunt",
+  nav: CROWN_NAV,
+  back: BACK_TO_HUNTS,
+  cta: { href: `${CROWN}#join`, label: "Δήλωσε ομάδα", menuLabel: "Δήλωσε ομάδα", target: "join" },
+}
+
+/** The carnival puzzle page: same hunt links, the gold button leads back to the hunt. */
+export const CROWN_INTRO_BAR: BarConfig = {
+  kind: "hunt",
+  nav: CROWN_NAV,
+  back: BACK_TO_HUNTS,
+  cta: { href: CROWN, label: "Το κυνήγι", menuLabel: "Πίσω στο κυνήγι", target: "crown" },
+}

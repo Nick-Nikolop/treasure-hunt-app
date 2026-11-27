@@ -47,7 +47,7 @@ function displayName(m: Crew["members"][number]) {
 
 export function TeamsView({ crew, maxSize, rostersLocked }: Props) {
   return (
-    <main className="relative mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-28 md:px-8 md:pt-32">
+    <main className="relative mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-10 md:px-8 md:pt-16">
       {crew ? (
         <CrewPanel
           crew={crew}
@@ -80,19 +80,19 @@ function LockedEmptyPanel() {
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       className="mt-10"
     >
-      <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-chip text-brass">
+      <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-gold)]">
         <Lock className="size-3.5" />
         {t.teams.lockedBadge}
       </span>
-      <h1 className="mt-4 text-balance font-serif text-4xl font-black leading-tight text-foreground md:text-5xl">
+      <h1 className="mt-4 text-balance font-serif text-4xl font-black leading-tight text-[var(--l6-cream)] md:text-5xl">
         {t.teams.lockedTitle}
       </h1>
-      <p className="mt-4 max-w-lg text-pretty font-serif text-lg leading-relaxed text-muted-foreground">
+      <p className="mt-4 max-w-lg text-pretty font-sans text-base leading-relaxed text-[var(--l6-cream)]/60">
         {t.teams.lockedEmptyBody}
       </p>
       <Link
         href="/journal"
-        className="mt-8 inline-flex items-center justify-center gap-2 rounded-sm bg-brass px-6 py-3 font-sans text-sm font-bold tracking-chip text-primary-foreground transition-transform hover:-translate-y-0.5"
+        className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-night)] transition-transform hover:-translate-y-0.5"
       >
         <Compass className="size-4" />
         {t.nav.journal}
@@ -143,21 +143,21 @@ function EmptyPanel() {
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       className="mt-10"
     >
-      <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-chip text-brass">
+      <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-gold)]">
         <Anchor className="size-3.5" />
         {t.teams.emptyBadge}
       </span>
-      <h1 className="mt-4 text-balance font-serif text-4xl font-black leading-tight text-foreground md:text-5xl">
+      <h1 className="mt-4 text-balance font-serif text-4xl font-black leading-tight text-[var(--l6-cream)] md:text-5xl">
         {t.teams.emptyTitle}
       </h1>
-      <p className="mt-4 max-w-lg text-pretty font-serif text-lg leading-relaxed text-muted-foreground">
+      <p className="mt-4 max-w-lg text-pretty font-sans text-base leading-relaxed text-[var(--l6-cream)]/60">
         {t.teams.emptySubtitle}
       </p>
 
       {error && (
         <p
           role="alert"
-          className="mt-6 rounded-sm border border-destructive/40 bg-destructive/10 px-4 py-3 font-sans text-sm font-semibold text-destructive"
+          className="mt-6 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 font-sans text-sm font-semibold text-red-400"
         >
           {error}
         </p>
@@ -167,10 +167,10 @@ function EmptyPanel() {
         {/* Create */}
         <form
           onSubmit={handleCreate}
-          className="rounded-md border border-border bg-card/60 p-6 backdrop-blur-sm"
+          className="rounded-2xl border border-[var(--l6-cream)]/12 bg-[var(--l6-ash)] p-6"
         >
-          <h2 className="flex items-center gap-2 font-serif text-xl font-extrabold text-foreground">
-            <Plus className="size-4 text-brass" />
+          <h2 className="flex items-center gap-2 font-serif text-xl font-extrabold text-[var(--l6-cream)]">
+            <Plus className="size-4 text-[var(--l6-gold)]" />
             {t.teams.createTitle}
           </h2>
           <input
@@ -179,12 +179,12 @@ function EmptyPanel() {
             onChange={(e) => setName(e.target.value)}
             placeholder={t.teams.createPlaceholder}
             maxLength={40}
-            className="mt-4 w-full rounded-sm border border-border bg-background px-4 py-3 font-serif text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-brass"
+            className="mt-4 w-full rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)] px-4 py-3 font-serif text-[var(--l6-cream)] outline-none transition-colors placeholder:text-[var(--l6-cream)]/35 focus:border-[var(--l6-gold)]"
           />
           <button
             type="submit"
             disabled={pending || name.trim().length < 2}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-sm bg-brass px-6 py-3 font-sans text-sm font-bold tracking-chip text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-night)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus className="size-4" />
             {t.teams.createCta}
@@ -193,20 +193,20 @@ function EmptyPanel() {
 
         {/* Divider */}
         <div className="flex items-center justify-center md:h-full md:flex-col">
-          <span className="hidden h-full w-px bg-border md:block" aria-hidden />
-          <span className="px-3 font-sans text-xs font-bold tracking-chip text-muted-foreground">
+          <span className="hidden h-full w-px bg-[var(--l6-cream)]/12 md:block" aria-hidden />
+          <span className="px-3 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
             {t.teams.orDivider}
           </span>
-          <span className="hidden h-full w-px bg-border md:block" aria-hidden />
+          <span className="hidden h-full w-px bg-[var(--l6-cream)]/12 md:block" aria-hidden />
         </div>
 
         {/* Join */}
         <form
           onSubmit={handleJoin}
-          className="rounded-md border border-border bg-card/60 p-6 backdrop-blur-sm"
+          className="rounded-2xl border border-[var(--l6-cream)]/12 bg-[var(--l6-ash)] p-6"
         >
-          <h2 className="flex items-center gap-2 font-serif text-xl font-extrabold text-foreground">
-            <Users className="size-4 text-brass" />
+          <h2 className="flex items-center gap-2 font-serif text-xl font-extrabold text-[var(--l6-cream)]">
+            <Users className="size-4 text-[var(--l6-gold)]" />
             {t.teams.joinTitle}
           </h2>
           <input
@@ -214,12 +214,12 @@ function EmptyPanel() {
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder={t.teams.joinPlaceholder}
-            className="mt-4 w-full rounded-sm border border-border bg-background px-4 py-3 font-mono uppercase tracking-widest text-foreground outline-none transition-colors placeholder:font-sans placeholder:tracking-normal placeholder:text-muted-foreground/60 focus:border-brass"
+            className="mt-4 w-full rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)] px-4 py-3 font-mono uppercase tracking-widest text-[var(--l6-cream)] outline-none transition-colors placeholder:font-sans placeholder:tracking-normal placeholder:text-[var(--l6-cream)]/35 focus:border-[var(--l6-gold)]"
           />
           <button
             type="submit"
             disabled={pending || code.trim().length === 0}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 font-sans text-sm font-bold tracking-chip text-foreground transition-colors hover:border-brass hover:text-brass disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--l6-cream)]/12 px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-cream)] transition-colors hover:border-[var(--l6-gold)] hover:text-[var(--l6-gold)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t.teams.joinCta}
           </button>
@@ -276,26 +276,26 @@ function CrewPanel({
       className="mt-8"
     >
       {/* Crew header */}
-      <div className="flex flex-col gap-5 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-5 border-b border-[var(--l6-cream)]/12 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-chip text-brass">
+          <span className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-gold)]">
             <Compass className="size-3.5" />
             {t.teams.crewBadge}
           </span>
-          <h1 className="mt-3 flex items-center gap-3 text-balance font-serif text-4xl font-black leading-tight text-foreground md:text-5xl">
+          <h1 className="mt-3 flex items-center gap-3 text-balance font-serif text-4xl font-black leading-tight text-[var(--l6-cream)] md:text-5xl">
             {crew.name}
             {crew.isOwner && (
               <button
                 type="button"
                 onClick={() => setRenameOpen(true)}
                 aria-label={t.teams.renameCta}
-                className="text-muted-foreground transition-colors hover:text-brass"
+                className="text-[var(--l6-cream)]/60 transition-colors hover:text-[var(--l6-gold)]"
               >
                 <Pencil className="size-5" />
               </button>
             )}
           </h1>
-          <p className="mt-2 font-sans text-xs font-bold tracking-chip text-muted-foreground">
+          <p className="mt-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
             {t.teams.membersCount(crew.members.length, maxSize)}
           </p>
         </div>
@@ -304,7 +304,7 @@ function CrewPanel({
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-sm bg-brass px-6 py-3 font-sans text-sm font-bold tracking-chip text-primary-foreground transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-night)] transition-transform hover:-translate-y-0.5"
           >
             <UserPlus className="size-4" />
             {t.teams.inviteCta}
@@ -315,13 +315,13 @@ function CrewPanel({
       {/* Once frozen, the roster note replaces the "team is full" note: being
           full no longer matters when nobody can join regardless. */}
       {rostersLocked ? (
-        <p className="mt-4 flex items-start gap-2 font-sans text-xs font-bold leading-relaxed tracking-chip text-muted-foreground">
-          <Lock className="mt-px size-3.5 shrink-0 text-brass" aria-hidden />
+        <p className="mt-4 flex items-start gap-2 font-sans text-xs font-bold leading-relaxed tracking-[0.18em] text-[var(--l6-cream)]/60">
+          <Lock className="mt-px size-3.5 shrink-0 text-[var(--l6-gold)]" aria-hidden />
           {t.teams.lockedCrewNote}
         </p>
       ) : (
         isFull && (
-          <p className="mt-4 font-sans text-xs font-bold tracking-chip text-muted-foreground">
+          <p className="mt-4 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
             {t.teams.fullNote}
           </p>
         )
@@ -335,25 +335,25 @@ function CrewPanel({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center justify-between gap-4 rounded-sm border border-border bg-card/60 p-4 backdrop-blur-sm"
+            className="flex items-center justify-between gap-4 rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-ash)] p-4"
           >
             <div className="flex items-center gap-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-brass/50 font-serif text-lg font-black text-brass">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-gold)]/50 font-serif text-lg font-black text-[var(--l6-gold)]">
                 {displayName(m).charAt(0).toUpperCase()}
               </span>
               <div>
-                <p className="font-serif text-lg font-extrabold leading-snug text-foreground">
+                <p className="font-serif text-lg font-extrabold leading-snug text-[var(--l6-cream)]">
                   {displayName(m)}
                   {m.isYou && (
-                    <span className="ml-2 align-middle font-sans text-[10px] font-bold tracking-chip text-brass">
+                    <span className="ml-2 align-middle font-sans text-[10px] font-bold tracking-[0.18em] text-[var(--l6-gold)]">
                       {t.teams.youTag}
                     </span>
                   )}
                 </p>
-                <span className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-chip text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
                   {m.role === "owner" ? (
                     <>
-                      <Crown className="size-3 text-brass" />
+                      <Crown className="size-3 text-[var(--l6-gold)]" />
                       {t.teams.ownerTag}
                     </>
                   ) : (
@@ -369,7 +369,7 @@ function CrewPanel({
                 type="button"
                 onClick={() => setRemoveTarget(m)}
                 aria-label={t.teams.removeLabel(displayName(m))}
-                className="inline-flex size-9 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-destructive/60 hover:text-destructive"
+                className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--l6-cream)]/12 text-[var(--l6-cream)]/60 transition-colors hover:border-red-400/60 hover:text-red-400"
               >
                 <UserMinus className="size-4" />
               </button>
@@ -380,11 +380,11 @@ function CrewPanel({
 
       {/* Leave — gone once frozen, since rejoining would be impossible */}
       {!rostersLocked && (
-        <div className="mt-8 border-t border-border pt-6">
+        <div className="mt-8 border-t border-[var(--l6-cream)]/12 pt-6">
           <button
             type="button"
             onClick={() => setLeaveOpen(true)}
-            className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-chip text-muted-foreground transition-colors hover:text-destructive"
+            className="inline-flex items-center gap-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-cream)]/60 transition-colors hover:text-red-400"
           >
             <LogOut className="size-4" />
             {t.teams.leaveCta}

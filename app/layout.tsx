@@ -12,7 +12,6 @@ import { CookieConsent } from '@/components/pythea/cookie-consent'
 import { SourceTracker } from '@/components/pythea/source-tracker'
 import { getPhaseContext, getPublicPhase } from '@/lib/phase-guard'
 import { isHeldByMaintenance } from '@/lib/site-maintenance'
-import { Atmosphere } from '@/components/pythea/atmosphere'
 import { MaintenanceScreen } from '@/components/pythea/maintenance-screen'
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, type Locale } from '@/lib/i18n'
 import { SITE, TEASER, SITE_URL, KEYWORDS, BRAND, BRAND_NAME_EN, VERIFICATION } from '@/lib/seo'
@@ -177,10 +176,7 @@ export default async function RootLayout({
             <LiteModeProvider>
               <PhaseProvider value={phaseValue}>
                 {heldByMaintenance ? (
-                  <>
-                    <Atmosphere />
-                    <MaintenanceScreen />
-                  </>
+                  <MaintenanceScreen />
                 ) : (
                   children
                 )}

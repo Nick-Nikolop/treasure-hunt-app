@@ -7,7 +7,7 @@ import { AuthForm } from "@/components/auth-form"
 import { isCarnivalPath } from "@/lib/carnival-intro/limits"
 
 export const metadata: Metadata = {
-  title: "Σύνδεση · Πυθέας",
+  title: "Σύνδεση",
   robots: { index: false, follow: false },
 }
 

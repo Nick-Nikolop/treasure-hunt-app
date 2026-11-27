@@ -411,10 +411,8 @@ export function PoreiaView({
 
   return (
     <AdminNoticeContext.Provider value={showLockedNotice}>
-      {/* pt on phones only needs to clear the 73px fixed header; the old pt-24
-          (96px) spent 16px of a short screen on nothing, which pushed the book,
-          and with it the compass in the page's bottom corner, below the fold. */}
-      <main className="relative mx-auto w-full max-w-4xl flex-1 px-3 pb-16 pt-20 md:px-4 md:pb-28 md:pt-32">
+      {/* The site top bar is sticky (it takes its own space), so the page only needs a small gap on phones. */}
+      <main className="relative mx-auto w-full max-w-4xl flex-1 px-3 pb-16 pt-6 md:px-4 md:pb-28 md:pt-14">
       {/* Preload every unlocked stamp up front so flipping pages never shows
           a late pop-in. Rendered off-screen, not announced to screen readers. */}
       <div aria-hidden className="pointer-events-none absolute size-0 overflow-hidden opacity-0">

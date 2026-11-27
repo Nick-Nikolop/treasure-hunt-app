@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { locationQrExists } from "@/lib/location-ping"
-import { Atmosphere } from "@/components/pythea/atmosphere"
+import { Shell } from "@/components/landing6/shell"
 import { LocationPingClient } from "@/components/pythea/location-ping-client"
 
 // Founder-only diagnostic scan target. Must always run fresh (checks the token
@@ -21,11 +21,10 @@ export default async function LocationPingPage({
   const valid = await locationQrExists(token)
 
   return (
-    <>
-      <Atmosphere />
+    <Shell>
       <div className="relative">
         <LocationPingClient token={token} valid={valid} />
       </div>
-    </>
+    </Shell>
   )
 }

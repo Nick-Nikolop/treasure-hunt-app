@@ -1031,3 +1031,34 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ar-dot, .ar-pulse, .ar-reticle, .ar-sheet, .ar-plaque { animation: none; }
 }
+
+/* The Hunt skin: maps the shared tokens onto The Hunt palette (night, gold, cream, ash) so any page built on
+   those tokens takes the site look inside <Shell>. Set on the Shell root, so it also beats the .light theme. */
+.hunt-skin {
+  --background: #0c0907;
+  --foreground: #f5ecdb;
+  --card: #17130f;
+  --card-foreground: #f5ecdb;
+  --popover: #17130f;
+  --popover-foreground: #f5ecdb;
+  --primary: #e0b04a;
+  --primary-foreground: #0c0907;
+  --secondary: #221b15;
+  --secondary-foreground: #f5ecdb;
+  --muted: #1d1813;
+  --muted-foreground: rgb(245 236 219 / 0.62);
+  --accent: #d9c49a;
+  --accent-foreground: #0c0907;
+  --destructive: #e0574f;
+  --destructive-foreground: #0c0907;
+  --border: rgb(245 236 219 / 0.12);
+  --input: rgb(245 236 219 / 0.14);
+  --ring: #e0b04a;
+  --radius: 0.75rem;
+  --parchment: #f5ecdb;
+  --ink: #0c0907;
+  --brass: #e0b04a;
+  --teal: #d9c49a;
+  --sealed: #120e0b;
+  --sealed-foreground: rgb(245 236 219 / 0.62);
+}

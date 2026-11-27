@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useRef, useState, type CSSProperties } from "react"
+import { RoseDivider } from "@/components/landing6/ornaments"
 import {
   Award,
   Check,
@@ -641,17 +642,33 @@ function StatTile({
   label: string
 }) {
   return (
-    <div className="rounded-sm border border-border bg-card/50 px-3 py-2.5">
-      <Icon className="size-4 text-brass" />
-      <p className="mt-1 font-serif text-2xl font-bold tabular-nums leading-none text-foreground">
-        <Figures>{value}</Figures>
-      </p>
-      <p className="mt-1 font-sans text-[10px] font-bold tracking-chip text-muted-foreground">
+    <div className="flex flex-col items-center gap-2 px-2 py-5 text-center [&:nth-child(even)]:border-l [&:nth-child(even)]:border-brass/30 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-brass/30 max-sm:[&:nth-child(n+3)]:border-t max-sm:[&:nth-child(n+3)]:border-brass/30">
+      <dt className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-chip text-muted-foreground">
+        <Icon className="size-3.5 text-brass" aria-hidden="true" />
         {label}
-      </p>
+      </dt>
+      <dd className="font-serif text-3xl font-black tabular-nums leading-none text-foreground sm:text-4xl">
+        <Figures>{value}</Figures>
+      </dd>
     </div>
   )
 }
+
+/**
+ * Re-points the board's semantic tokens at the hub palette (night, ash, cream, gold)
+ * so every panel below follows the current site look without restyling each class.
+ * Silver, bronze and teal keep their theme values; they only mark medals and the compass.
+ */
+const SITE_TOKENS = {
+  "--background": "var(--l6-night)",
+  "--foreground": "var(--l6-cream)",
+  "--card": "var(--l6-ash)",
+  "--border": "color-mix(in srgb, var(--l6-cream) 13%, transparent)",
+  "--muted": "color-mix(in srgb, var(--l6-cream) 9%, transparent)",
+  "--muted-foreground": "color-mix(in srgb, var(--l6-cream) 64%, transparent)",
+  "--brass": "var(--l6-gold)",
+  "--primary-foreground": "var(--l6-night)",
+} as CSSProperties
 
 /** Taps needed on the title to reveal the sign-in link, and the window they must
  *  land in. Fast enough that it cannot happen by accident, loose enough to be
@@ -798,31 +815,27 @@ export function AdminStandingsView({
   }
 
   return (
-    <main className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-8 sm:px-6">
-      {/* Ceremony header. No back link: this board is opened on its own, as a
-          screen to project, not as a page inside the admin tooling. */}
-      <header className="relative overflow-hidden rounded-sm border border-brass/40 bg-card/60">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-brass to-transparent"
-        />
-        <div className="border-b border-border px-4 py-5 text-center sm:px-6 sm:py-7">
-          <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-chip text-brass">
-            <Crown className="size-3.5" />
-            ΤΕΛΙΚΗ ΚΑΤΑΤΑΞΗ
-          </p>
-          {/* onClick covers taps too (pointer events map onto it), so one handler
-              serves mouse and touch without double-counting. select-none stops a
-              rapid multi-tap from highlighting the text mid-gesture. */}
-          <h1
-            onClick={handleTitleTap}
-            className="mt-2 select-none text-balance font-serif text-3xl font-bold leading-tight text-foreground sm:text-4xl"
-          >
-            Το ταξίδι του Πυθέα!
-          </h1>
+    <main style={SITE_TOKENS} className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
+      {/* Ceremony header, in the site's current night-and-gold look (it sits inside
+          the shared landing6 Shell, so the top bar and footer match the hub). */}
+      <header className="flex flex-col items-center gap-4 text-center">
+        <RoseDivider />
+        <p className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.32em] text-brass">
+          <Crown className="size-4" aria-hidden="true" />
+          Τελική κατάταξη
+        </p>
+        {/* onClick covers taps too (pointer events map onto it), so one handler
+            serves mouse and touch without double-counting. select-none stops a
+            rapid multi-tap from highlighting the text mid-gesture. */}
+        <h1
+          onClick={handleTitleTap}
+          className="select-none text-balance font-serif text-4xl font-black leading-tight text-foreground sm:text-5xl lg:text-6xl"
+        >
+          Το ταξίδι του Πυθέα!
+        </h1>
 
           {isAdmin ? (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <Link
                 href="/admin"
                 className="inline-flex items-center gap-2 rounded-sm border border-brass bg-brass/15 px-4 py-2 font-sans text-[10px] font-bold tracking-chip text-brass transition-colors hover:bg-brass hover:text-primary-foreground"
@@ -835,24 +848,24 @@ export function AdminStandingsView({
             revealed && (
               <a
                 href="/sign-in?redirect=%2Fstandings"
-                className="mt-3 inline-flex items-center gap-2 rounded-sm border border-brass/60 bg-background/70 px-4 py-2 font-sans text-[10px] font-bold tracking-chip text-brass transition-colors hover:bg-brass hover:text-primary-foreground"
+                className="inline-flex items-center gap-2 rounded-full border border-brass/60 bg-background/70 px-4 py-2 font-sans text-[10px] font-bold tracking-chip text-brass transition-colors hover:bg-brass hover:text-primary-foreground"
               >
                 <LogIn className="size-3.5" aria-hidden />
                 ΣΥΝΔΕΣΗ
               </a>
             )
           )}
-          <p className="mx-auto mt-2 max-w-[52ch] text-pretty font-serif text-sm leading-relaxed text-muted-foreground">
+          <p className="max-w-[52ch] text-pretty font-sans text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Η τελική κατάταξη κάθε ομάδας και εξερευνητή που έλυσε τουλάχιστον ένα στοιχείο, όπως διαμορφώθηκε με τη λήξη του κυνηγιού.
           </p>
-        </div>
 
-        <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4 sm:p-4">
+        {/* Same ledger strip as the hunt pages: gold rules above and below, thin dividers between. */}
+        <dl className="mt-4 grid w-full grid-cols-2 border-y border-brass/40 sm:grid-cols-4">
           <StatTile icon={Users} value={activeTeams} label="ΟΜΑΔΕΣ" />
           <StatTile icon={User} value={activePlayers} label="ΕΞΕΡΕΥΝΗΤΕΣ" />
           <StatTile icon={ScrollText} value={data.endgameTeams} label="ΣΤΟ ΦΙΝΑΛΕ" />
           <StatTile icon={Gem} value={data.finishedTeams} label="ΟΛΟΚΛΗΡΩΣΑΝ" />
-        </div>
+        </dl>
       </header>
 
       {/* Name lookup. Sits above the podium so it is a stable anchor: typing

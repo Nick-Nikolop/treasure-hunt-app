@@ -8,7 +8,7 @@ import { REGISTRATION_OPEN } from "@/lib/registration"
 import { isCarnivalPath } from "@/lib/carnival-intro/limits"
 
 export const metadata: Metadata = {
-  title: "Εγγραφή · Πυθέας",
+  title: "Εγγραφή",
   robots: { index: false, follow: false },
 }
 

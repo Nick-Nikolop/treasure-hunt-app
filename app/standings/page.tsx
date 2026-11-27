@@ -3,13 +3,14 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { getAdminUser } from "@/lib/admin"
 import { getFinalStandings, toStandingsBoard } from "@/lib/standings"
-import { Atmosphere } from "@/components/pythea/atmosphere"
 import { AdminStandingsView } from "@/components/pythea/admin-standings-view"
+import { LATTICE } from "@/components/crown/ornaments"
+import { Shell } from "@/components/landing6/shell"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Τελική κατάταξη · Pythea",
+  title: "Τελική κατάταξη · Πυθέας",
   description: "Closing-ceremony standings.",
   robots: { index: false, follow: false },
 }
@@ -47,11 +48,9 @@ export default async function StandingsPage() {
   const isAdmin = admin !== null
 
   return (
-    <>
-      <Atmosphere />
-      <div className="relative flex min-h-screen flex-col">
-        <AdminStandingsView data={data} signedOut={signedOut} isAdmin={isAdmin} />
-      </div>
-    </>
+    <Shell>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.05]" style={LATTICE} />
+      <AdminStandingsView data={data} signedOut={signedOut} isAdmin={isAdmin} />
+    </Shell>
   )
 }

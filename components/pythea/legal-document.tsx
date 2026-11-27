@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { ArrowLeft, Languages } from "lucide-react"
 import { useI18n } from "@/components/pythea/language-provider"
+import { Shell } from "@/components/landing6/shell"
 import { TERMS_EFFECTIVE, TERMS_VERSION, LEGAL_ORG } from "@/lib/legal"
 import { GEO } from "@/lib/seo"
 
@@ -585,7 +586,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           return (
             <p
               key={i}
-              className="font-sans text-[15px] leading-[1.75] text-muted-foreground md:text-base"
+              className="font-sans text-[15px] leading-[1.75] text-[var(--l6-cream)]/65 md:text-base"
             >
               {b.t}
             </p>
@@ -593,7 +594,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
         }
         if (b.k === "sub") {
           return (
-            <h4 key={i} className="font-serif text-base font-black text-foreground">
+            <h4 key={i} className="font-serif text-base font-black text-[var(--l6-cream)]">
               {b.t}
             </h4>
           )
@@ -603,9 +604,9 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             {b.items.map((it, j) => (
               <li
                 key={j}
-                className="flex gap-2.5 font-sans text-[15px] leading-[1.7] text-muted-foreground md:text-base"
+                className="flex gap-2.5 font-sans text-[15px] leading-[1.7] text-[var(--l6-cream)]/65 md:text-base"
               >
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brass" />
+                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--l6-gold)]" />
                 <span>{it}</span>
               </li>
             ))}
@@ -619,12 +620,12 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 function Part({ heading, sections }: { heading: string; sections: Section[] }) {
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="border-b border-border pb-2 font-serif text-xl font-black tracking-tight text-brass md:text-2xl">
+      <h2 className="border-b border-[var(--l6-cream)]/10 pb-2 font-serif text-xl font-black tracking-tight text-[var(--l6-gold)] md:text-2xl">
         {heading}
       </h2>
       {sections.map((s) => (
         <div key={s.id} id={s.id} className="flex scroll-mt-24 flex-col gap-3">
-          <h3 className="font-serif text-lg font-black text-foreground md:text-xl">{s.title}</h3>
+          <h3 className="font-serif text-lg font-black text-[var(--l6-cream)] md:text-xl">{s.title}</h3>
           <Blocks blocks={s.blocks} />
         </div>
       ))}
@@ -643,11 +644,12 @@ export function LegalDocument() {
   const d = locale === "el" ? EL : EN
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-3xl px-5 py-12 md:px-8 md:py-16">
+    <Shell>
+    <main className="mx-auto w-full max-w-3xl px-5 py-12 md:px-8 md:py-16">
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 font-sans text-xs font-bold tracking-chip text-muted-foreground transition-colors hover:text-brass"
+          className="inline-flex items-center gap-1.5 font-sans text-xs font-bold tracking-[0.18em] uppercase text-[var(--l6-cream)]/65 transition-colors hover:text-[var(--l6-gold)]"
         >
           <ArrowLeft className="size-4" />
           {d.back}
@@ -655,21 +657,21 @@ export function LegalDocument() {
         <button
           type="button"
           onClick={toggle}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 font-sans text-xs font-bold tracking-chip text-foreground transition-colors hover:border-brass hover:text-brass"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--l6-cream)]/15 px-3.5 py-1.5 font-sans text-xs font-bold tracking-[0.18em] uppercase text-[var(--l6-cream)] transition-colors hover:border-[var(--l6-gold)] hover:text-[var(--l6-gold)]"
         >
           <Languages className="size-3.5" />
           {locale === "el" ? "EN" : "EL"}
         </button>
       </div>
 
-      <header className="mt-8 flex flex-col gap-3 border-b border-border pb-8">
-        <h1 className="text-balance font-serif text-[28px] font-black leading-tight tracking-tight text-foreground md:text-[34px]">
+      <header className="mt-8 flex flex-col gap-3 border-b border-[var(--l6-cream)]/10 pb-8">
+        <h1 className="text-balance font-serif text-[28px] font-black leading-tight tracking-tight text-[var(--l6-cream)] md:text-[34px]">
           {d.docTitle}
         </h1>
-        <p className="font-sans text-[15px] leading-[1.75] text-muted-foreground md:text-base">
+        <p className="font-sans text-[15px] leading-[1.75] text-[var(--l6-cream)]/65 md:text-base">
           {d.intro}
         </p>
-        <p className="font-sans text-xs font-bold tracking-chip text-muted-foreground/70">
+        <p className="font-sans text-xs font-bold tracking-[0.18em] uppercase text-[var(--l6-cream)]/45">
           {d.effective} {TERMS_EFFECTIVE[locale]} · {d.version} {TERMS_VERSION}
         </p>
       </header>
@@ -680,5 +682,6 @@ export function LegalDocument() {
         <Part heading={d.cookies.heading} sections={d.cookies.sections} />
       </div>
     </main>
+    </Shell>
   )
 }

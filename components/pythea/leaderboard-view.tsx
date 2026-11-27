@@ -113,7 +113,7 @@ export function LeaderboardView({
 
   return (
     <>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-28 md:px-8 md:pt-32">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-10 md:px-8 md:pt-14">
         <header className="text-center">
           <p className="font-sans text-[11px] font-bold tracking-chip text-brass">{lb.eyebrow}</p>
           <h1 className="mt-3 text-balance font-serif text-4xl font-black text-foreground md:text-5xl">

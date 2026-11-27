@@ -2,10 +2,12 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { KeyRound, Maximize2, NotebookPen, RotateCcw } from "lucide-react"
-import Image from "next/image"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { resetCarnivalCooldown, saveCarnivalNotes } from "@/app/carnival-intro/actions"
+import { CrownBrand } from "@/components/crown/brand"
+import { CROWN, CROWN_INTRO_BAR, PALETTE as SITE_PALETTE } from "@/components/landing6/data"
+import { Topbar } from "@/components/landing6/topbar"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { KEY_LIMIT, type KeyQuota } from "@/lib/carnival-intro/limits"
@@ -265,7 +267,7 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
 
   return (
     <div
-      style={PALETTE}
+      style={{ ...SITE_PALETTE, ...PALETTE }}
       className="relative min-h-svh overflow-x-clip bg-[var(--ci-night)] font-sans text-[var(--ci-cream)] selection:bg-[var(--ci-gold)] selection:text-[var(--ci-night)]"
     >
       <div
@@ -278,25 +280,24 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
       />
 
       <div className="relative" inert={viewer}>
-        <Reveal order={0} y={-10}>
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-center gap-4 px-5 py-5 sm:justify-between sm:px-8">
-          <div className="hidden items-center gap-3 sm:flex" aria-label="The Hunt × Καλαματιανό Καρναβάλι">
-            <Image src="/carnival/logo.webp" alt="The Hunt" width={96} height={96} priority className="size-11 object-contain sm:size-12" />
-            <span aria-hidden="true" className="font-serif text-lg text-[var(--ci-gold)]/70">
-              ×
-            </span>
-            <Image src="/carnival/kalamata-carnival.webp" alt="Καλαματιανό Καρναβάλι" width={96} height={90} className="h-auto w-11 object-contain sm:w-12" />
-          </div>
-          <button
-            type="button"
-            onClick={openNotes}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--ci-cream)]/15 px-4 font-sans text-sm font-bold text-[var(--ci-cream)]/85 transition hover:border-[var(--ci-gold)]/60 hover:text-[var(--ci-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
-          >
-            <NotebookPen className="size-4 text-[var(--ci-gold)]" aria-hidden="true" />
-            Σημειωματάριο
-          </button>
-        </header>
-        </Reveal>
+        <Topbar
+          brand={<CrownBrand />}
+          brandLabel="Το χαμένο στέμμα"
+          brandHref={CROWN}
+          config={CROWN_INTRO_BAR}
+          tools={
+            <button
+              type="button"
+              onClick={openNotes}
+              aria-label="Σημειωματάριο"
+              data-track="carnival-topbar-notes"
+              className="inline-flex size-10 items-center justify-center gap-2 rounded-full border border-[var(--ci-cream)]/15 font-sans text-sm font-bold text-[var(--ci-cream)]/85 transition hover:border-[var(--ci-gold)]/60 hover:text-[var(--ci-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)] xl:w-auto xl:px-4"
+            >
+              <NotebookPen className="size-4 text-[var(--ci-gold)]" aria-hidden="true" />
+              <span className="hidden xl:inline">Σημειωματάριο</span>
+            </button>
+          }
+        />
 
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-5 pb-16 sm:gap-36 sm:px-8 sm:pb-24">
           <section
@@ -304,15 +305,6 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
             className="grid items-center gap-8 pt-2 sm:gap-12 sm:pt-6 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_auto] lg:gap-x-10 lg:gap-y-7 lg:pt-0"
           >
             <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:self-end lg:text-left">
-              <Reveal order={1} className="sm:hidden">
-                <div className="flex items-center justify-center gap-5 pb-2" aria-label="The Hunt × Καλαματιανό Καρναβάλι">
-                  <Image src="/carnival/logo.webp" alt="The Hunt" width={192} height={192} priority className="size-24 object-contain" />
-                  <span aria-hidden="true" className="font-serif text-2xl text-[var(--ci-gold)]/70">
-                    ×
-                  </span>
-                  <Image src="/carnival/kalamata-carnival.webp" alt="Καλαματιανό Καρναβάλι" width={192} height={180} priority className="h-auto w-24 object-contain" />
-                </div>
-              </Reveal>
               <Reveal order={1}>
               <p
                 className="font-sans text-[11px] font-bold uppercase tracking-[0.32em] text-[var(--ci-gold)] sm:text-xs sm:tracking-[0.4em]"

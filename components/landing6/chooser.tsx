@@ -5,6 +5,7 @@ import { ArrowRight, Lock, Trophy } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
+import { SWIPE_ITEM, SwipeRow } from "@/components/crown/swipe"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { cn } from "@/lib/utils"
@@ -42,7 +43,7 @@ function CarnivalFace({ hunt }: { hunt: Hunt }) {
       <span className="flex flex-col items-center gap-4">
         <span aria-hidden="true" className="h-px w-16 bg-[var(--l6-gold)]/70" />
         <span className="text-balance font-sans text-2xl font-black uppercase leading-[1.1] text-[var(--l6-cream)] sm:text-[1.7rem]">{hunt.title}</span>
-        <span className="mt-1 inline-flex items-center gap-2 rounded-full border border-[var(--l6-gold)]/60 px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-[0.22em] text-[var(--l6-gold)] transition-colors duration-300 group-hover:bg-[var(--l6-gold)] group-hover:text-[var(--l6-night)]">
+        <span className="mt-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[var(--l6-gold)]/60 px-4 py-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] sm:px-5 sm:text-xs sm:tracking-[0.22em] text-[var(--l6-gold)] transition-colors duration-300 group-hover:bg-[var(--l6-gold)] group-hover:text-[var(--l6-night)]">
           Ξεκίνα την αποστολή
           <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
         </span>
@@ -94,11 +95,13 @@ export function Chooser() {
           </p>
         </motion.header>
 
-        <ul className="flex w-full flex-wrap justify-center gap-6 lg:gap-8">
+        {/* Phones: the posters swipe sideways like the Missing Crown cards. */}
+        <div className="w-full">
+        <SwipeRow section="chooser" count={HUNTS.length} dark className="md:flex md:flex-wrap md:justify-center md:gap-6 lg:gap-8">
           {HUNTS.map((hunt, i) => (
             <motion.li
               key={hunt.id}
-              className="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
+              className={cn(SWIPE_ITEM, "md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]")}
               initial={{ opacity: 0, y: reduce ? 0 : 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduce ? 0.2 : 1, delay: reduce ? 0 : 0.25 + i * 0.14, ease: EASE }}
@@ -106,7 +109,8 @@ export function Chooser() {
               <HuntCard hunt={hunt} onActive={() => setActive(hunt.id)} />
             </motion.li>
           ))}
-        </ul>
+        </SwipeRow>
+        </div>
       </section>
     </main>
   )

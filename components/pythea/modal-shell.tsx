@@ -54,7 +54,7 @@ export function ModalShell({
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="absolute inset-0 cursor-default bg-background/80 backdrop-blur-sm"
+            className="absolute inset-0 cursor-default bg-[var(--l6-night,var(--background))]/80 backdrop-blur-sm"
           />
           <motion.div
             ref={panelRef}
@@ -66,7 +66,7 @@ export function ModalShell({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-md overflow-hidden rounded-md border border-border bg-card p-6 shadow-2xl outline-none md:p-7"
+            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[var(--l6-cream,var(--border))]/12 bg-[var(--l6-ash,var(--card))] p-6 shadow-2xl outline-none md:p-7"
           >
             {children}
           </motion.div>

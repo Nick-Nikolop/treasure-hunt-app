@@ -5,69 +5,35 @@ import Image from "next/image"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
-import { EASE, PALETTE } from "@/components/landing6/data"
-import { Frame, RoseDivider } from "@/components/landing6/ornaments"
+import { EASE } from "@/components/landing6/data"
+import { Shell } from "@/components/landing6/shell"
 import { cn } from "@/lib/utils"
 
-/** Landing6 chrome for every account screen: night page, map backdrop, gold-cornered panel. */
+/** Every account screen sits in the site shell (top bar + footer) on one plain panel. */
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div
-      style={PALETTE}
-      className="relative isolate flex min-h-svh flex-col overflow-x-clip bg-[var(--l6-night)] font-sans text-[var(--l6-cream)] selection:bg-[var(--l6-gold)] selection:text-[var(--l6-night)]"
-    >
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <Image src="/landing/hero-kalamata-map.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-[0.12] sepia" />
+    <Shell>
+      <main className="relative isolate flex min-h-[calc(100svh-4rem)] items-center justify-center px-4 py-10 sm:px-8 sm:py-16">
         <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(55% 45% at 50% 30%, rgba(224,176,74,0.14), transparent 70%), linear-gradient(to bottom, rgba(12,9,7,0.4), #0c0907 85%)",
-          }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{ background: "radial-gradient(50% 40% at 50% 35%, rgba(224,176,74,0.1), transparent 70%)" }}
         />
-      </div>
-
-      <header className="sticky top-0 z-30 border-b border-[var(--l6-cream)]/10 bg-[var(--l6-night)]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link
-            href="/"
-            aria-label="The Hunt, αρχική"
-            className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
-          >
-            <Image src="/landing/logo-sm.webp" alt="" width={40} height={40} priority className="size-9 object-contain" />
-            <span className="flex flex-col leading-none">
-              <span className="font-sans text-sm font-black uppercase tracking-[0.28em] text-[var(--l6-gold)]">The Hunt</span>
-              <span className="mt-1 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-[var(--l6-cream)]/50">Καλαμάτα</span>
-            </span>
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--l6-cream)]/15 px-4 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-cream)]/80 transition hover:border-[var(--l6-gold)]/60 hover:text-[var(--l6-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Αρχική
-          </Link>
-        </div>
-      </header>
-
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8 sm:py-16">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE }}
           className="relative w-full max-w-lg"
         >
-          <div className="relative overflow-hidden border border-[var(--l6-gold)]/25 bg-[var(--l6-ash)]/90 px-6 pb-9 pt-10 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:px-12 sm:pb-12 sm:pt-12">
-            <Frame />
-            <div className="relative flex flex-col items-center gap-5">
-              <Image src="/landing/logo-sm.webp" alt="" width={96} height={96} className="size-16 object-contain sm:size-20" />
-              <RoseDivider />
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--l6-cream)]/10 bg-[var(--l6-ash)] px-6 pb-9 pt-9 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] sm:px-12 sm:pb-12 sm:pt-11">
+            <div className="flex justify-center">
+              <Image src="/landing/logo-sm.webp" alt="" width={96} height={96} className="size-14 object-contain sm:size-16" />
             </div>
-            <div className="relative mt-7 flex flex-col">{children}</div>
+            <div className="relative mt-6 flex flex-col">{children}</div>
           </div>
         </motion.div>
       </main>
-    </div>
+    </Shell>
   )
 }
 

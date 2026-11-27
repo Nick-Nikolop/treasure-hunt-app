@@ -3,7 +3,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { getCrewPreviewByCode, getMyCrew } from "@/app/teams/actions"
-import { Atmosphere } from "@/components/pythea/atmosphere"
+import { Shell } from "@/components/landing6/shell"
 import { JoinView } from "@/components/pythea/join-view"
 import { areRostersLocked } from "@/lib/phase-guard"
 
@@ -37,9 +37,8 @@ export default async function JoinPage({
   if (preview && myCrew && myCrew.id === preview.id) redirect("/teams")
 
   return (
-    <>
-      <Atmosphere />
-      <div className="flex min-h-screen flex-col items-center justify-center px-5 py-16">
+    <Shell>
+      <div className="flex flex-1 flex-col items-center justify-center px-5 py-16">
         <JoinView
           code={code}
           crewName={preview?.name ?? null}
@@ -48,6 +47,6 @@ export default async function JoinPage({
           rostersLocked={rostersLocked}
         />
       </div>
-    </>
+    </Shell>
   )
 }

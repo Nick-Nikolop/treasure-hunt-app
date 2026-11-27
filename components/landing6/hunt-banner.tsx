@@ -390,14 +390,14 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
       : "inset(0 0 100% 0)"
 
   return (
-    <div className={cn("relative", hunt.file && "pt-9")} style={{ ["--l6-surface" as string]: surface }}>
+    <div className={cn("relative flex w-full flex-col", hunt.file && "pt-9")} style={{ ["--l6-surface" as string]: surface }}>
     <FileTab hunt={hunt} flip={flip} inView={inView} />
     <motion.article
       ref={cardRef}
       id={hunt.id}
       aria-labelledby={`${hunt.id}-title`}
       className={cn(
-        "group relative grid scroll-mt-32 overflow-hidden border border-[var(--l6-gold)]/35 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] lg:min-h-[36rem] lg:grid-cols-[1.1fr_1fr]",
+        "group relative grid flex-1 scroll-mt-32 overflow-hidden border border-[var(--l6-gold)]/35 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] lg:min-h-[36rem] lg:grid-cols-[1.1fr_1fr]",
         flip && "lg:grid-cols-[1fr_1.1fr]",
       )}
       style={{ background: surface, ["--l6-surface" as string]: surface }}

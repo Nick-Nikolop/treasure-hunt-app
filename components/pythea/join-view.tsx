@@ -53,34 +53,34 @@ export function JoinView({
       initial={{ opacity: 0, y: 24, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full max-w-md rounded-md border border-border bg-card/70 p-8 text-center backdrop-blur-sm md:p-10"
+      className="w-full max-w-md rounded-2xl border border-[var(--l6-cream)]/12 bg-[var(--l6-ash)] p-8 text-center backdrop-blur-sm md:p-10"
     >
-      <span className="inline-flex items-center justify-center gap-2 font-sans text-xs font-bold tracking-chip text-brass">
+      <span className="inline-flex items-center justify-center gap-2 font-sans text-xs font-bold tracking-[0.18em] text-[var(--l6-gold)]">
         <Anchor className="size-3.5" />
         {t.teams.joinPageTitle}
       </span>
 
       {invalid ? (
         <>
-          <h1 className="mt-5 text-balance font-serif text-3xl font-black text-foreground">
+          <h1 className="mt-5 text-balance font-serif text-3xl font-black text-[var(--l6-cream)]">
             {t.teams.joinPageInvalid}
           </h1>
           <BackHome label={t.teams.joinPageBack} />
         </>
       ) : (
         <>
-          <span className="mx-auto mt-6 flex size-14 items-center justify-center rounded-full border border-brass/50 text-brass">
+          <span className="mx-auto mt-6 flex size-14 items-center justify-center rounded-full border border-[var(--l6-gold)]/50 text-[var(--l6-gold)]">
             <Users className="size-6" />
           </span>
-          <h1 className="mt-5 text-balance font-serif text-3xl font-black leading-tight text-foreground">
+          <h1 className="mt-5 text-balance font-serif text-3xl font-black leading-tight text-[var(--l6-cream)]">
             {crewName}
           </h1>
-          <p className="mt-3 text-pretty font-serif leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-pretty font-sans leading-relaxed text-[var(--l6-cream)]/60">
             {t.teams.joinPageSubtitle(crewName ?? "")}
           </p>
 
           {error && (
-            <p role="alert" className="mt-5 font-sans text-sm font-semibold text-destructive">
+            <p role="alert" className="mt-5 font-sans text-sm font-semibold text-red-400">
               {error}
             </p>
           )}
@@ -88,22 +88,22 @@ export function JoinView({
           {/* Frozen first: it outranks "full" and "already in another team",
               since none of those can be resolved once rosters are sealed. */}
           {rostersLocked ? (
-            <p className="mt-6 flex items-start gap-2 rounded-sm border border-border bg-background/50 px-4 py-3 text-left font-sans text-sm font-bold leading-relaxed tracking-chip text-muted-foreground">
-              <Lock className="mt-px size-4 shrink-0 text-brass" aria-hidden />
+            <p className="mt-6 flex items-start gap-2 rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)]/50 px-4 py-3 text-left font-sans text-sm font-bold leading-relaxed tracking-[0.18em] text-[var(--l6-cream)]/60">
+              <Lock className="mt-px size-4 shrink-0 text-[var(--l6-gold)]" aria-hidden />
               {t.teams.errors.rosters_locked}
             </p>
           ) : isFull ? (
-            <p className="mt-6 rounded-sm border border-border bg-background/50 px-4 py-3 font-sans text-sm font-bold tracking-chip text-muted-foreground">
+            <p className="mt-6 rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)]/50 px-4 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-cream)]/60">
               {t.teams.joinPageFull}
             </p>
           ) : alreadyInOtherCrew ? (
             <div className="mt-6">
-              <p className="rounded-sm border border-border bg-background/50 px-4 py-3 font-sans text-sm font-semibold text-muted-foreground">
+              <p className="rounded-xl border border-[var(--l6-cream)]/12 bg-[var(--l6-night)]/50 px-4 py-3 font-sans text-sm font-semibold text-[var(--l6-cream)]/60">
                 {t.teams.errors.already_in_team}
               </p>
               <Link
                 href="/teams"
-                className="mt-4 inline-flex items-center justify-center rounded-sm border border-border px-6 py-3 font-sans text-sm font-bold tracking-chip text-foreground transition-colors hover:border-brass hover:text-brass"
+                className="mt-4 inline-flex items-center justify-center rounded-full border border-[var(--l6-cream)]/12 px-6 py-3 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-cream)] transition-colors hover:border-[var(--l6-gold)] hover:text-[var(--l6-gold)]"
               >
                 {t.teams.goToCrew}
               </Link>
@@ -113,7 +113,7 @@ export function JoinView({
               type="button"
               onClick={handleJoin}
               disabled={pending}
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-sm bg-brass px-6 py-3.5 font-sans text-sm font-bold tracking-chip text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 py-3.5 font-sans text-sm font-bold tracking-[0.18em] text-[var(--l6-night)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Users className="size-4" />
               {t.teams.joinPageConfirm}
@@ -131,7 +131,7 @@ function BackHome({ label }: { label: string }) {
   return (
     <Link
       href="/"
-      className="mt-6 inline-flex items-center justify-center gap-2 font-sans text-[11px] font-bold tracking-chip text-muted-foreground transition-colors hover:text-foreground"
+      className="mt-6 inline-flex items-center justify-center gap-2 font-sans text-[11px] font-bold tracking-[0.18em] text-[var(--l6-cream)]/60 transition-colors hover:text-[var(--l6-cream)]"
     >
       <ArrowLeft className="size-3.5" />
       {label}

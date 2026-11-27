@@ -6,9 +6,7 @@ import { getMyCrew } from "@/app/teams/actions"
 import { getLeaderboard } from "@/lib/hunt"
 import { LEADERBOARD_VISIBLE } from "@/lib/clues"
 import { getLeadDefs } from "@/lib/leads"
-import { Atmosphere } from "@/components/pythea/atmosphere"
-import { SiteHeader } from "@/components/pythea/site-header"
-import { SiteFooter } from "@/components/pythea/site-footer"
+import { Shell } from "@/components/landing6/shell"
 import { LeaderboardView } from "@/components/pythea/leaderboard-view"
 import { getPhaseContext } from "@/lib/phase-guard"
 
@@ -16,8 +14,8 @@ import { getPhaseContext } from "@/lib/phase-guard"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Κατάταξη — Το Ταξίδι του Πυθέα",
-  description: "Δες ποιος προηγείται στο κυνήγι θησαυρού του Πυθέα.",
+  title: "Κατάταξη",
+  description: "Δες ποιος προηγείται στο The Hunt.",
   robots: { index: false, follow: false },
 }
 
@@ -41,14 +39,6 @@ export default async function LeaderboardPage() {
 
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect("/sign-in?redirect=/leaderboard")
-
-  // Server-resolved user for a flash-free header on first paint.
-  const initialUser = {
-    firstName: (session.user as { firstName?: string | null }).firstName ?? null,
-    name: session.user.name ?? null,
-    email: session.user.email,
-    role: (session.user as { role?: string | null }).role ?? null,
-  }
 
   const [entries, myCrew, leadDefs] = await Promise.all([
     getLeaderboard(),
@@ -80,10 +70,8 @@ export default async function LeaderboardPage() {
   )
 
   return (
-    <>
-      <Atmosphere />
-      <SiteHeader initialUser={initialUser} />
-      <div className="flex min-h-screen flex-col">
+    <Shell>
+      <div className="flex flex-col">
         <LeaderboardView
           entries={safeEntries}
           total={leadDefs.length}
@@ -91,8 +79,7 @@ export default async function LeaderboardPage() {
           viewerProgress={viewerProgress}
           revealedPorts={revealedPorts}
         />
-        <SiteFooter />
       </div>
-    </>
+    </Shell>
   )
 }

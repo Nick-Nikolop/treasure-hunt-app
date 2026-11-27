@@ -32,6 +32,7 @@ export const EV = {
   landing6Social: "landing6.social", // props: { network: "instagram" | "tiktok" | "facebook" | "email" }
   landing6Film: "landing6.film", // «Το TheHunt επιστρέφει» film; props: { action: "open" | "pause" | "mute" | "unmute" | "complete" | "replay" | "cta" | "close", at?: seconds, finished? }
   landing6Menu: "landing6.menu", // mobile menu; props: { action: "open" | "close" }
+  landing6Nav: "landing6.nav", // top bar link; props: { bar: "site" | "hunt", where: "topbar" | "menu", target: nav id | "all-hunts" | "sign-in" | "team" }
   // /themissingcrown carnival hunt home
   crownCta: "crown.cta", // scrolls to the "choose how you join" section. props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target: "paths" (older: "carnival-intro") }
   crownPath: "crown.path", // picked a way into the hunt. props: { path: "prologue" | "full" | "carnival", target }
