@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils"
 import { CONTACT_EMAIL, SOCIALS } from "@/components/landing6/data"
 import { Frame, TikTokIcon } from "@/components/landing6/ornaments"
 import { Band, Begin, PrizeNote, Title, useReveal } from "./band"
-import { CHANCE, CHANCE_IMAGE, CREW, EXPERIENCE, EXPERIENCE_MAP, LEDGER, RULES, STEPS, TREASURE, type Showpiece } from "./content"
+import { CHANCE, CHANCE_IMAGE, CREW, EXPERIENCE, EXPERIENCE_MAP, LEDGER, PRIZE, RULES, STEPS, TREASURE, type Showpiece } from "./content"
 import { crownTitle } from "./fonts"
 import { CrownDivider } from "./ornaments"
+import { SWIPE_ITEM, SwipeRow } from "./swipe"
 
 const HALF = "(min-width: 768px) 45vw, 90vw"
 
@@ -57,7 +58,7 @@ export function Treasure() {
         main="ΤΟ ΧΑΜΕΝΟ ΣΤΕΜΜΑ"
         lead={
           <p>
-            Συνολικό έπαθλο <strong className="whitespace-nowrap font-bold text-[var(--l6-gold)]">1.000 €*</strong> για τις νικητήριες ομάδες που θα λύσουν τους γρίφους και θα φτάσουν ως το
+            Συνολικό έπαθλο <strong className="whitespace-nowrap text-[1.15em] font-bold text-[var(--l6-gold)]">{PRIZE}*</strong> για τις νικητήριες ομάδες που θα λύσουν τους γρίφους και θα φτάσουν ως το
             στέμμα της Ιζαμπώ.
           </p>
         }
@@ -80,12 +81,12 @@ export function Steps() {
   return (
     <Band tone="paper" id="how" labelledBy="how-title">
       <Title id="how-title" main="3 ΒΗΜΑΤΑ" light />
-      <ol className="grid gap-6 md:grid-cols-3">
+      <SwipeRow section="steps" count={STEPS.length} ordered className="md:grid md:grid-cols-3 md:gap-6">
         {STEPS.map((s, i) => (
           <motion.li
             key={s.title}
             {...reveal(i * 0.1, 40)}
-            className="relative flex flex-col overflow-hidden bg-[var(--l6-night)] text-[var(--l6-cream)] shadow-[0_30px_60px_-30px_rgba(12,9,7,0.8)]"
+            className={cn(SWIPE_ITEM, "relative flex flex-col overflow-hidden bg-[var(--l6-night)] text-[var(--l6-cream)] shadow-[0_30px_60px_-30px_rgba(12,9,7,0.8)]")}
           >
             <div className="relative aspect-[4/3]">
               <Image src={s.image} alt={s.alt} fill sizes="(min-width: 768px) 30vw, 90vw" className={cn("object-cover", s.position)} />
@@ -102,7 +103,7 @@ export function Steps() {
             </div>
           </motion.li>
         ))}
-      </ol>
+      </SwipeRow>
       <Begin where="steps" tone="paper" />
     </Band>
   )
@@ -161,12 +162,15 @@ export function Experience() {
         lead={<p>Για τρεις εβδομάδες η Καλαμάτα γίνεται το ταμπλό του παιχνιδιού.</p>}
         light
       />
-      <ul className="grid gap-6 md:grid-cols-3">
+      <SwipeRow section="experience" count={EXPERIENCE.length} className="md:grid md:grid-cols-3 md:gap-6">
         {EXPERIENCE.map(({ icon: Icon, title, body }, i) => (
           <motion.li
             key={title}
             {...reveal(i * 0.1, 40)}
-            className="relative isolate flex min-h-[23rem] flex-col justify-end gap-3 overflow-hidden bg-[var(--l6-night)] px-7 pb-10 pt-32 text-[var(--l6-cream)] shadow-[0_30px_60px_-30px_rgba(12,9,7,0.8)] sm:px-8 lg:min-h-[27rem]"
+            className={cn(
+              SWIPE_ITEM,
+              "relative isolate flex min-h-[23rem] flex-col justify-end gap-3 overflow-hidden bg-[var(--l6-night)] px-7 pb-10 pt-32 text-[var(--l6-cream)] shadow-[0_30px_60px_-30px_rgba(12,9,7,0.8)] sm:px-8 lg:min-h-[27rem]",
+            )}
           >
             <Image src={EXPERIENCE_MAP} alt="" fill sizes="(min-width: 768px) 30vw, 90vw" className="-z-10 object-cover object-[50%_30%]" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[var(--l6-night)] via-[var(--l6-night)]/55 via-35% to-[var(--l6-night)] to-75%" />
@@ -176,7 +180,7 @@ export function Experience() {
             <p className="text-pretty font-sans text-base leading-relaxed text-[var(--l6-cream)]/80">{body}</p>
           </motion.li>
         ))}
-      </ul>
+      </SwipeRow>
       <div className="flex flex-col gap-6">
         <Begin where="experience" tone="paper" />
         <PrizeNote tone="paper" />

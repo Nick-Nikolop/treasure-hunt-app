@@ -3,6 +3,7 @@ import { CrownBrand } from "./brand"
 import { FaqSection } from "./faq"
 import { Hero, TrustStrip } from "./hero"
 import { LATTICE } from "./ornaments"
+import { Paths } from "./paths"
 import { CrownScrollTop } from "./scroll-top"
 import { Chance, Community, Crew, Experience, Rules, Steps, Treasure } from "./sections"
 
@@ -19,6 +20,7 @@ export function CrownPage() {
         <Chance />
         <Experience />
         <Rules />
+        <Paths />
         <Crew />
         <FaqSection />
         <Community />

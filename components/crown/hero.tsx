@@ -5,7 +5,7 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { EASE } from "@/components/landing6/data"
 import { Band, Begin, PrizeNote } from "./band"
-import { HERO_IMAGE, TRUST } from "./content"
+import { HERO_IMAGE, PRIZE, TRUST } from "./content"
 import { crownTitle } from "./fonts"
 
 export function Hero() {
@@ -38,18 +38,16 @@ export function Hero() {
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-[var(--l6-night)]/70 to-transparent" />
       </motion.div>
 
+      {/* Phones: the text sits over the photo, so darken the lower part of the screen behind it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[72%] bg-[linear-gradient(to_bottom,transparent_0%,rgba(12,9,7,0.7)_28%,rgba(12,9,7,0.88)_55%,rgba(12,9,7,0.6)_100%)] lg:hidden"
+      />
+
       {/* Taller than the first screen by the height of the torn paper edge, so that edge starts below the fold. */}
       <div className="mx-auto flex min-h-[calc(100svh-3rem)] w-full sm:min-h-[calc(100svh-2.25rem)] max-w-6xl flex-col px-5 pb-12 pt-6 sm:px-8 sm:pb-20 lg:justify-center lg:pb-28 lg:pt-16">
         <div className="flex flex-1 flex-col items-center gap-5 text-center sm:gap-6 lg:w-[58%] lg:flex-none lg:items-start lg:text-left">
           <div aria-hidden="true" className="min-h-[30svh] flex-1 lg:hidden" />
-
-          <motion.p
-            {...rise(0)}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--l6-gold)]/40 bg-[var(--l6-night)]/60 px-4 py-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--l6-gold)]"
-          >
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--l6-gold)] shadow-[0_0_10px_2px_var(--l6-gold)] motion-safe:animate-pulse" />
-            Έρχεται σύντομα
-          </motion.p>
 
           <motion.h1
             {...rise(1, 32)}
@@ -65,26 +63,17 @@ export function Hero() {
 
           <motion.p
             {...rise(2)}
-            className={cn(
-              crownTitle.className,
-              "text-balance text-[15px] font-bold leading-snug tracking-[0.03em] text-[var(--l6-cream)] sm:max-w-[44ch] sm:text-lg lg:max-w-none lg:text-[1.0625rem] xl:text-lg",
-            )}
+            className="text-balance font-sans text-sm font-medium leading-relaxed tracking-[0.14em] text-[var(--l6-cream)] [text-shadow:0_2px_14px_rgba(12,9,7,0.9)] sm:max-w-[46ch] sm:text-base lg:max-w-none lg:text-[0.95rem] lg:tracking-[0.16em] lg:text-[var(--l6-cream)]/90 lg:[text-shadow:none] xl:text-base"
           >
             <span className="lg:block lg:whitespace-nowrap">
-              ΕΝΑΣ ΘΗΣΑΥΡΟΣ <strong className="whitespace-nowrap font-extrabold text-[var(--l6-gold)]">1.000 €*</strong> ΕΙΝΑΙ ΚΡΥΜΜΕΝΟΣ ΣΤΗΝ ΚΑΛΑΜΑΤΑ,
+              ΕΝΑΣ ΘΗΣΑΥΡΟΣ <strong className="whitespace-nowrap text-[1.3em] font-extrabold leading-none tracking-[0.06em] text-[var(--l6-gold)]">{PRIZE}*</strong> ΕΙΝΑΙ ΚΡΥΜΜΕΝΟΣ ΣΤΗΝ ΚΑΛΑΜΑΤΑ,
             </span>{" "}
             <span className="lg:block lg:whitespace-nowrap">ΛΥΣΕ ΤΟΥΣ ΓΡΙΦΟΥΣ ΓΙΑ ΝΑ ΔΙΕΚΔΙΚΗΣΕΙΣ ΤΟ ΕΠΑΘΛΟ.</span>
           </motion.p>
 
           <motion.div {...rise(3)} className="flex flex-col items-center gap-4 pt-3 lg:items-start">
             <Begin where="hero" />
-            <p className="flex flex-col items-center gap-1 font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--l6-cream)]/65 sm:flex-row sm:gap-2.5">
-              <span>Δωρεάν για καρναβαλικές ομάδες</span>
-              <span aria-hidden="true" className="hidden sm:inline">
-                •
-              </span>
-              <span>Ξεκινάς από την αφίσα</span>
-            </p>
+            <p className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--l6-cream)]/65">Δωρεάν για καρναβαλικές ομάδες</p>
           </motion.div>
         </div>
       </div>

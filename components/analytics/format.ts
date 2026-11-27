@@ -139,6 +139,19 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
       return { text: `Opened our ${str(p.network) ?? "social"} link`, detail: null, tone: "normal" }
     case "crown.cta":
       return { text: "Clicked 'Begin the hunt' on The Missing Crown page", detail: str(p.where), tone: "key" }
+    case "crown.path":
+      return {
+        text:
+          p.path === "full"
+            ? "Chose the full hunt (paid) on The Missing Crown page"
+            : p.path === "carnival"
+              ? "Chose the carnival team entry on The Missing Crown page"
+              : "Chose the free prologue on The Missing Crown page",
+        detail: null,
+        tone: "key",
+      }
+    case "crown.swipe":
+      return { text: "Swiped to another card on The Missing Crown page", detail: [str(p.section), p.card != null ? `card ${p.card}` : null].filter(Boolean).join(" · "), tone: "quiet" }
     case "crown.faq":
       return {
         text: p.action === "close" ? "Closed a Missing Crown FAQ answer" : "Opened a Missing Crown FAQ answer",

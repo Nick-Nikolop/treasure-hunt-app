@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 import { EASE } from "@/components/landing6/data"
 import { RoseDivider } from "@/components/landing6/ornaments"
 import { QuestButton } from "@/components/landing6/quest-button"
-import { PRIZE_NOTE, START } from "./content"
+import { JOIN_ID, PRIZE_NOTE } from "./content"
 import { crownTitle } from "./fonts"
 import { LATTICE_INK, Torn } from "./ornaments"
 
@@ -100,7 +100,17 @@ export function Title({
       {!left && <RoseDivider className="mb-1" />}
       {kicker && <p className={cn("font-sans text-xs font-bold uppercase tracking-[0.4em]", light ? "text-[var(--l6-wine)]" : "text-[var(--l6-gold)]")}>{kicker}</p>}
       <h2 id={id} className={cn(crownTitle.className, "text-balance font-semibold leading-none tracking-[0.01em]", light ? "text-[var(--l6-night)]" : "text-[var(--l6-cream)]")}>
-        {pre && <span className={cn("block pb-[0.18em]", compact ? "[font-size:clamp(1.3rem,5.2vw,2.25rem)]" : "[font-size:clamp(1.3rem,5.2vw,2.75rem)]")}>{pre} </span>}
+        {pre && (
+          <span
+            className={cn(
+              "block pb-[0.3em] max-sm:whitespace-nowrap max-sm:tracking-[0.06em] sm:pb-[0.18em]",
+              light ? "max-sm:text-[var(--l6-night)]/75" : "max-sm:text-[var(--l6-cream)]/75",
+              compact ? "[font-size:clamp(0.95rem,4.1vw,2.25rem)]" : "[font-size:clamp(0.95rem,4.1vw,2.75rem)]",
+            )}
+          >
+            {pre}{" "}
+          </span>
+        )}
         <span className={cn("block", compact ? "[font-size:clamp(1.75rem,7.6vw,3.5rem)]" : "[font-size:clamp(1.75rem,7.6vw,4.5rem)]")}>{main}</span>
       </h2>
       {lead && (
@@ -110,11 +120,14 @@ export function Title({
   )
 }
 
-/** The one call to action of the page, repeated after every act. `paper` is the version for cream bands. */
+/**
+ * The one call to action of the page, repeated after every act. It scrolls to the section where the
+ * visitor picks how to join; the cards there lead into the hunt. `paper` is the version for cream bands.
+ */
 export function Begin({ where, tone = "solid", className }: { where: string; tone?: "solid" | "ghost" | "paper"; className?: string }) {
   return (
     <div className={cn("flex justify-center", className)}>
-      <QuestButton href={START} tone={tone} size="lg" track={`crown-${where}-begin`} onClick={() => track(EV.crownCta, { where, target: "carnival-intro" })}>
+      <QuestButton href={`#${JOIN_ID}`} tone={tone} size="lg" track={`crown-${where}-begin`} onClick={() => track(EV.crownCta, { where, target: "paths" })}>
         Ξεκίνα το κυνήγι
       </QuestButton>
     </div>

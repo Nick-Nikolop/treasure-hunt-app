@@ -226,9 +226,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
     router.refresh()
   }
 
-  const switchHref = `${isSignUp ? "/sign-in" : "/sign-up"}${
-    rawRedirect ? `?redirect=${encodeURIComponent(rawRedirect)}` : ""
-  }`
+  const redirectQuery = rawRedirect ? `?redirect=${encodeURIComponent(rawRedirect)}` : ""
+  const switchHref = `${isSignUp ? "/sign-in" : "/sign-up"}${redirectQuery}`
+  // The "check your email" screen must keep the return path too, or a new carnival player who signs in
+  // from it lands on the home page, which is still held by maintenance.
+  const signInHref = `/sign-in${redirectQuery}`
 
   return (
     <AuthFrame>
@@ -250,7 +252,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               {resending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               {resending ? a.verifyResending : a.verifyResendCta}
             </button>
-            <Link href="/sign-in" className={authPrimary}>
+            <Link href={signInHref} className={authPrimary}>
               {a.goToSignIn}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>

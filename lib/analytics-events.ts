@@ -33,7 +33,9 @@ export const EV = {
   landing6Film: "landing6.film", // «Το TheHunt επιστρέφει» film; props: { action: "open" | "pause" | "mute" | "unmute" | "complete" | "replay" | "cta" | "close", at?: seconds, finished? }
   landing6Menu: "landing6.menu", // mobile menu; props: { action: "open" | "close" }
   // /themissingcrown carnival hunt home
-  crownCta: "crown.cta", // props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target }
+  crownCta: "crown.cta", // scrolls to the "choose how you join" section. props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target: "paths" (older: "carnival-intro") }
+  crownPath: "crown.path", // picked a way into the hunt. props: { path: "prologue" | "full" | "carnival", target }
+  crownSwipe: "crown.swipe", // phone card rows: first time a card is reached. props: { section: "steps" | "experience" | "paths", card: 1-based }
   crownFaq: "crown.faq", // props: { question, action: "open" | "close" } (never the search text)
   crownFont: "crown.font", // retired with the design-review font picker; kept so old journeys still read. props: { font }
   crownSocial: "crown.social", // props: { network: "instagram" | "tiktok" | "facebook" | "email" }

@@ -4,7 +4,16 @@ export const CROWN = "/themissingcrown"
 /** The first step of the hunt: the poster cipher. */
 export const START = "/carnival-intro"
 
+/** The total cash prize, as it is printed everywhere on the page. */
+export const PRIZE = "2.000 €"
+
 export const PRIZE_NOTE = "* Συνολικό έπαθλο. Οι όροι και ο τρόπος που μοιράζεται ανακοινώνονται σύντομα."
+
+/**
+ * Prices stay hidden until they are announced. Set to true to bring back the early bird numbers
+ * exactly as they were: the tickets, the «Παρέες και φίλοι» card and the cost answer of the FAQ.
+ */
+export const SHOW_PRICES: boolean = false
 
 export const HERO_IMAGE = {
   src: "/crown/crown-hero-hd.webp",
@@ -20,7 +29,7 @@ interface Point {
 /** The four promises on the torn paper strip under the hero, two lines each. `mark` = prize asterisk. */
 export const TRUST: { icon: LucideIcon; lines: [string, string]; mark?: boolean }[] = [
   { icon: Drama, lines: ["Σε συνεργασία με το", "Καλαματιανό Καρναβάλι"] },
-  { icon: Trophy, lines: ["Συνολικό", "έπαθλο 1.000 €"], mark: true },
+  { icon: Trophy, lines: ["Συνολικό", `έπαθλο ${PRIZE}`], mark: true },
   { icon: Hourglass, lines: ["Το κυνήγι έχει", "διάρκεια 3 εβδομάδες"] },
   { icon: MapPinned, lines: ["Με σκηνικό όλη", "την Καλαμάτα"] },
 ]
@@ -44,7 +53,7 @@ export const TREASURE: Showpiece[] = [
   },
   {
     title: "Το έπαθλο",
-    body: "Συνολικό έπαθλο 1.000 €* για τις νικητήριες ομάδες. Λύσε τους γρίφους με την ομάδα σου και ακολούθησε τα ίχνη ως το τέλος της διαδρομής.",
+    body: `Συνολικό έπαθλο ${PRIZE}* για τις νικητήριες ομάδες. Λύσε τους γρίφους με την ομάδα σου και ακολούθησε τα ίχνη ως το τέλος της διαδρομής.`,
     image: "/landing/mission-carnival.webp",
     alt: "Σφραγισμένος φάκελος με κόκκινο βουλοκέρι TH δίπλα σε χρυσή καρναβαλική μάσκα",
     position: "object-[50%_60%]",
@@ -118,7 +127,7 @@ export const EXPERIENCE: Point[] = [
   {
     icon: Crown,
     title: "Ένας αληθινός θησαυρός",
-    body: "Στο τέλος της διαδρομής περιμένει το χαμένο στέμμα της Ιζαμπώ, μαζί με συνολικό έπαθλο 1.000 €* για τις νικητήριες ομάδες.",
+    body: `Στο τέλος της διαδρομής περιμένει το χαμένο στέμμα της Ιζαμπώ, μαζί με συνολικό έπαθλο ${PRIZE}* για τις νικητήριες ομάδες.`,
   },
 ]
 
@@ -140,6 +149,12 @@ export const RULES: Point[] = [
   },
 ]
 
+/** Per person. `was` is the original price, `now` the early bird one. Printed only while `SHOW_PRICES` is on. */
+export const PRICE = { was: 20, now: 12 } as const
+
+/** People per team. */
+export const TEAM = { min: 3, max: 8 } as const
+
 export const CREW: Showpiece[] = [
   {
     title: "Καρναβαλικές ομάδες",
@@ -151,18 +166,87 @@ export const CREW: Showpiece[] = [
   },
   {
     title: "Παρέες και φίλοι",
-    body: "Δεν ανήκεις σε καρναβαλική ομάδα; Μάζεψε την παρέα σου και μπες κι εσύ στο κυνήγι. Οι λεπτομέρειες της συμμετοχής ανακοινώνονται σύντομα.",
+    body: SHOW_PRICES
+      ? `Δεν ανήκεις σε καρναβαλική ομάδα; Μάζεψε την παρέα σου, από ${TEAM.min} έως ${TEAM.max} άτομα, και μπες κι εσύ στο κυνήγι. Ο πρόλογος είναι δωρεάν και ολόκληρο το κυνήγι κοστίζει τώρα ${PRICE.now} € το άτομο, αντί για ${PRICE.was} €.`
+      : `Δεν ανήκεις σε καρναβαλική ομάδα; Μάζεψε την παρέα σου, από ${TEAM.min} έως ${TEAM.max} άτομα, και μπες κι εσύ στο κυνήγι. Ο πρόλογος είναι δωρεάν για όλους και η τιμή για ολόκληρο το κυνήγι ανακοινώνεται σύντομα.`,
     image: "/landing/about-team-church.webp",
     alt: "Τέσσερις κυνηγοί σκυμμένοι πάνω από ένα κινητό σε βρεγμένη πλατεία τη νύχτα",
     position: "object-[50%_35%]",
-    badge: { label: "Σύντομα" },
+    badge: { label: SHOW_PRICES ? "Early bird" : "Δωρεάν πρόλογος" },
   },
 ]
+
+/** The section every «Ξεκίνα το κυνήγι» button scrolls to. */
+export const JOIN_ID = "join"
+
+export interface Path {
+  id: "prologue" | "full" | "carnival"
+  title: string
+  /** `soon` = paid, but the price is not announced yet. */
+  price: "free" | "soon" | { was: number; now: number }
+  /** One short line under the price: who it is for or what it needs. */
+  terms: string
+  body: string
+  cta: string
+  image: string
+  alt: string
+  position?: string
+  badge: { label: string; solid?: boolean }
+  featured?: boolean
+}
+
+export const PATHS: Path[] = [
+  {
+    id: "prologue",
+    title: "Ο πρόλογος",
+    price: "free",
+    terms: "Χρειάζεται μόνο λογαριασμός",
+    body: "Φτιάξε τον λογαριασμό σου και μπες στην ιστορία του χαμένου στέμματος. Κάνε την αρχή και δες αν το κυνήγι σού ταιριάζει, χωρίς να πληρώσεις τίποτα.",
+    cta: "Ξεκίνα δωρεάν",
+    image: "/crown/path-prologue-closed.webp",
+    alt: "Κλειστό παλιό βιβλίο με βυσσινί δερμάτινο εξώφυλλο και χρυσό στέμμα, στο φως ενός κεριού",
+    position: "object-[50%_50%]",
+    badge: { label: "Για όλους" },
+  },
+  {
+    id: "full",
+    title: "Ολόκληρο το κυνήγι",
+    price: SHOW_PRICES ? PRICE : "soon",
+    terms: SHOW_PRICES ? "Τιμή early bird" : "Η τιμή ανακοινώνεται σύντομα",
+    body: SHOW_PRICES
+      ? `Όλοι οι γρίφοι μετά τον πρόλογο, ως το τέλος της διαδρομής. Μόνο οι ομάδες με πλήρη συμμετοχή διεκδικούν το έπαθλο των ${PRIZE}*.`
+      : "Με το εισιτήριο παίζεις όλους τους γρίφους μετά τον πρόλογο, ως τον θησαυρό της Ιζαμπώ, και η ομάδα σου διεκδικεί το έπαθλο.",
+    cta: SHOW_PRICES ? "Μπες στο πλήρες κυνήγι" : "Ξεκίνα από τον πρόλογο",
+    image: "/crown/path-full.webp",
+    alt: "Τέσσερις φίλοι ανεβαίνουν νύχτα τα πέτρινα σκαλιά προς τη φωτισμένη πύλη ενός κάστρου",
+    position: "object-[50%_35%]",
+    badge: { label: SHOW_PRICES ? "Early bird" : "Με εισιτήριο", solid: true },
+    featured: true,
+  },
+  {
+    id: "carnival",
+    title: "Καρναβαλικές ομάδες",
+    price: "free",
+    terms: SHOW_PRICES ? "Για μέλη καρναβαλικών ομάδων" : "Ως το χαμένο στέμμα",
+    body: SHOW_PRICES
+      ? `Αν ανήκεις σε καρναβαλική ομάδα, παίζεις δωρεάν και μαζεύεις πόντους. Για το τέλος της διαδρομής και το έπαθλο χρειάζεται αναβάθμιση, ${PRICE.now} € το άτομο, όποτε θελήσεις.`
+      : "Αν ανήκεις σε καρναβαλική ομάδα, παίζεις δωρεάν μέχρι να βρεις το χαμένο στέμμα και μαζεύεις πόντους για το έπαθλο της καρναβαλικής επιτροπής. Για το τελευταίο μέρος, όπου βρίσκεται ο θησαυρός της Ιζαμπώ, χρειάζεται εισιτήριο, όποτε θελήσεις.",
+    cta: "Μπες με την ομάδα σου",
+    image: "/crown/path-carnival.webp",
+    alt: "Χρυσή καρναβαλική μάσκα με βυσσινί φτερά ανάμεσα σε κομφετί που πέφτουν",
+    position: "object-[50%_40%]",
+    badge: { label: "Καρναβάλι" },
+  },
+]
+
+export const PATH_FACTS = SHOW_PRICES
+  ? [`Ομάδες ${TEAM.min} έως ${TEAM.max} ατόμων`, "Η τιμή είναι ανά άτομο", "Early bird για περιορισμένο χρόνο"]
+  : [`Ομάδες ${TEAM.min} έως ${TEAM.max} ατόμων`, "Δωρεάν πρόλογος για όλους", "Οι τιμές ανακοινώνονται σύντομα"]
 
 export const LEDGER = [
   { label: "Διάρκεια", value: "3", note: "εβδομάδες" },
   { label: "Γρίφοι", value: "?", note: "κρυφοί" },
-  { label: "Έπαθλο", value: "1.000 €", mark: true },
+  { label: "Έπαθλο", value: PRIZE, mark: true },
 ] as const
 
 export interface Faq {
@@ -181,12 +265,14 @@ export const FAQ: Faq[] = [
   {
     id: "cost",
     q: "Κοστίζει κάτι η συμμετοχή;",
-    a: "Για τις καρναβαλικές ομάδες η συμμετοχή είναι δωρεάν. Για όλους τους υπόλοιπους οι λεπτομέρειες ανακοινώνονται σύντομα.",
+    a: SHOW_PRICES
+      ? `Ο πρόλογος είναι δωρεάν για όλους και χρειάζεται μόνο έναν λογαριασμό. Ολόκληρο το κυνήγι κοστίζει τώρα ${PRICE.now} € το άτομο, αντί για ${PRICE.was} €, με την τιμή early bird που ισχύει για περιορισμένο χρόνο. Τα μέλη των καρναβαλικών ομάδων παίζουν δωρεάν και μαζεύουν πόντους. Για το τέλος της διαδρομής και το έπαθλο χρειάζονται αναβάθμιση, ${PRICE.now} € το άτομο, όποτε θελήσουν.`
+      : "Ο πρόλογος είναι δωρεάν για όλους και χρειάζεται μόνο έναν λογαριασμό. Τα μέλη των καρναβαλικών ομάδων παίζουν δωρεάν μέχρι να βρουν το χαμένο στέμμα και μαζεύουν πόντους για το έπαθλο της καρναβαλικής επιτροπής. Για το τελευταίο μέρος του κυνηγιού, όπου βρίσκεται ο θησαυρός της Ιζαμπώ, χρειάζεται εισιτήριο. Όσοι δεν ανήκουν σε καρναβαλική ομάδα παίρνουν εισιτήριο μετά τον πρόλογο, για να παίξουν ολόκληρο το κυνήγι και να διεκδικήσουν το έπαθλο. Οι τιμές ανακοινώνονται σύντομα.",
   },
   {
     id: "team",
     q: "Παίζουμε ως ομάδα;",
-    a: "Ναι. Το χαμένο στέμμα είναι φτιαγμένο για ομάδες: άλλος προσέχει τις λεπτομέρειες, άλλος ξέρει την πόλη, άλλος λύνει τους γρίφους. Το μέγεθος της ομάδας ανακοινώνεται σύντομα.",
+    a: `Ναι. Το χαμένο στέμμα είναι φτιαγμένο για ομάδες: άλλος προσέχει τις λεπτομέρειες, άλλος ξέρει την πόλη, άλλος λύνει τους γρίφους. Κάθε ομάδα έχει από ${TEAM.min} έως ${TEAM.max} άτομα.`,
   },
   {
     id: "duration",
@@ -201,7 +287,7 @@ export const FAQ: Faq[] = [
   {
     id: "prize",
     q: "Ποιο είναι το έπαθλο;",
-    a: "Το συνολικό έπαθλο είναι 1.000 €. Οι όροι και ο τρόπος που μοιράζεται ανακοινώνονται σύντομα.",
+    a: `Το συνολικό έπαθλο είναι ${PRIZE}. Οι όροι και ο τρόπος που μοιράζεται ανακοινώνονται σύντομα.`,
   },
   {
     id: "where",

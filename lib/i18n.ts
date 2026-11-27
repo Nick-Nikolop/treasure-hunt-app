@@ -1013,7 +1013,7 @@ const el = {
     signUpTitle: "Φτιάξε τον λογαριασμό σου",
     signUpSubtitle:
       "Γράψου στην ομάδα και κράτα τη δική σου πορεία στο ταξίδι του Πυθέα.",
-    signUpFree: "Η συμμετοχή στο κυνήγι είναι δωρεάν",
+    signUpFree: "Ο πρόλογος είναι δωρεάν για όλους",
     signUpCta: "Δημιουργία λογαριασμού",
     signUpLoading: "Γίνεται εγγραφή...",
     haveAccount: "Έχεις ήδη λογαριασμό;",
@@ -2132,7 +2132,7 @@ const en: Dictionary = {
     signUpTitle: "Create your account",
     signUpSubtitle:
       "Join the team and keep your own course through the voyage of Pytheas.",
-    signUpFree: "Taking part in the hunt is free",
+    signUpFree: "The prologue is free for everyone",
     signUpCta: "Create account",
     signUpLoading: "Creating account...",
     haveAccount: "Already have an account?",
