@@ -20,9 +20,9 @@ export function isBootstrapEmail(email: string | null | undefined): boolean {
 
 /**
  * The assistant's own superadmin ("AI EYE"), provisioned by
- * `scripts/ai-eye.mjs` with its email pre-verified. It is the only account
- * besides the founder that passes the site-wide maintenance gate, so the site
- * can be inspected without flipping SITE_MAINTENANCE.
+ * `scripts/ai-eye.mjs` with its email pre-verified. Like every superadmin it
+ * passes the site-wide maintenance gate, so the site can be inspected without
+ * flipping SITE_MAINTENANCE.
  */
 export const AI_EYE_EMAIL = "ai-eye@thehunt.gr"
 

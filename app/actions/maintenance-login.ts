@@ -6,11 +6,11 @@ import { user } from "@/lib/db/schema"
 import { isAiEyeEmail, isBootstrapEmail } from "@/lib/admin"
 import { SITE_MAINTENANCE } from "@/lib/maintenance"
 
-export type MaintenanceLoginVerdict = "ok" | "admin" | "denied"
+export type MaintenanceLoginVerdict = "ok" | "denied"
 
 /**
  * Pre-check run before the hidden maintenance login attempts a real sign-in, so
- * nobody but the founder ever gets a session while the site is closed. The
+ * nobody but a superadmin ever gets a session while the site is closed. The
  * layout gate still enforces the rule on every request; this only decides which
  * message the form shows.
  */
@@ -25,5 +25,5 @@ export async function checkMaintenanceLogin(rawEmail: string): Promise<Maintenan
     .where(eq(sql`lower(${user.email})`, email))
     .limit(1)
 
-  return rows[0]?.role === "superadmin" ? "admin" : "denied"
+  return rows[0]?.role === "superadmin" ? "ok" : "denied"
 }

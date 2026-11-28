@@ -33,19 +33,11 @@ const FORGE_CSS = `
   70% { transform: scale(1.02, 0.98) rotate(3deg); }
   78% { transform: scale(1, 1) rotate(-1deg); }
 }
-@keyframes maint-nope {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px) rotate(-1deg); }
-  40% { transform: translateX(6px) rotate(1deg); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
 .maint-hammer { animation: maint-hammer 1.4s ease-in infinite; }
 .maint-spark { opacity: 0; animation: maint-spark 1.4s ease-out infinite; }
 .maint-anvil { animation: maint-anvil 1.4s linear infinite; }
-.maint-nope { animation: maint-nope 0.5s ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
-  .maint-hammer, .maint-spark, .maint-anvil, .maint-nope { animation: none; }
+  .maint-hammer, .maint-spark, .maint-anvil { animation: none; }
 }
 `
 
@@ -98,7 +90,7 @@ export function MaintenanceScreen() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ tone: "nope" | "error"; text: string } | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
 
   function handleTap() {
     if (revealed) return
@@ -117,25 +109,18 @@ export function MaintenanceScreen() {
     setMessage(null)
     try {
       const verdict = await checkMaintenanceLogin(email)
-      if (verdict === "admin") {
-        setMessage({
-          tone: "nope",
-          text: "Nope :) Ακόμα και οι διαχειριστές περιμένουν απ' έξω μέχρι να τελειώσει το σφυροκόπημα.",
-        })
-        return
-      }
       if (verdict === "denied") {
-        setMessage({ tone: "error", text: "Η σύνδεση δεν είναι διαθέσιμη όσο διαρκεί η συντήρηση." })
+        setMessage("Η σύνδεση δεν είναι διαθέσιμη όσο διαρκεί η συντήρηση.")
         return
       }
       const { error } = await signIn.email({ email: email.trim(), password })
       if (error) {
-        setMessage({ tone: "error", text: "Λάθος email ή κωδικός." })
+        setMessage("Λάθος email ή κωδικός.")
         return
       }
       window.location.reload()
     } catch {
-      setMessage({ tone: "error", text: "Κάτι πήγε στραβά. Δοκίμασε ξανά." })
+      setMessage("Κάτι πήγε στραβά. Δοκίμασε ξανά.")
     } finally {
       setBusy(false)
     }
@@ -201,15 +186,8 @@ export function MaintenanceScreen() {
                 ΣΥΝΔΕΣΗ
               </button>
               {message && (
-                <p
-                  role="alert"
-                  className={
-                    message.tone === "nope"
-                      ? "maint-nope mt-2 rounded-xl border border-[var(--l6-gold)]/50 bg-[var(--l6-gold)]/10 px-3 py-2 text-center font-serif text-sm text-[var(--l6-gold)]"
-                      : "mt-2 text-center font-sans text-xs text-red-300"
-                  }
-                >
-                  {message.text}
+                <p role="alert" className="mt-2 text-center font-sans text-xs text-red-300">
+                  {message}
                 </p>
               )}
             </form>

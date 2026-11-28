@@ -1,34 +1,25 @@
 import "server-only"
 
 import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
-import { getAdminUser, isAiEyeEmail, isBootstrapEmail } from "@/lib/admin"
+import { getAdminUser } from "@/lib/admin"
 import { SITE_MAINTENANCE } from "@/lib/maintenance"
 
-/**
- * True when the current request must see the maintenance screen. Only the founder
- * (kept a superadmin via `getAdminUser`'s bootstrap promotion) and the AI EYE
- * account get through, and both must still resolve as superadmin; every other
- * visitor, signed in or not, is held at the screen.
- */
-const OPEN_DURING_MAINTENANCE = ["/vote", "/brand", "/landing", "/landing2", "/landing3", "/landing4", "/landing4heroimage", "/landing6", "/hunts", "/standings", "/terms", "/themissingcrown", "/carnival", "/carnival-intro", "/ar-lab", "/returnsfilm",
-  // Carnival players must be able to sign in / sign up to check a key. Sign-up itself stays closed to everyone
-  // else (see REGISTRATION_OPEN), and after logging in the rest of the site is still held.
-  "/sign-in", "/sign-up", "/reset-password"]
+// The film frame pages are recorded by scripts/render-film.mjs without a session. They already 404 in
+// production, so keeping them reachable everywhere else does not open anything on the live site.
+const DEV_FRAME_PAGES = ["/announcefilm", "/crownfilm", "/returnsfilm"]
 
-function isOpenPath(pathname: string | null): boolean {
-  if (!pathname) return false
-  return OPEN_DURING_MAINTENANCE.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+function isDevFramePage(pathname: string | null): boolean {
+  if (process.env.VERCEL_ENV === "production" || !pathname) return false
+  return DEV_FRAME_PAGES.some((path) => pathname === path || pathname.startsWith(`${path}/`))
 }
 
+/**
+ * True when the current request must see the maintenance screen. While the switch is on EVERY page is
+ * held, with no public exceptions. Only superadmins get through (the founder is promoted on the fly by
+ * `getAdminUser`); every other visitor, signed in or not, is held at the screen.
+ */
 export async function isHeldByMaintenance(): Promise<boolean> {
   if (!SITE_MAINTENANCE) return false
-  const requestHeaders = await headers()
-  // Unlisted pages anyone with the link may open (the team brand vote and its reference page).
-  if (isOpenPath(requestHeaders.get("x-pathname"))) return false
-  const session = await auth.api.getSession({ headers: requestHeaders })
-  const email = session?.user?.email
-  if (!isBootstrapEmail(email) && !isAiEyeEmail(email)) return true
-  const admin = await getAdminUser()
-  return admin === null
+  if (isDevFramePage((await headers()).get("x-pathname"))) return false
+  return (await getAdminUser()) === null
 }

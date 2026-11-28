@@ -23,7 +23,7 @@ export function AdminFilmsPanel() {
           Βίντεο
         </h2>
         <p className="font-sans text-sm leading-relaxed text-muted-foreground">
-          Όλα τα βίντεο που φτιάξαμε για το site. Δες τα εδώ ή κατέβασέ τα σε MP4, οριζόντια ή κάθετα.
+          Όλα τα βίντεο που φτιάξαμε για το site και τα social. Δες τα εδώ ή κατέβασέ τα σε MP4.
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -36,8 +36,11 @@ export function AdminFilmsPanel() {
 }
 
 function FilmCard({ film }: { film: AdminFilm }) {
-  const [format, setFormat] = useState<FilmFormat>("landscape")
+  const formats = FORMATS.filter((f) => film.files[f])
+  const [picked, setFormat] = useState<FilmFormat>(formats[0])
+  const format = film.files[picked] ? picked : formats[0]
   const current = film.files[format]
+  if (!current) return null
 
   return (
     <article className="flex flex-col gap-3 rounded-sm border border-border bg-card/60 p-3 sm:p-4">
@@ -57,8 +60,9 @@ function FilmCard({ film }: { film: AdminFilm }) {
         </div>
       </header>
 
+      {formats.length > 1 && (
       <div role="tablist" aria-label="Μορφή βίντεο" className="flex gap-1 rounded-sm border border-border p-1">
-        {FORMATS.map((f) => (
+        {formats.map((f) => (
           <button
             key={f}
             type="button"
@@ -76,6 +80,7 @@ function FilmCard({ film }: { film: AdminFilm }) {
           </button>
         ))}
       </div>
+      )}
 
       <div className="flex justify-center overflow-hidden rounded-sm bg-background">
         <video
@@ -91,11 +96,11 @@ function FilmCard({ film }: { film: AdminFilm }) {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        {FORMATS.map((f) => (
+      <div className={cn("grid gap-2", formats.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
+        {formats.map((f) => (
           <a
             key={f}
-            href={film.files[f].video}
+            href={film.files[f]?.video}
             download={`${film.slug}-${FORMAT_LABEL[f].short.replace(":", "x")}.mp4`}
             onClick={() => track(EV.adminFilm, { action: "download", film: film.id, format: f })}
             data-no-track

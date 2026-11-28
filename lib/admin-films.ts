@@ -16,7 +16,8 @@ export type AdminFilm = {
   updated: string
   /** Base name for the downloaded file, without format suffix or extension. */
   slug: string
-  files: Record<FilmFormat, { video: string; poster: string }>
+  /** Films made only for social (e.g. Instagram stories) have just the portrait file. */
+  files: Partial<Record<FilmFormat, { video: string; poster: string }>>
 }
 
 const file = (id: string, format: FilmFormat) => ({
@@ -25,6 +26,15 @@ const file = (id: string, format: FilmFormat) => ({
 })
 
 export const ADMIN_FILMS: AdminFilm[] = [
+  {
+    id: "carnival-announce",
+    title: "The Hunt × Καλαματιανό Καρναβάλι",
+    where: "Μόνο για Instagram · story και reel (δεν υπάρχει στο site)",
+    duration: 30,
+    updated: "2026-11-28",
+    slug: "the-hunt-x-kalamatiano-karnavali",
+    files: { portrait: file("carnival-announce", "portrait") },
+  },
   {
     id: "crown-paths",
     title: "Δύο διαδρομές, ένα στέμμα",
