@@ -227,6 +227,18 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: p.error ? str(p.error) : p.confidence != null ? `confidence ${Math.round(Number(p.confidence) * 100)}%` : null,
         tone: p.matched ? "key" : "normal",
       }
+    case "admin.film":
+      return {
+        text: p.action === "download" ? "Downloaded a film in the admin Videos tab" : "Played a film in the admin Videos tab",
+        detail: [str(p.film), str(p.format)].filter(Boolean).join(" · ") || null,
+        tone: "normal",
+      }
+    case "admin.asset":
+      return {
+        text: p.action === "png" ? "Downloaded an asset as PNG in the admin Files tab" : p.action === "open" ? "Opened an asset in the admin Files tab" : "Downloaded an asset in the admin Files tab",
+        detail: str(p.asset) ?? null,
+        tone: "normal",
+      }
     case "landing6.film": {
       const at = p.at != null ? `at ${String(p.at)}s` : null
       const texts: Record<string, string> = {

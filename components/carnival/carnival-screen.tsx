@@ -7,6 +7,7 @@ import type { CSSProperties } from "react"
 import { LEGAL_ORG } from "@/lib/legal"
 import { flush, track } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
+import { BRAND_MARK, MARK_SRC } from "@/components/landing6/brand-mark"
 
 const EASE = [0.16, 1, 0.3, 1] as const
 const TITLE = "Περισσότερες Πληροφορίες"
@@ -67,10 +68,11 @@ function Emblem() {
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1.8 }}
       >
         <Image
-          src="/carnival/logo.webp"
-          alt="The Hunt Carnival"
+          src={MARK_SRC}
+          alt="The Hunt"
           fill
           priority
+          unoptimized
           sizes="22rem"
           className="object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
         />
@@ -80,8 +82,8 @@ function Emblem() {
           style={{
             backgroundImage: "linear-gradient(110deg, transparent 35%, rgba(255,240,200,0.75) 50%, transparent 65%)",
             backgroundSize: "250% 100%",
-            maskImage: "url(/carnival/logo.webp)",
-            WebkitMaskImage: "url(/carnival/logo.webp)",
+            maskImage: `url(${BRAND_MARK})`,
+            WebkitMaskImage: `url(${BRAND_MARK})`,
             maskSize: "contain",
             WebkitMaskSize: "contain",
             maskRepeat: "no-repeat",

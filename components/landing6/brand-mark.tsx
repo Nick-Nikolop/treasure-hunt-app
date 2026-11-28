@@ -10,7 +10,8 @@ import { Dial } from "./ornaments"
 /** Flat gold master; also the alpha mask for the shimmer. */
 export const BRAND_MARK = "/brand/th-gold.png"
 
-const MARK_SRC = "/brand/th-mark.webp"
+/** The site logo, the same everywhere (top bar, hero, hunt pages). */
+export const MARK_SRC = "/brand/th-mark.webp"
 
 function maskStyle(src: string, background: string, extra?: CSSProperties): CSSProperties {
   return {

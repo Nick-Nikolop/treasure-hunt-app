@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics-client"
 import { cn } from "@/lib/utils"
 import { EASE, HUNTS, type Hunt, type HuntId } from "./data"
 import { StatusBadge } from "./hunt-banner"
+import { MARK_SRC } from "./brand-mark"
 import { Frame, RoseDivider } from "./ornaments"
 
 const CARD_IMAGE: Record<Exclude<HuntId, "carnival">, string> = {
@@ -32,7 +33,7 @@ function CarnivalFace({ hunt }: { hunt: Hunt }) {
 
       <span className="flex flex-col items-center gap-4">
         <span className="relative block size-40 transition-transform duration-700 ease-out group-hover:scale-105 sm:size-44">
-          <Image src="/carnival/logo.webp" alt="" fill priority sizes="176px" className="object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.45)]" />
+          <Image src={MARK_SRC} alt="" fill priority unoptimized sizes="176px" className="object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.45)]" />
         </span>
         <span className="flex flex-col items-center gap-1.5">
           <span className="font-sans text-2xl font-black uppercase tracking-[0.3em] text-[var(--l6-gold)]">The Hunt</span>

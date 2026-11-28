@@ -65,7 +65,7 @@ function LedgerSentence({ text, mark, delay }: { text: string; mark: boolean; de
   return (
     <motion.p
       {...delay(4)}
-      className="pointer-events-auto flex max-w-[34ch] flex-col items-center gap-3 text-balance font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/80 sm:hidden"
+      className="pointer-events-auto flex max-w-[34ch] flex-col items-center gap-2 text-balance font-sans text-sm leading-relaxed text-[var(--l6-cream)]/80 sm:hidden"
     >
       <span aria-hidden="true" className="flex items-center gap-2 text-[var(--l6-gold)]/70">
         <motion.span
@@ -93,7 +93,7 @@ function LedgerSentence({ text, mark, delay }: { text: string; mark: boolean; de
       <span>
         {text.split("**").map((part, i) =>
           i % 2 ? (
-            <strong key={i} className="whitespace-nowrap font-serif text-[17px] font-black text-[var(--l6-gold)]">
+            <strong key={i} className="whitespace-nowrap font-serif text-base font-black text-[var(--l6-gold)]">
               {part}
             </strong>
           ) : (
@@ -418,7 +418,7 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
       <motion.div
         key={desktop ? "desktop" : "mobile"}
         className={cn(
-          "absolute inset-x-0 top-0 h-[24rem] overflow-hidden sm:h-[30rem] lg:relative lg:inset-auto lg:h-auto lg:min-h-0",
+          "absolute inset-x-0 top-0 h-60 overflow-hidden sm:h-[30rem] lg:relative lg:inset-auto lg:h-auto lg:min-h-0",
           flip ? "lg:order-2 lg:-ml-1" : "lg:-mr-1",
         )}
         initial={{ clipPath: closedClip }}
@@ -474,7 +474,7 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
         <EvidenceTag hunt={hunt} flip={flip} inView={inView} hidden={stamped} />
 
         {hunt.stamp && (
-          <span className="pointer-events-none absolute inset-x-0 top-0 h-56 sm:h-72 lg:inset-0 lg:h-auto">
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-44 sm:h-72 lg:inset-0 lg:h-auto">
             <Stamp hunt={hunt} on={stamped} delay={0} />
           </span>
         )}
@@ -482,14 +482,14 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
 
       <div
         className={cn(
-          "pointer-events-none relative z-10 flex flex-col items-center justify-center gap-4 px-6 pb-9 pt-48 text-center sm:gap-5 sm:px-12 sm:pb-12 sm:pt-60 lg:pointer-events-auto lg:items-start lg:gap-6 lg:bg-[var(--l6-surface)] lg:px-14 lg:py-16 lg:text-left",
+          "pointer-events-none relative z-10 flex flex-col items-center justify-center gap-3 px-5 pb-6 pt-40 text-center sm:gap-5 sm:px-12 sm:pb-12 sm:pt-60 lg:pointer-events-auto lg:items-start lg:gap-6 lg:bg-[var(--l6-surface)] lg:px-14 lg:py-16 lg:text-left",
           flip && "lg:order-1",
         )}
       >
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden lg:block" style={paperPattern(hunt, flip)} />
-        <motion.div {...item(0, { y: 12, scale: 0.9 })} className="pointer-events-auto flex w-full flex-wrap items-center justify-center gap-3 lg:flex-nowrap lg:justify-start">
+        <motion.div {...item(0, { y: 12, scale: 0.9 })} className={cn("pointer-events-auto flex w-full flex-wrap items-center justify-center gap-3 lg:flex-nowrap lg:justify-start", hunt.stamp && "max-sm:contents")}>
           <StatusBadge hunt={hunt} className={cn("shrink-0", hunt.stamp && "max-lg:sr-only")} />
-          <span className="font-sans text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--l6-gold)]/90 lg:whitespace-nowrap">{hunt.kicker}</span>
+          <span className="font-sans text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--l6-gold)]/90 max-sm:hidden lg:whitespace-nowrap">{hunt.kicker}</span>
           <span aria-hidden="true" className="hidden h-px min-w-6 flex-1 bg-gradient-to-r from-[var(--l6-gold)]/40 to-transparent lg:block" />
         </motion.div>
 
@@ -497,7 +497,7 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
           {...item(1)}
           id={`${hunt.id}-title`}
           className={cn(
-            "pointer-events-auto max-w-[20ch] text-balance font-serif text-[1.875rem] font-black leading-[1.1] sm:text-5xl sm:leading-[1.08]",
+            "pointer-events-auto max-w-[20ch] text-balance font-serif text-[1.625rem] font-black leading-[1.1] sm:text-5xl sm:leading-[1.08]",
             "text-[var(--l6-cream)] [text-shadow:0_2px_18px_rgba(12,9,7,0.75)] lg:[text-shadow:none]",
           )}
         >
@@ -505,7 +505,7 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
         </motion.h3>
         <TitleRule delay={item} />
 
-        <motion.div {...item(2)} className="pointer-events-auto flex max-w-[52ch] flex-col gap-3 font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/80 sm:text-base lg:text-[var(--l6-cream)]/70">
+        <motion.div {...item(2)} className="pointer-events-auto hidden max-w-[52ch] flex-col gap-3 sm:flex font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/80 sm:text-base lg:text-[var(--l6-cream)]/70">
           {hunt.body.map((p, i) => (
             <p
               key={p}
@@ -532,19 +532,19 @@ export function HuntBanner({ hunt, flip = false }: { hunt: Hunt; flip?: boolean 
               href={hunt.href}
               onClick={() => track(EV.landing6Hunt, { hunt: hunt.id, where: "banner", action: done ? "standings" : "open" })}
               className={cn(
-                "group/cta inline-flex h-13 w-full items-center justify-center gap-3 rounded-full px-6 font-sans text-sm font-bold uppercase tracking-[0.16em] sm:w-auto sm:px-7 sm:tracking-[0.2em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l6-night)] active:scale-[0.98]",
+                "group/cta inline-flex h-12 sm:h-13 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 font-sans text-[13px] font-bold uppercase tracking-[0.08em] sm:gap-3 sm:text-sm sm:w-auto sm:px-7 sm:tracking-[0.2em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l6-night)] active:scale-[0.98]",
                 done
                   ? "border border-[var(--l6-gold)]/50 text-[var(--l6-gold)] hover:bg-[var(--l6-gold)] hover:text-[var(--l6-night)]"
                   : "bg-[var(--l6-gold)] text-[var(--l6-night)] shadow-[0_20px_50px_-15px_rgba(224,176,74,0.6)] hover:brightness-110",
               )}
             >
-              {done && <Trophy className="size-4" aria-hidden="true" />}
+              {done && <Trophy className="size-4 max-sm:hidden" aria-hidden="true" />}
               {hunt.cta}
               <ArrowRight className="size-4 transition-transform duration-300 group-hover/cta:translate-x-1" aria-hidden="true" />
             </Link>
           )}
           {hunt.perk && (
-            <span className={cn("inline-flex items-center gap-2 font-sans text-sm font-bold text-[var(--l6-cream)]/80", live && hunt.ledger && "sm:hidden")}>
+            <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap font-sans text-xs font-bold text-[var(--l6-cream)]/80 sm:gap-2 sm:text-sm", live && hunt.ledger && "sm:hidden")}>
               <Ticket className="size-4 text-[var(--l6-gold)]" aria-hidden="true" />
               {hunt.perk}
             </span>

@@ -1,0 +1,2443 @@
+{
+ "generatedAt": "2026-11-28T12:02:54.604Z",
+ "assets": [
+  {
+   "url": "/apple-icon.png",
+   "name": "apple-icon.png",
+   "folder": "",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 10134,
+   "width": 180,
+   "height": 180,
+   "thumb": "/downloads/asset-thumbs/b9042ac831f6e370.webp",
+   "usedIn": [
+    "app/layout.tsx",
+    "app/manifest.ts"
+   ],
+   "keywords": "apple icon εικονίδιο png app layout tsx app manifest ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/beige-paper.webp",
+   "name": "beige-paper.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 233674,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/3596e3b06ea1c439.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα beige paper webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/bronze-charcoal.webp",
+   "name": "bronze-charcoal.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 170370,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/22e72b17dd6c965a.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα bronze charcoal webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/burgundy-velvet-v2.webp",
+   "name": "burgundy-velvet-v2.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 15874,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/a5558758113a806e.webp",
+   "usedIn": [
+    "components/carnival/carnival-screen.tsx",
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα burgundy velvet βελούδο v2 webp components carnival screen tsx lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/burgundy-velvet.webp",
+   "name": "burgundy-velvet.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 12900,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/f96eafa2f58448da.webp",
+   "usedIn": [],
+   "keywords": "brand λογότυπο alt backdrops φόντα burgundy velvet βελούδο webp"
+  },
+  {
+   "url": "/brand/alt/backdrops/charcoal-marble.webp",
+   "name": "charcoal-marble.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 266664,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/0ce055403a4ae447.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα charcoal marble webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/charcoal-slate.webp",
+   "name": "charcoal-slate.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 203482,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/de4ae45c34f2b9c8.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα charcoal slate webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/concrete.webp",
+   "name": "concrete.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 433686,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/402295f429b8b440.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα concrete webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/emerald-green.webp",
+   "name": "emerald-green.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 191116,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/0acdf8a2242affd2.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα emerald green webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/backdrops/moody-cracked.webp",
+   "name": "moody-cracked.webp",
+   "folder": "brand/alt/backdrops",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 318122,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/0266bc91896effb5.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt backdrops φόντα moody cracked webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/antique-gold-v2.webp",
+   "name": "antique-gold-v2.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 173500,
+   "width": 1024,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/31dc98d0bcbf3757.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems antique gold χρυσό v2 webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/brushed-gold.webp",
+   "name": "brushed-gold.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 190638,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/01189288143e65a3.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems brushed gold χρυσό webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/carnival.webp",
+   "name": "carnival.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 176460,
+   "width": 852,
+   "height": 866,
+   "thumb": "/downloads/asset-thumbs/1950036e0e536e27.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems carnival καρναβάλι webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/dark-stone.webp",
+   "name": "dark-stone.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 187880,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/f2d1ea0a1543163e.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems dark stone webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/pewter.webp",
+   "name": "pewter.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 187912,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/87cdc3b48f85a5ee.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems pewter webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/weathered-brass.webp",
+   "name": "weathered-brass.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 168740,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/8145545bd9d45c20.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems weathered brass webp lib identity ts"
+  },
+  {
+   "url": "/brand/alt/emblems/weathered-steel.webp",
+   "name": "weathered-steel.webp",
+   "folder": "brand/alt/emblems",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 182054,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/5d3768fcfc557b7a.webp",
+   "usedIn": [
+    "lib/brand/alt-identity.ts"
+   ],
+   "keywords": "brand λογότυπο alt emblems weathered steel webp lib identity ts"
+  },
+  {
+   "url": "/brand/th-gold.png",
+   "name": "th-gold.png",
+   "folder": "brand",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 94597,
+   "width": 1678,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/10afc97c7cf36b0a.webp",
+   "usedIn": [
+    "components/crown/film/scene.tsx",
+    "components/landing6/brand-mark.tsx",
+    "components/returns/scene.tsx"
+   ],
+   "keywords": "brand λογότυπο th gold χρυσό png components crown film scene tsx components landing6 mark returns tsx"
+  },
+  {
+   "url": "/brand/th-gold.svg",
+   "name": "th-gold.svg",
+   "folder": "brand",
+   "ext": "svg",
+   "kind": "image",
+   "bytes": 27882,
+   "thumb": "/brand/th-gold.svg",
+   "usedIn": [],
+   "keywords": "brand λογότυπο th gold χρυσό svg"
+  },
+  {
+   "url": "/brand/th-mark.webp",
+   "name": "th-mark.webp",
+   "folder": "brand",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 36974,
+   "width": 590,
+   "height": 720,
+   "thumb": "/downloads/asset-thumbs/050be23efa6f5c7a.webp",
+   "usedIn": [
+    "components/landing6/brand-mark.tsx"
+   ],
+   "keywords": "brand λογότυπο th mark σήμα webp components landing6 tsx"
+  },
+  {
+   "url": "/carnival/kalamata-carnival.webp",
+   "name": "kalamata-carnival.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 51692,
+   "width": 640,
+   "height": 603,
+   "thumb": "/downloads/asset-thumbs/6ce1139c3b617d43.webp",
+   "usedIn": [
+    "components/crown/brand.tsx"
+   ],
+   "keywords": "carnival καρναβάλι kalamata webp components crown brand tsx"
+  },
+  {
+   "url": "/carnival/logo.webp",
+   "name": "logo.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 177250,
+   "width": 818,
+   "height": 824,
+   "thumb": "/downloads/asset-thumbs/27d4d0827651ee28.webp",
+   "usedIn": [
+    "components/carnival/carnival-screen.tsx",
+    "components/crown/brand.tsx",
+    "components/landing6/chooser.tsx"
+   ],
+   "keywords": "carnival καρναβάλι logo λογότυπο λογο webp components screen tsx components crown brand landing6 chooser tsx"
+  },
+  {
+   "url": "/carnival/mask.webp",
+   "name": "mask.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 328778,
+   "width": 989,
+   "height": 1000,
+   "thumb": "/downloads/asset-thumbs/b9e2d443af72f8dd.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι mask webp"
+  },
+  {
+   "url": "/carnival/poster.webp",
+   "name": "poster.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 157960,
+   "width": 1200,
+   "height": 3000,
+   "thumb": "/downloads/asset-thumbs/e472a03bf54c5963.webp",
+   "usedIn": [
+    "components/carnival-intro/poster-viewer.tsx"
+   ],
+   "keywords": "carnival καρναβάλι poster αφίσα webp components intro viewer tsx"
+  },
+  {
+   "url": "/carnival/scroll-ground.webp",
+   "name": "scroll-ground.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 40864,
+   "width": 1560,
+   "height": 309,
+   "thumb": "/downloads/asset-thumbs/729cdce62be352dc.webp",
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή ground webp components intro guard tsx"
+  },
+  {
+   "url": "/carnival/scroll-guard-b.webp",
+   "name": "scroll-guard-b.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 366926,
+   "width": 776,
+   "height": 1600,
+   "thumb": "/downloads/asset-thumbs/9bfb41e6619140bf.webp",
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή guard φρουρός b webp components intro tsx"
+  },
+  {
+   "url": "/carnival/scroll-guard-p.webp",
+   "name": "scroll-guard-p.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 351270,
+   "width": 730,
+   "height": 1600,
+   "thumb": "/downloads/asset-thumbs/7893f17d4ee48c56.webp",
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή guard φρουρός p webp components intro tsx"
+  },
+  {
+   "url": "/carnival/scroll-narration.mp3",
+   "name": "scroll-narration.mp3",
+   "folder": "carnival",
+   "ext": "mp3",
+   "kind": "audio",
+   "bytes": 372202,
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή narration mp3 components intro guard tsx"
+  },
+  {
+   "url": "/carnival/scroll-rolled-seal.webp",
+   "name": "scroll-rolled-seal.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 212706,
+   "width": 1400,
+   "height": 463,
+   "thumb": "/downloads/asset-thumbs/f971551c6c94b6c7.webp",
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή rolled seal σφραγίδα βουλοκέρι webp components intro guard tsx"
+  },
+  {
+   "url": "/carnival/scroll-sheet.webp",
+   "name": "scroll-sheet.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 243004,
+   "width": 1131,
+   "height": 1892,
+   "thumb": "/downloads/asset-thumbs/9ed61804f3b26f95.webp",
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή sheet webp components intro guard tsx"
+  },
+  {
+   "url": "/carnival/scroll-stone-1.webp",
+   "name": "scroll-stone-1.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 3900,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/39b1d474657d0f96.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 1 webp"
+  },
+  {
+   "url": "/carnival/scroll-stone-2.webp",
+   "name": "scroll-stone-2.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 3852,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/6b385a5d58c6f733.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 2 webp"
+  },
+  {
+   "url": "/carnival/scroll-stone-3.webp",
+   "name": "scroll-stone-3.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 3964,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/7f9ab7e04358b126.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 3 webp"
+  },
+  {
+   "url": "/carnival/scroll-stone-4.webp",
+   "name": "scroll-stone-4.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 3998,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/e6c00d0b5ca34ef8.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 4 webp"
+  },
+  {
+   "url": "/carnival/scroll-stone-5.webp",
+   "name": "scroll-stone-5.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 3856,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/b2fad3ce4d6310d1.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 5 webp"
+  },
+  {
+   "url": "/carnival/scroll-stone-6.webp",
+   "name": "scroll-stone-6.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 4112,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/a597bffd34c43cde.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 6 webp"
+  },
+  {
+   "url": "/carnival/scroll-stone-7.webp",
+   "name": "scroll-stone-7.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 4064,
+   "width": 234,
+   "height": 174,
+   "thumb": "/downloads/asset-thumbs/89566eb86957ac1a.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή stone 7 webp"
+  },
+  {
+   "url": "/compass-icon.png",
+   "name": "compass-icon.png",
+   "folder": "",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 45779,
+   "width": 1024,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/83fa7f72955410cf.webp",
+   "usedIn": [
+    "app/manifest.ts",
+    "components/pythea/guide-illustrations.tsx",
+    "components/pythea/journal-cover.tsx",
+    "components/pythea/journal-maintenance-dialog.tsx",
+    "components/pythea/maintenance-screen.tsx",
+    "components/pythea/site-footer.tsx",
+    "components/pythea/site-header.tsx",
+    "components/pythea/teaser-landing.tsx",
+    "lib/seo.ts"
+   ],
+   "keywords": "compass πυξίδα icon εικονίδιο png app manifest ts components pythea guide illustrations tsx components journal cover maintenance dialog screen site footer header teaser landing tsx lib seo ts"
+  },
+  {
+   "url": "/compass/e-to-w.png",
+   "name": "e-to-w.png",
+   "folder": "compass",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 392138,
+   "width": 1024,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/66ea305d425ab9c2.webp",
+   "usedIn": [
+    "lib/compass.ts"
+   ],
+   "keywords": "compass πυξίδα e to w png lib ts"
+  },
+  {
+   "url": "/compass/s-to-n.png",
+   "name": "s-to-n.png",
+   "folder": "compass",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 405182,
+   "width": 1024,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/eeb8d1782217b8a7.webp",
+   "usedIn": [
+    "lib/compass.ts"
+   ],
+   "keywords": "compass πυξίδα s to n png lib ts"
+  },
+  {
+   "url": "/crown/chance-coins-florin.webp",
+   "name": "chance-coins-florin.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 214792,
+   "width": 1672,
+   "height": 941,
+   "thumb": "/downloads/asset-thumbs/35019dba78272187.webp",
+   "usedIn": [
+    "components/crown/content.ts",
+    "components/crown/film/scene.tsx"
+   ],
+   "keywords": "crown στέμμα κορώνα chance coins florin webp components content ts components film scene tsx"
+  },
+  {
+   "url": "/crown/crew-carnival.webp",
+   "name": "crew-carnival.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 295636,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/34e8800e2b32d5a6.webp",
+   "usedIn": [
+    "components/crown/content.ts"
+   ],
+   "keywords": "crown στέμμα κορώνα crew carnival καρναβάλι webp components content ts"
+  },
+  {
+   "url": "/crown/crown-hero-hd.webp",
+   "name": "crown-hero-hd.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 303928,
+   "width": 1195,
+   "height": 1316,
+   "thumb": "/downloads/asset-thumbs/188a413eb4cbdd67.webp",
+   "usedIn": [
+    "components/crown/content.ts"
+   ],
+   "keywords": "crown στέμμα κορώνα hero κεντρική εικόνα hd webp components content ts"
+  },
+  {
+   "url": "/crown/crown-velvet.webp",
+   "name": "crown-velvet.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 96052,
+   "width": 1376,
+   "height": 768,
+   "thumb": "/downloads/asset-thumbs/b629ed51e91b6f8e.webp",
+   "usedIn": [
+    "components/crown/content.ts",
+    "components/crown/film/scene.tsx"
+   ],
+   "keywords": "crown στέμμα κορώνα velvet βελούδο webp components content ts components film scene tsx"
+  },
+  {
+   "url": "/crown/film/film-v3.mp3",
+   "name": "film-v3.mp3",
+   "folder": "crown/film",
+   "ext": "mp3",
+   "kind": "audio",
+   "bytes": 1433121,
+   "usedIn": [
+    "components/crown/film/scene.tsx"
+   ],
+   "keywords": "crown στέμμα κορώνα film βίντεο ταινία v3 mp3 components scene tsx"
+  },
+  {
+   "url": "/crown/film/music.mp3",
+   "name": "music.mp3",
+   "folder": "crown/film",
+   "ext": "mp3",
+   "kind": "audio",
+   "bytes": 1821430,
+   "usedIn": [],
+   "keywords": "crown στέμμα κορώνα film βίντεο ταινία music μουσική mp3"
+  },
+  {
+   "url": "/crown/film/voiceover.mp3",
+   "name": "voiceover.mp3",
+   "folder": "crown/film",
+   "ext": "mp3",
+   "kind": "audio",
+   "bytes": 992871,
+   "usedIn": [],
+   "keywords": "crown στέμμα κορώνα film βίντεο ταινία voiceover φωνή αφήγηση mp3"
+  },
+  {
+   "url": "/crown/map-peloponnese.webp",
+   "name": "map-peloponnese.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 144260,
+   "width": 1149,
+   "height": 1368,
+   "thumb": "/downloads/asset-thumbs/4252614d58dee6bf.webp",
+   "usedIn": [
+    "components/crown/content.ts"
+   ],
+   "keywords": "crown στέμμα κορώνα map χάρτης peloponnese webp components content ts"
+  },
+  {
+   "url": "/crown/path-carnival.webp",
+   "name": "path-carnival.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 103616,
+   "width": 896,
+   "height": 1200,
+   "thumb": "/downloads/asset-thumbs/f000289c9149ce5d.webp",
+   "usedIn": [
+    "components/carnival-intro/coming-soon.tsx",
+    "components/crown/content.ts",
+    "components/crown/film/scene.tsx"
+   ],
+   "keywords": "crown στέμμα κορώνα path διαδρομή carnival καρναβάλι webp components intro coming soon tsx components content ts components film scene tsx"
+  },
+  {
+   "url": "/crown/path-full.webp",
+   "name": "path-full.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 78736,
+   "width": 896,
+   "height": 1200,
+   "thumb": "/downloads/asset-thumbs/14db15be755795c7.webp",
+   "usedIn": [
+    "components/crown/content.ts",
+    "components/crown/film/scene.tsx"
+   ],
+   "keywords": "crown στέμμα κορώνα path διαδρομή full webp components content ts components film scene tsx"
+  },
+  {
+   "url": "/crown/path-prologue-closed.webp",
+   "name": "path-prologue-closed.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 108394,
+   "width": 1312,
+   "height": 816,
+   "thumb": "/downloads/asset-thumbs/7ef59645f2a0aa2b.webp",
+   "usedIn": [
+    "components/crown/content.ts",
+    "components/crown/film/scene.tsx"
+   ],
+   "keywords": "crown στέμμα κορώνα path διαδρομή prologue πρόλογος closed webp components content ts components film scene tsx"
+  },
+  {
+   "url": "/crown/step-crew.webp",
+   "name": "step-crew.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 258804,
+   "width": 1448,
+   "height": 1086,
+   "thumb": "/downloads/asset-thumbs/14d6310505ade419.webp",
+   "usedIn": [
+    "components/crown/content.ts"
+   ],
+   "keywords": "crown στέμμα κορώνα step crew webp components content ts"
+  },
+  {
+   "url": "/crown/step-phone.webp",
+   "name": "step-phone.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 84850,
+   "width": 1451,
+   "height": 1084,
+   "thumb": "/downloads/asset-thumbs/81c3f8332829f22e.webp",
+   "usedIn": [
+    "components/crown/content.ts"
+   ],
+   "keywords": "crown στέμμα κορώνα step phone webp components content ts"
+  },
+  {
+   "url": "/crown/step-riddle.webp",
+   "name": "step-riddle.webp",
+   "folder": "crown",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 142508,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/a534bbc11c1bb0a1.webp",
+   "usedIn": [
+    "components/crown/content.ts"
+   ],
+   "keywords": "crown στέμμα κορώνα step riddle webp components content ts"
+  },
+  {
+   "url": "/how-to-play/search-area.mp4",
+   "name": "search-area.mp4",
+   "folder": "how-to-play",
+   "ext": "mp4",
+   "kind": "video",
+   "bytes": 371490,
+   "usedIn": [
+    "components/pythea/how-to-play-modal.tsx"
+   ],
+   "keywords": "how πώς to play παίξε search αναζήτηση area mp4 components pythea modal tsx"
+  },
+  {
+   "url": "/icon-dark-32x32.png",
+   "name": "icon-dark-32x32.png",
+   "folder": "",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 585,
+   "width": 32,
+   "height": 32,
+   "thumb": "/downloads/asset-thumbs/1237bb99fe486275.webp",
+   "usedIn": [],
+   "keywords": "icon εικονίδιο dark 32x32 png"
+  },
+  {
+   "url": "/icon-light-32x32.png",
+   "name": "icon-light-32x32.png",
+   "folder": "",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 566,
+   "width": 32,
+   "height": 32,
+   "thumb": "/downloads/asset-thumbs/d4b0b2cc32d57bc4.webp",
+   "usedIn": [],
+   "keywords": "icon εικονίδιο light 32x32 png"
+  },
+  {
+   "url": "/icon.svg",
+   "name": "icon.svg",
+   "folder": "",
+   "ext": "svg",
+   "kind": "image",
+   "bytes": 1304,
+   "thumb": "/icon.svg",
+   "usedIn": [],
+   "keywords": "icon εικονίδιο svg"
+  },
+  {
+   "url": "/images/the-hunt-final-logo.png",
+   "name": "the-hunt-final-logo.png",
+   "folder": "images",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 1578266,
+   "width": 2200,
+   "height": 2200,
+   "thumb": "/downloads/asset-thumbs/f20a20112fb14e56.webp",
+   "usedIn": [
+    "components/vote/vote-steps.tsx"
+   ],
+   "keywords": "images the hunt final logo λογότυπο λογο png components vote steps tsx"
+  },
+  {
+   "url": "/landing/about-team-church.webp",
+   "name": "about-team-church.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 313104,
+   "width": 1126,
+   "height": 1397,
+   "thumb": "/downloads/asset-thumbs/afe67547f58b7902.webp",
+   "usedIn": [
+    "components/crown/content.ts",
+    "components/landing6/sections.tsx"
+   ],
+   "keywords": "landing αρχική about team ομάδα church webp components crown content ts components landing6 sections tsx"
+  },
+  {
+   "url": "/landing/carnival-team-2.png",
+   "name": "carnival-team-2.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 524609,
+   "width": 1024,
+   "height": 577,
+   "thumb": "/downloads/asset-thumbs/6210d63d9524dd10.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική carnival καρναβάλι team ομάδα 2 png"
+  },
+  {
+   "url": "/landing/carnival-team-3.png",
+   "name": "carnival-team-3.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 458111,
+   "width": 875,
+   "height": 590,
+   "thumb": "/downloads/asset-thumbs/3518dadd4e76140a.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική carnival καρναβάλι team ομάδα 3 png"
+  },
+  {
+   "url": "/landing/carnival-team-4.png",
+   "name": "carnival-team-4.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 859982,
+   "width": 1071,
+   "height": 664,
+   "thumb": "/downloads/asset-thumbs/ef761f1258be84f2.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική carnival καρναβάλι team ομάδα 4 png"
+  },
+  {
+   "url": "/landing/carnival-team-5.png",
+   "name": "carnival-team-5.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 775385,
+   "width": 1168,
+   "height": 656,
+   "thumb": "/downloads/asset-thumbs/71b6134085c5d314.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική carnival καρναβάλι team ομάδα 5 png"
+  },
+  {
+   "url": "/landing/carnival-team-6.png",
+   "name": "carnival-team-6.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 242817,
+   "width": 491,
+   "height": 281,
+   "thumb": "/downloads/asset-thumbs/aaea52cc405405a1.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική carnival καρναβάλι team ομάδα 6 png"
+  },
+  {
+   "url": "/landing/carnival-team.png",
+   "name": "carnival-team.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 262101,
+   "width": 620,
+   "height": 350,
+   "thumb": "/downloads/asset-thumbs/6e217001a2e9e042.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική carnival καρναβάλι team ομάδα png"
+  },
+  {
+   "url": "/landing/hero-desk.png",
+   "name": "hero-desk.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 1962067,
+   "width": 1376,
+   "height": 768,
+   "thumb": "/downloads/asset-thumbs/414f89073f90cb39.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική hero κεντρική εικόνα desk γραφείο png"
+  },
+  {
+   "url": "/landing/hero-desk.webp",
+   "name": "hero-desk.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 230460,
+   "width": 1672,
+   "height": 941,
+   "thumb": "/downloads/asset-thumbs/db87124853941408.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική hero κεντρική εικόνα desk γραφείο webp"
+  },
+  {
+   "url": "/landing/hero-kalamata-map.webp",
+   "name": "hero-kalamata-map.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 522766,
+   "width": 3344,
+   "height": 1882,
+   "thumb": "/downloads/asset-thumbs/7b37958bed31d062.webp",
+   "usedIn": [
+    "components/landing/hero/hero-desk-layouts.tsx",
+    "components/landing/hero/hero-desk.tsx",
+    "components/landing/hero/hero-pythea.tsx",
+    "components/landing/landing-page.tsx",
+    "components/landing2/billboard.tsx",
+    "components/landing6/chooser.tsx",
+    "components/landing6/data.ts",
+    "components/landing6/hero.tsx"
+   ],
+   "keywords": "landing αρχική hero κεντρική εικόνα kalamata map χάρτης webp components desk layouts tsx components pythea page landing2 billboard landing6 chooser data ts components tsx"
+  },
+  {
+   "url": "/landing/kastro-card.webp",
+   "name": "kastro-card.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 94948,
+   "width": 960,
+   "height": 641,
+   "thumb": "/downloads/asset-thumbs/37603f709af19f7b.webp",
+   "usedIn": [
+    "components/landing2/rows.tsx"
+   ],
+   "keywords": "landing αρχική kastro card webp components landing2 rows tsx"
+  },
+  {
+   "url": "/landing/kastro.webp",
+   "name": "kastro.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 318312,
+   "width": 1617,
+   "height": 1080,
+   "thumb": "/downloads/asset-thumbs/021ef7bcaad550df.webp",
+   "usedIn": [
+    "components/crown/sections.tsx",
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx",
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing αρχική kastro webp components crown sections tsx components copy ts components page landing3 ts"
+  },
+  {
+   "url": "/landing/limani-card.webp",
+   "name": "limani-card.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 128448,
+   "width": 960,
+   "height": 593,
+   "thumb": "/downloads/asset-thumbs/6d58f548b1b34381.webp",
+   "usedIn": [
+    "components/landing2/rows.tsx"
+   ],
+   "keywords": "landing αρχική limani card webp components landing2 rows tsx"
+  },
+  {
+   "url": "/landing/limani.webp",
+   "name": "limani.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 407388,
+   "width": 1595,
+   "height": 986,
+   "thumb": "/downloads/asset-thumbs/b2d9247ce51be2ad.webp",
+   "usedIn": [
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx",
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing αρχική limani webp components copy ts components page tsx components landing3 ts"
+  },
+  {
+   "url": "/landing/logo-alt.png",
+   "name": "logo-alt.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 213465,
+   "width": 640,
+   "height": 630,
+   "thumb": "/downloads/asset-thumbs/a07a9efc0707343b.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική logo λογότυπο λογο alt png"
+  },
+  {
+   "url": "/landing/logo-alt.webp",
+   "name": "logo-alt.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 19204,
+   "width": 640,
+   "height": 640,
+   "thumb": "/downloads/asset-thumbs/74cebd92ebd85a99.webp",
+   "usedIn": [
+    "components/landing/landing-page.tsx",
+    "components/landing/logo-context.tsx"
+   ],
+   "keywords": "landing αρχική logo λογότυπο λογο alt webp components page tsx components context tsx"
+  },
+  {
+   "url": "/landing/logo-sm.webp",
+   "name": "logo-sm.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 3554,
+   "width": 128,
+   "height": 128,
+   "thumb": "/downloads/asset-thumbs/5ca18ecf7b08af72.webp",
+   "usedIn": [
+    "components/auth/auth-frame.tsx",
+    "components/landing2/billboard.tsx",
+    "components/landing2/explainer/scenes.tsx",
+    "components/landing2/finale.tsx",
+    "components/landing2/landing2-page.tsx",
+    "components/landing2/page-loader.tsx",
+    "components/landing2/row.tsx",
+    "components/landing2/rows.tsx",
+    "components/office/mobile/object-lift.tsx",
+    "components/office/office-page.tsx"
+   ],
+   "keywords": "landing αρχική logo λογότυπο λογο sm webp components auth frame tsx components landing2 billboard explainer scenes finale page loader row rows office mobile object lift tsx"
+  },
+  {
+   "url": "/landing/logo.png",
+   "name": "logo.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 208314,
+   "width": 640,
+   "height": 622,
+   "thumb": "/downloads/asset-thumbs/a8f1a8ae2ae9ed29.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική logo λογότυπο λογο png"
+  },
+  {
+   "url": "/landing/logo.webp",
+   "name": "logo.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 19204,
+   "width": 640,
+   "height": 640,
+   "thumb": "/downloads/asset-thumbs/74cebd92ebd85a99.webp",
+   "usedIn": [
+    "components/landing/landing-page.tsx",
+    "components/landing/logo-context.tsx",
+    "components/landing2/film/hero-film.tsx",
+    "components/landing2/page-loader.tsx",
+    "components/office/office-loader.tsx"
+   ],
+   "keywords": "landing αρχική logo λογότυπο λογο webp components page tsx components context landing2 film hero loader office tsx"
+  },
+  {
+   "url": "/landing/mission-carnival.webp",
+   "name": "mission-carnival.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 153258,
+   "width": 1200,
+   "height": 1600,
+   "thumb": "/downloads/asset-thumbs/8e3b0c8bdd7059a8.webp",
+   "usedIn": [
+    "components/crown/content.ts",
+    "components/landing/sections.tsx",
+    "components/landing3/copy.ts",
+    "components/landing6/data.ts",
+    "components/returns/scene.tsx"
+   ],
+   "keywords": "landing αρχική mission αποστολή carnival καρναβάλι webp components crown content ts components sections tsx components landing3 copy landing6 data returns scene tsx"
+  },
+  {
+   "url": "/landing/mission-pythea.webp",
+   "name": "mission-pythea.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 254376,
+   "width": 1200,
+   "height": 1600,
+   "thumb": "/downloads/asset-thumbs/b7da5a341a0e31bf.webp",
+   "usedIn": [
+    "components/landing/sections.tsx",
+    "components/landing3/copy.ts",
+    "components/landing6/chooser.tsx",
+    "components/landing6/data.ts",
+    "components/returns/scene.tsx"
+   ],
+   "keywords": "landing αρχική mission αποστολή pythea πυθέας webp components sections tsx components landing3 copy ts components landing6 chooser data returns scene tsx"
+  },
+  {
+   "url": "/landing/old-map.webp",
+   "name": "old-map.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 469818,
+   "width": 1376,
+   "height": 768,
+   "thumb": "/downloads/asset-thumbs/ec7bb977505ac102.webp",
+   "usedIn": [
+    "components/landing/blocks/closing-route.tsx",
+    "components/landing3/story.tsx",
+    "components/landing6/sections.tsx"
+   ],
+   "keywords": "landing αρχική old map χάρτης webp components blocks closing route tsx components landing3 story landing6 sections tsx"
+  },
+  {
+   "url": "/landing/plateia-card.webp",
+   "name": "plateia-card.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 105496,
+   "width": 960,
+   "height": 559,
+   "thumb": "/downloads/asset-thumbs/571ec36c0783a596.webp",
+   "usedIn": [
+    "components/landing2/rows.tsx"
+   ],
+   "keywords": "landing αρχική plateia card webp components landing2 rows tsx"
+  },
+  {
+   "url": "/landing/plateia.webp",
+   "name": "plateia.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 338634,
+   "width": 1643,
+   "height": 957,
+   "thumb": "/downloads/asset-thumbs/a513dd748fbcb26f.webp",
+   "usedIn": [
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx",
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing αρχική plateia webp components copy ts components page tsx components landing3 ts"
+  },
+  {
+   "url": "/landing/scene-clue.png",
+   "name": "scene-clue.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 1809478,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/b24cb94c17ab754d.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική scene clue στοιχείο γρίφος png"
+  },
+  {
+   "url": "/landing/scene-clue.webp",
+   "name": "scene-clue.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 122924,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/6f6d63eff2fbdbaa.webp",
+   "usedIn": [
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx",
+    "components/landing/sections.tsx",
+    "components/landing2/rows.tsx"
+   ],
+   "keywords": "landing αρχική scene clue στοιχείο γρίφος webp components copy ts components page tsx components sections landing2 rows tsx"
+  },
+  {
+   "url": "/landing/scene-finale.png",
+   "name": "scene-finale.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 1686668,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/236810bc61852c93.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική scene finale φινάλε τέλος png"
+  },
+  {
+   "url": "/landing/scene-finale.webp",
+   "name": "scene-finale.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 87716,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/89c23036357c6286.webp",
+   "usedIn": [
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx",
+    "components/landing6/sections.tsx"
+   ],
+   "keywords": "landing αρχική scene finale φινάλε τέλος webp components copy ts components page tsx components landing6 sections tsx"
+  },
+  {
+   "url": "/landing/scene-mission.png",
+   "name": "scene-mission.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 1821262,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/8424c4108b00f23f.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική scene mission αποστολή png"
+  },
+  {
+   "url": "/landing/scene-mission.webp",
+   "name": "scene-mission.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 127398,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/4d92d7df4485a19f.webp",
+   "usedIn": [
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx"
+   ],
+   "keywords": "landing αρχική scene mission αποστολή webp components copy ts components page tsx"
+  },
+  {
+   "url": "/landing/scene-team.png",
+   "name": "scene-team.png",
+   "folder": "landing",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 1768356,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/28e90aca571732f6.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική scene team ομάδα png"
+  },
+  {
+   "url": "/landing/scene-team.webp",
+   "name": "scene-team.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 102112,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/407e5397d873f43d.webp",
+   "usedIn": [
+    "components/landing/copy.ts",
+    "components/landing/landing-page.tsx",
+    "components/landing2/rows.tsx"
+   ],
+   "keywords": "landing αρχική scene team ομάδα webp components copy ts components page tsx components landing2 rows tsx"
+  },
+  {
+   "url": "/landing/th-loading-landscape.webp",
+   "name": "th-loading-landscape.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 5198,
+   "width": 1280,
+   "height": 720,
+   "thumb": "/downloads/asset-thumbs/a69717c7998e48aa.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική th loading landscape webp"
+  },
+  {
+   "url": "/landing/th-loading-portrait.webp",
+   "name": "th-loading-portrait.webp",
+   "folder": "landing",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 5256,
+   "width": 720,
+   "height": 1280,
+   "thumb": "/downloads/asset-thumbs/d86dd45b23f9e672.webp",
+   "usedIn": [],
+   "keywords": "landing αρχική th loading portrait webp"
+  },
+  {
+   "url": "/landing2/billboard.webp",
+   "name": "billboard.webp",
+   "folder": "landing2",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 75580,
+   "width": 1584,
+   "height": 672,
+   "thumb": "/downloads/asset-thumbs/a86faef43574c72a.webp",
+   "usedIn": [
+    "components/landing2/copy.ts"
+   ],
+   "keywords": "landing2 billboard webp components copy ts"
+  },
+  {
+   "url": "/landing2/board/cork.webp",
+   "name": "cork.webp",
+   "folder": "landing2/board",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 281174,
+   "width": 1312,
+   "height": 816,
+   "thumb": "/downloads/asset-thumbs/9d766de3eb99de5e.webp",
+   "usedIn": [
+    "components/landing2/board/case-board.tsx"
+   ],
+   "keywords": "landing2 board cork webp components case tsx"
+  },
+  {
+   "url": "/landing2/board/manila.webp",
+   "name": "manila.webp",
+   "folder": "landing2/board",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 127134,
+   "width": 900,
+   "height": 900,
+   "thumb": "/downloads/asset-thumbs/57af71e059c19c3c.webp",
+   "usedIn": [
+    "app/globals.css"
+   ],
+   "keywords": "landing2 board manila webp app globals css"
+  },
+  {
+   "url": "/landing2/board/note.webp",
+   "name": "note.webp",
+   "folder": "landing2/board",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 12714,
+   "width": 700,
+   "height": 523,
+   "thumb": "/downloads/asset-thumbs/9534832662f66a2c.webp",
+   "usedIn": [
+    "app/globals.css"
+   ],
+   "keywords": "landing2 board note webp app globals css"
+  },
+  {
+   "url": "/landing2/board/paper.webp",
+   "name": "paper.webp",
+   "folder": "landing2/board",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 25728,
+   "width": 900,
+   "height": 900,
+   "thumb": "/downloads/asset-thumbs/3449bce1051e5a17.webp",
+   "usedIn": [
+    "app/globals.css"
+   ],
+   "keywords": "landing2 board paper webp app globals css"
+  },
+  {
+   "url": "/landing2/board/pin-brass.webp",
+   "name": "pin-brass.webp",
+   "folder": "landing2/board",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 4520,
+   "width": 160,
+   "height": 160,
+   "thumb": "/downloads/asset-thumbs/2c08ba31970d1dc2.webp",
+   "usedIn": [
+    "app/globals.css"
+   ],
+   "keywords": "landing2 board pin brass webp app globals css"
+  },
+  {
+   "url": "/landing2/board/pin-red.webp",
+   "name": "pin-red.webp",
+   "folder": "landing2/board",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 4318,
+   "width": 160,
+   "height": 160,
+   "thumb": "/downloads/asset-thumbs/3f303dec11d30bf8.webp",
+   "usedIn": [
+    "app/globals.css"
+   ],
+   "keywords": "landing2 board pin red webp app globals css"
+  },
+  {
+   "url": "/landing2/explainer/kalamata-1686.webp",
+   "name": "kalamata-1686.webp",
+   "folder": "landing2/explainer",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 461138,
+   "width": 2000,
+   "height": 1614,
+   "thumb": "/downloads/asset-thumbs/cbc08785dd1beb6a.webp",
+   "usedIn": [
+    "components/landing2/explainer/scenes.tsx",
+    "components/office/map/map-pickup.tsx",
+    "components/office/views/map-view.tsx"
+   ],
+   "keywords": "landing2 explainer kalamata 1686 webp components scenes tsx components office map pickup views view tsx"
+  },
+  {
+   "url": "/landing2/explainer/kalamata-map.svg",
+   "name": "kalamata-map.svg",
+   "folder": "landing2/explainer",
+   "ext": "svg",
+   "kind": "image",
+   "bytes": 58347,
+   "thumb": "/landing2/explainer/kalamata-map.svg",
+   "usedIn": [
+    "components/landing2/explainer/kalamata-map.ts",
+    "components/landing2/explainer/scenes.tsx",
+    "components/office/map/map-sheet.tsx",
+    "components/office/views/map-view.tsx"
+   ],
+   "keywords": "landing2 explainer kalamata map χάρτης svg components ts components scenes tsx components office sheet views view tsx"
+  },
+  {
+   "url": "/landing2/explainer/kalamata-night.webp",
+   "name": "kalamata-night.webp",
+   "folder": "landing2/explainer",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 76022,
+   "width": 1920,
+   "height": 1203,
+   "thumb": "/downloads/asset-thumbs/c82c463fc0a269a2.webp",
+   "usedIn": [
+    "components/landing2/explainer/scenes.tsx"
+   ],
+   "keywords": "landing2 explainer kalamata night webp components scenes tsx"
+  },
+  {
+   "url": "/landing2/film/alley.webp",
+   "name": "alley.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 107544,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/ac4e56421aa327e5.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία alley webp"
+  },
+  {
+   "url": "/landing2/film/cafe.webp",
+   "name": "cafe.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 153926,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/edfee739959a17ed.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία cafe webp"
+  },
+  {
+   "url": "/landing2/film/city.webp",
+   "name": "city.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 127360,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/215e6f84d452f456.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία city webp"
+  },
+  {
+   "url": "/landing2/film/cryptex.webp",
+   "name": "cryptex.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 99812,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/0ab1d7a245a1c885.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία cryptex webp"
+  },
+  {
+   "url": "/landing2/film/map.webp",
+   "name": "map.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 339080,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/0e06c664ed822bcb.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία map χάρτης webp"
+  },
+  {
+   "url": "/landing2/film/park.webp",
+   "name": "park.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 143670,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/471143a7fc666349.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία park webp"
+  },
+  {
+   "url": "/landing2/film/seafront.webp",
+   "name": "seafront.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 113630,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/be5576f5ecad2c1d.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία seafront webp"
+  },
+  {
+   "url": "/landing2/film/treasure.webp",
+   "name": "treasure.webp",
+   "folder": "landing2/film",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 99916,
+   "width": 2000,
+   "height": 1116,
+   "thumb": "/downloads/asset-thumbs/d01ea7745bfb44d3.webp",
+   "usedIn": [],
+   "keywords": "landing2 film βίντεο ταινία treasure θησαυρός webp"
+  },
+  {
+   "url": "/landing2/mission-carnival.webp",
+   "name": "mission-carnival.webp",
+   "folder": "landing2",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 148946,
+   "width": 1672,
+   "height": 941,
+   "thumb": "/downloads/asset-thumbs/870286d923944595.webp",
+   "usedIn": [
+    "components/landing2/copy.ts",
+    "components/office/case-board.tsx",
+    "components/office/views/case-dossier.tsx"
+   ],
+   "keywords": "landing2 mission αποστολή carnival καρναβάλι webp components copy ts components office case board tsx components views dossier tsx"
+  },
+  {
+   "url": "/landing2/mission-pythea.webp",
+   "name": "mission-pythea.webp",
+   "folder": "landing2",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 210758,
+   "width": 1672,
+   "height": 941,
+   "thumb": "/downloads/asset-thumbs/c9e285f97e789c9b.webp",
+   "usedIn": [
+    "components/landing2/copy.ts",
+    "components/office/case-board.tsx",
+    "components/office/views/case-dossier.tsx"
+   ],
+   "keywords": "landing2 mission αποστολή pythea πυθέας webp components copy ts components office case board tsx components views dossier tsx"
+  },
+  {
+   "url": "/landing3/hero.webp",
+   "name": "hero.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 178762,
+   "width": 1376,
+   "height": 768,
+   "thumb": "/downloads/asset-thumbs/f50a93aaf447f46d.webp",
+   "usedIn": [
+    "components/landing3/hero.tsx"
+   ],
+   "keywords": "landing3 hero κεντρική εικόνα webp components tsx"
+  },
+  {
+   "url": "/landing3/keeper-carnival.webp",
+   "name": "keeper-carnival.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 148252,
+   "width": 459,
+   "height": 684,
+   "thumb": "/downloads/asset-thumbs/74fcf1f2c72a6b59.webp",
+   "usedIn": [
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing3 keeper carnival καρναβάλι webp components copy ts"
+  },
+  {
+   "url": "/landing3/keeper-pytheas.webp",
+   "name": "keeper-pytheas.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 326584,
+   "width": 1251,
+   "height": 712,
+   "thumb": "/downloads/asset-thumbs/dfd3ce5cbbe977dc.webp",
+   "usedIn": [
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing3 keeper pytheas webp components copy ts"
+  },
+  {
+   "url": "/landing3/step-chest.webp",
+   "name": "step-chest.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 267292,
+   "width": 772,
+   "height": 668,
+   "thumb": "/downloads/asset-thumbs/20dedfc70786a602.webp",
+   "usedIn": [
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing3 step chest webp components copy ts"
+  },
+  {
+   "url": "/landing3/step-clue.webp",
+   "name": "step-clue.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 339700,
+   "width": 1066,
+   "height": 586,
+   "thumb": "/downloads/asset-thumbs/0f51047a065db636.webp",
+   "usedIn": [
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing3 step clue στοιχείο γρίφος webp components copy ts"
+  },
+  {
+   "url": "/landing3/step-envelope.webp",
+   "name": "step-envelope.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 327668,
+   "width": 918,
+   "height": 632,
+   "thumb": "/downloads/asset-thumbs/d0d2a02f43418e30.webp",
+   "usedIn": [
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing3 step envelope webp components copy ts"
+  },
+  {
+   "url": "/landing3/step-team.webp",
+   "name": "step-team.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 329904,
+   "width": 783,
+   "height": 665,
+   "thumb": "/downloads/asset-thumbs/657bcbc1b8d95a25.webp",
+   "usedIn": [
+    "components/landing3/copy.ts"
+   ],
+   "keywords": "landing3 step team ομάδα webp components copy ts"
+  },
+  {
+   "url": "/landing3/walker.webp",
+   "name": "walker.webp",
+   "folder": "landing3",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 44580,
+   "width": 396,
+   "height": 442,
+   "thumb": "/downloads/asset-thumbs/35589cf7efbcfb36.webp",
+   "usedIn": [
+    "components/landing3/header.tsx",
+    "components/landing3/loader.tsx"
+   ],
+   "keywords": "landing3 walker webp components header tsx components loader tsx"
+  },
+  {
+   "url": "/lead-bg/big-ben.jpg",
+   "name": "big-ben.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 547562,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/e503e9a7687922f8.webp",
+   "usedIn": [
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο big ben jpg lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/blue-mosque.jpg",
+   "name": "blue-mosque.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 595979,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/098c68e401889982.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο blue mosque jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/eiffel-tower.jpg",
+   "name": "eiffel-tower.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 525821,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/349719c8ced90d60.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο eiffel tower jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/great-wall.jpg",
+   "name": "great-wall.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 494817,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/1f63d538641f2b90.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο great wall jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/library.jpg",
+   "name": "library.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 574789,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/ab6bff12ba95902b.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο library jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/pyramids.jpg",
+   "name": "pyramids.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 497729,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/b6cdcb2b862a54e1.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο pyramids jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/sagrada-familia.jpg",
+   "name": "sagrada-familia.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 511090,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/181925b587ac2cbb.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο sagrada familia jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/st-sava.jpg",
+   "name": "st-sava.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 533465,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/7b4907b245ca28b7.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο st sava jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/temple.jpg",
+   "name": "temple.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 573191,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/39e6cf25b3f88973.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο temple jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/lead-bg/watch.jpg",
+   "name": "watch.jpg",
+   "folder": "lead-bg",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 542113,
+   "width": 1536,
+   "height": 2048,
+   "thumb": "/downloads/asset-thumbs/34b6573936571cc1.webp",
+   "usedIn": [
+    "lib/clues.ts",
+    "lib/lead-backgrounds.ts"
+   ],
+   "keywords": "lead bg φόντο watch jpg lib clues ts lib backgrounds ts"
+  },
+  {
+   "url": "/map-square.jpg",
+   "name": "map-square.jpg",
+   "folder": "",
+   "ext": "jpg",
+   "kind": "image",
+   "bytes": 834944,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/a4537f7bdbbd0365.webp",
+   "usedIn": [
+    "components/pythea/hero.tsx",
+    "components/pythea/journey.tsx",
+    "components/pythea/teaser-landing.tsx"
+   ],
+   "keywords": "map χάρτης square jpg components pythea hero tsx components journey teaser landing tsx"
+  },
+  {
+   "url": "/map-wide.png",
+   "name": "map-wide.png",
+   "folder": "",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3904692,
+   "width": 1672,
+   "height": 941,
+   "thumb": "/downloads/asset-thumbs/aa4eb50ece7c98c7.webp",
+   "usedIn": [
+    "components/pythea/hero.tsx",
+    "components/pythea/teaser-landing.tsx"
+   ],
+   "keywords": "map χάρτης wide png components pythea hero tsx components teaser landing tsx"
+  },
+  {
+   "url": "/office/contact/envelope-photo.webp",
+   "name": "envelope-photo.webp",
+   "folder": "office/contact",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 20766,
+   "width": 1136,
+   "height": 800,
+   "thumb": "/downloads/asset-thumbs/b17934c43c12a43f.webp",
+   "usedIn": [
+    "components/office/contact/contact-pickup.tsx"
+   ],
+   "keywords": "office γραφείο contact envelope photo φωτογραφία webp components pickup tsx"
+  },
+  {
+   "url": "/office/contact/tray-empty.webp",
+   "name": "tray-empty.webp",
+   "folder": "office/contact",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 6184,
+   "width": 364,
+   "height": 160,
+   "thumb": "/downloads/asset-thumbs/579e3a5a58ad0fed.webp",
+   "usedIn": [
+    "components/office/contact/contact-pickup.tsx"
+   ],
+   "keywords": "office γραφείο contact tray empty webp components pickup tsx"
+  },
+  {
+   "url": "/office/contact/tray-walls.webp",
+   "name": "tray-walls.webp",
+   "folder": "office/contact",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 4534,
+   "width": 448,
+   "height": 202,
+   "thumb": "/downloads/asset-thumbs/7734488334108218.webp",
+   "usedIn": [
+    "components/office/contact/contact-pickup.tsx"
+   ],
+   "keywords": "office γραφείο contact tray walls webp components pickup tsx"
+  },
+  {
+   "url": "/office/desk-mask-contact.png",
+   "name": "desk-mask-contact.png",
+   "folder": "office",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 8740,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/24bb03ff111a994c.webp",
+   "usedIn": [
+    "components/office/mobile/object-lift.tsx"
+   ],
+   "keywords": "office γραφείο desk mask contact png components mobile object lift tsx"
+  },
+  {
+   "url": "/office/desk-mask-map.png",
+   "name": "desk-mask-map.png",
+   "folder": "office",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 9475,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/025de57a8a04f4b3.webp",
+   "usedIn": [
+    "components/office/mobile/object-lift.tsx"
+   ],
+   "keywords": "office γραφείο desk mask map χάρτης png components mobile object lift tsx"
+  },
+  {
+   "url": "/office/room-board.webp",
+   "name": "room-board.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 124130,
+   "width": 708,
+   "height": 990,
+   "thumb": "/downloads/asset-thumbs/f037b4d45ddecaf9.webp",
+   "usedIn": [
+    "components/office/scenes.ts"
+   ],
+   "keywords": "office γραφείο room board webp components scenes ts"
+  },
+  {
+   "url": "/office/room-desk-empty.webp",
+   "name": "room-desk-empty.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 123804,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/aff6fc98ee2b1ff7.webp",
+   "usedIn": [
+    "components/office/scenes.ts"
+   ],
+   "keywords": "office γραφείο room desk empty webp components scenes ts"
+  },
+  {
+   "url": "/office/room-desk.webp",
+   "name": "room-desk.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 124768,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/622f6c8d1ad23aa4.webp",
+   "usedIn": [
+    "components/office/scenes.ts"
+   ],
+   "keywords": "office γραφείο room desk webp components scenes ts"
+  },
+  {
+   "url": "/office/room-desktop-clean-2064.webp",
+   "name": "room-desktop-clean-2064.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 88630,
+   "width": 2064,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/79d1c6e0946b30be.webp",
+   "usedIn": [
+    "components/office/records/drawer-pickup.tsx",
+    "components/office/scenes.ts"
+   ],
+   "keywords": "office γραφείο room desktop clean 2064 webp components records drawer pickup tsx components scenes ts"
+  },
+  {
+   "url": "/office/room-desktop-clean.webp",
+   "name": "room-desktop-clean.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 60806,
+   "width": 1376,
+   "height": 768,
+   "thumb": "/downloads/asset-thumbs/2484b042b66e6209.webp",
+   "usedIn": [
+    "components/office/scenes.ts"
+   ],
+   "keywords": "office γραφείο room desktop clean webp components scenes ts"
+  },
+  {
+   "url": "/office/room-desktop-src.webp",
+   "name": "room-desktop-src.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 72964,
+   "width": 1376,
+   "height": 768,
+   "thumb": "/downloads/asset-thumbs/7ad82fc96bb7ffbb.webp",
+   "usedIn": [],
+   "keywords": "office γραφείο room desktop src webp"
+  },
+  {
+   "url": "/office/room-hero-el.webp",
+   "name": "room-hero-el.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 107130,
+   "width": 2064,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/089742fc12d693ea.webp",
+   "usedIn": [],
+   "keywords": "office γραφείο room hero κεντρική εικόνα el webp"
+  },
+  {
+   "url": "/office/room-hero-en.webp",
+   "name": "room-hero-en.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 105028,
+   "width": 2064,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/0d0c5ed0d7436ade.webp",
+   "usedIn": [],
+   "keywords": "office γραφείο room hero κεντρική εικόνα en webp"
+  },
+  {
+   "url": "/office/room-records.webp",
+   "name": "room-records.webp",
+   "folder": "office",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 64494,
+   "width": 928,
+   "height": 1152,
+   "thumb": "/downloads/asset-thumbs/306655e547d31806.webp",
+   "usedIn": [
+    "components/office/scenes.ts"
+   ],
+   "keywords": "office γραφείο room records webp components scenes ts"
+  },
+  {
+   "url": "/og-compass.png",
+   "name": "og-compass.png",
+   "folder": "",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 14662,
+   "width": 340,
+   "height": 340,
+   "thumb": "/downloads/asset-thumbs/1560deb54733df43.webp",
+   "usedIn": [],
+   "keywords": "og κοινοποίηση compass πυξίδα png"
+  },
+  {
+   "url": "/pythea/hunt-complete-celebration.png",
+   "name": "hunt-complete-celebration.png",
+   "folder": "pythea",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 2141936,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/aef8979e9468fd58.webp",
+   "usedIn": [
+    "components/office/case-board.tsx",
+    "components/office/views/case-dossier.tsx",
+    "components/pythea/hunt-complete-banner.tsx"
+   ],
+   "keywords": "pythea πυθέας hunt complete celebration γιορτή png components office case board tsx components views dossier banner tsx"
+  },
+  {
+   "url": "/pythea/treasure-equation.png",
+   "name": "treasure-equation.png",
+   "folder": "pythea",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 2313815,
+   "width": 2172,
+   "height": 724,
+   "thumb": "/downloads/asset-thumbs/adce9bdcac63d7a9.webp",
+   "usedIn": [
+    "components/office/case-board.tsx",
+    "components/office/views/case-dossier.tsx",
+    "components/pythea/treasure-equation.tsx"
+   ],
+   "keywords": "pythea πυθέας treasure θησαυρός equation εξίσωση png components office case board tsx components views dossier tsx"
+  },
+  {
+   "url": "/returns/old-logo.webp",
+   "name": "old-logo.webp",
+   "folder": "returns",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 171186,
+   "width": 900,
+   "height": 900,
+   "thumb": "/downloads/asset-thumbs/23d51160a6718160.webp",
+   "usedIn": [
+    "components/returns/scene.tsx"
+   ],
+   "keywords": "returns επιστρέφει old logo λογότυπο λογο webp components scene tsx"
+  },
+  {
+   "url": "/returns/the-hunt-returns.mp3",
+   "name": "the-hunt-returns.mp3",
+   "folder": "returns",
+   "ext": "mp3",
+   "kind": "audio",
+   "bytes": 478185,
+   "usedIn": [
+    "components/returns/scene.tsx"
+   ],
+   "keywords": "returns επιστρέφει the hunt mp3 components scene tsx"
+  },
+  {
+   "url": "/stamps/china.png",
+   "name": "china.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3022527,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/d05394183bc62561.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες china κίνα png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/egypt.png",
+   "name": "egypt.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3327806,
+   "width": 1536,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/7176ae4b28d503d0.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες egypt png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/england.png",
+   "name": "england.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 2612975,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/b3b67b0dcbca1d33.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx"
+   ],
+   "keywords": "stamps σφραγίδες england png components pythea poreia view tsx"
+  },
+  {
+   "url": "/stamps/finland.png",
+   "name": "finland.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3317972,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/b8cf63a36d10bd21.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες finland png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/france.png",
+   "name": "france.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3082316,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/8cadfe54d17295d2.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες france png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/helvetia.png",
+   "name": "helvetia.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3436766,
+   "width": 1536,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/18376f375e5e6066.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες helvetia png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/russia.png",
+   "name": "russia.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3536712,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/a761940b63b5a82d.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες russia png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/serbia.png",
+   "name": "serbia.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 2850211,
+   "width": 1536,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/86e82bce1706e28f.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες serbia png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/spain.png",
+   "name": "spain.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 3637200,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/1ff7448d6be0502d.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες spain png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/thailand.png",
+   "name": "thailand.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 2122965,
+   "width": 1024,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/8f2fb8bb60367d75.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx",
+    "lib/clues.ts"
+   ],
+   "keywords": "stamps σφραγίδες thailand png components pythea poreia view tsx lib clues ts"
+  },
+  {
+   "url": "/stamps/turkey.png",
+   "name": "turkey.png",
+   "folder": "stamps",
+   "ext": "png",
+   "kind": "image",
+   "bytes": 2585501,
+   "width": 1024,
+   "height": 1536,
+   "thumb": "/downloads/asset-thumbs/177d7d5ee120b01f.webp",
+   "usedIn": [
+    "components/pythea/poreia-view.tsx"
+   ],
+   "keywords": "stamps σφραγίδες turkey png components pythea poreia view tsx"
+  }
+ ]
+}

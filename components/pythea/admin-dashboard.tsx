@@ -31,6 +31,8 @@ import {
   Compass,
   Camera,
   Images,
+  Film,
+  FolderOpen,
   Gauge,
   Medal,
   Archive,
@@ -53,6 +55,8 @@ import { AdminPhasePanel } from "@/components/pythea/admin-phase-panel"
 import { AdminLocationPanel } from "@/components/pythea/admin-location-panel"
 import { AdminFinalePanel } from "@/components/pythea/admin-finale-panel"
 import { AdminCrownPanel } from "@/components/pythea/admin-crown-panel"
+import { AdminFilmsPanel } from "@/components/pythea/admin-films-panel"
+import { AdminAssetsPanel } from "@/components/pythea/admin-assets-panel"
 import type { CrownAdminData } from "@/lib/crown-admin"
 import { MAX_CREW_SIZE } from "@/lib/teams"
 import { cn } from "@/lib/utils"
@@ -80,6 +84,8 @@ import type { ActivityPage } from "@/lib/activity"
 
 type Tab =
   | "crown"
+  | "films"
+  | "assets"
   | "progress"
   | "users"
   | "teams"
@@ -188,7 +194,7 @@ export function AdminDashboard({
   // Progress opens first: it is the "where is everyone" view admins want mid-hunt.
   // The live hunt («Το χαμένο στέμμα») opens first; the Pythea tabs are the archive of the finished one.
   const [tab, setTab] = useState<Tab>("crown")
-  const inPythea = tab !== "crown" && tab !== "users"
+  const inPythea = tab !== "crown" && tab !== "users" && tab !== "films" && tab !== "assets"
   // Accounts are global, crews are per hunt: each user row names both crews.
   const crownTeamOf = useMemo(() => {
     const map = new Map<string, string>()
@@ -458,6 +464,12 @@ export function AdminDashboard({
         <TabButton active={tab === "users"} onClick={() => setTab("users")} icon={Users}>
           Χρήστες (όλοι)
         </TabButton>
+        <TabButton active={tab === "films"} onClick={() => setTab("films")} icon={Film}>
+          Βίντεο
+        </TabButton>
+        <TabButton active={tab === "assets"} onClick={() => setTab("assets")} icon={FolderOpen}>
+          Αρχεία
+        </TabButton>
         <TabButton active={inPythea} onClick={() => !inPythea && setTab("progress")} icon={Archive}>
           Πυθέας · αρχείο
         </TabButton>
@@ -688,6 +700,10 @@ export function AdminDashboard({
           ) : (
             <p className="font-sans text-sm text-destructive">Τα στοιχεία του κυνηγιού δεν φόρτωσαν. Κάνε ανανέωση.</p>
           )
+        ) : tab === "films" ? (
+          <AdminFilmsPanel />
+        ) : tab === "assets" ? (
+          <AdminAssetsPanel />
         ) : tab === "progress" ? (
           <AdminProgressPanel
             users={data.users}

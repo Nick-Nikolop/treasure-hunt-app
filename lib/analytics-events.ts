@@ -38,6 +38,8 @@ export const EV = {
   crownPath: "crown.path", // picked a way into the hunt. props: { path: "prologue" | "full" | "carnival", target } (target "too-early" = registration not open, showed the popup)
   crownEarly: "crown.early", // «Είναι ακόμα νωρίς» popup. props: { action: "close" | "instagram" | "film", path }
   crownFilm: "crown.film", // «Δύο διαδρομές, ένα στέμμα» explainer film. props: { action: "open" | "pause" | "mute" | "unmute" | "seek" | "complete" | "replay" | "instagram" | "close", where?, at?, from?, finished? }
+  adminFilm: "admin.film", // admin «Βίντεο» tab. props: { action: "play" | "download", film: AdminFilm id, format: "landscape" | "portrait" }
+  adminAsset: "admin.asset", // admin «Αρχεία» tab. props: { action: "download" | "png" | "open", asset: public path, kind } (never the search text)
   crownSwipe: "crown.swipe", // phone card rows: first time a card is reached. props: { section: "steps" | "experience" | "paths", card: 1-based }
   crownFaq: "crown.faq", // props: { question, action: "open" | "close" } (never the search text)
   crownFont: "crown.font", // retired with the design-review font picker; kept so old journeys still read. props: { font }

@@ -1,10 +1,11 @@
 import Image from "next/image"
+import { BrandMarkImage } from "@/components/landing6/brand-mark"
 
-/** The Hunt × Καλαματιανό Καρναβάλι, shown in the top bar of this hunt instead of the plain site logo. */
+/** The Hunt × Καλαματιανό Καρναβάλι, shown in the top bar of this hunt: site logo + carnival partner logo. */
 export function CrownBrand() {
   return (
     <span className="flex items-center gap-2.5 sm:gap-4">
-      <Image src="/carnival/logo.webp" alt="" width={96} height={96} priority className="size-11 object-contain sm:size-12" />
+      <BrandMarkImage height={36} className="h-9" />
       <span aria-hidden="true" className="font-serif text-lg leading-none text-[var(--l6-gold)]/70 sm:text-xl">
         ×
       </span>
