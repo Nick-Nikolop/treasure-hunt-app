@@ -37,8 +37,8 @@ const OLD_LOGO = "/returns/old-logo.webp"
 
 /** The finished first hunt and the new carnival one. */
 const CARDS = [
-  { src: "/landing/mission-pythea.webp", label: "Το ταξίδι του Πυθέα", no: 1, tag: "ΚΑΛΟΚΑΙΡΙ 2026", done: true },
-  { src: "/landing/mission-carnival.webp", label: "Το χαμένο στέμμα", no: 2, tag: "ΚΑΡΝΑΒΑΛΙ 2027", done: false },
+  { src: "/landing/mission-pythea-v2.webp", label: "Το ταξίδι του Πυθέα", no: 1, tag: "ΚΑΛΟΚΑΙΡΙ 2026", done: true },
+  { src: "/landing/mission-carnival-v2.webp", label: "Το χαμένο στέμμα", no: 2, tag: "ΚΑΡΝΑΒΑΛΙ 2027", done: false },
 ]
 
 export const FILM_IMAGES = [NEW_LOGO, OLD_LOGO, ...CARDS.map((c) => c.src)]

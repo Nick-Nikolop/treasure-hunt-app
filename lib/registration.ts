@@ -14,6 +14,13 @@ import { isCarnivalPath } from "@/lib/carnival-intro/limits"
  */
 export const REGISTRATION_OPEN = false
 
+/**
+ * Whether players can create new teams. Follows REGISTRATION_OPEN: while the crown paths show the
+ * «Έρχεται σύντομα» popup, every create-team control shows «Έρχεται σύντομα» instead and the server
+ * actions refuse with `coming_soon`. Joining an existing team by invite still works.
+ */
+export const TEAM_CREATION_OPEN = REGISTRATION_OPEN
+
 /** Where new players land while general registration is closed: The Missing Crown team page. */
 export const SIGN_UP_ENTRY = "/themissingcrown/team"
 

@@ -130,6 +130,41 @@ function PathCard({ path, index, onEarly }: { path: Path; index: number; onEarly
   )
 }
 
+/**
+ * While true the three tickets sit behind a «Έρχεται σύντομα» veil and the whole block is one link to
+ * the carnival intro. Flip to false to make the tickets themselves clickable again.
+ */
+const PATHS_COMING_SOON = true
+const COMING_SOON_HREF = "/carnival-intro"
+
+function ComingSoonVeil() {
+  return (
+    <Link
+      href={COMING_SOON_HREF}
+      data-track="crown-paths-coming-soon"
+      onClick={() => track(EV.crownPath, { path: "coming-soon", target: "carnival-intro" })}
+      className="group/veil absolute inset-0 z-20 flex items-center justify-center bg-[var(--l6-cream)]/45 px-4 backdrop-blur-[3px] max-md:-inset-x-5 max-md:px-5 sm:max-md:-inset-x-8 sm:max-md:px-8 transition-colors duration-500 hover:bg-[var(--l6-cream)]/30 focus-visible:outline-none"
+    >
+      <span className="relative flex w-full flex-col md:max-w-md items-center gap-4 bg-[var(--l6-night)] px-6 py-9 text-center text-[var(--l6-cream)] shadow-[0_40px_80px_-30px_rgba(12,9,7,0.9)] transition-transform duration-500 ease-out group-hover/veil:-translate-y-1 group-focus-visible/veil:ring-2 group-focus-visible/veil:ring-[var(--l6-gold)] group-focus-visible/veil:ring-offset-4 group-focus-visible/veil:ring-offset-[var(--l6-cream)] motion-reduce:transition-none motion-reduce:group-hover/veil:translate-y-0 sm:px-10 sm:py-11">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 border border-[var(--l6-gold)]" />
+        <Frame className="inset-1.5 sm:inset-2" />
+        <span className="inline-flex items-center gap-2.5 bg-[var(--l6-gold)] px-4 py-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--l6-night)] before:size-1 before:rotate-45 before:bg-current before:content-[''] after:size-1 after:rotate-45 after:bg-current after:content-['']">
+          Σύντομα
+        </span>
+        <span className="text-balance font-serif text-3xl font-black leading-tight text-[var(--l6-gold)] sm:text-4xl">
+          Έρχεται σύντομα
+        </span>
+        <span className="max-w-[34ch] text-pretty font-sans text-sm leading-relaxed text-[var(--l6-cream)]/80 sm:text-base">
+          Τα εισιτήρια και οι ομάδες ανοίγουν σε λίγο. Μέχρι τότε, δες τι σε περιμένει.
+        </span>
+        <span className="mt-1 inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)] px-5 py-3 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--l6-night)] transition-colors duration-300 group-hover/veil:border-[var(--l6-cream)] group-hover/veil:bg-[var(--l6-cream)]">
+          Πάρε μια γεύση
+        </span>
+      </span>
+    </Link>
+  )
+}
+
 /** Where every «Ξεκίνα το κυνήγι» button lands: the three ways into the hunt. */
 export function Paths() {
   const reveal = useReveal()
@@ -159,11 +194,24 @@ export function Paths() {
           Δες πώς λειτουργεί
         </button>
       </motion.div>
-      <SwipeRow section="paths" count={PATHS.length} className="md:grid md:grid-cols-3 md:gap-5 md:py-5 lg:gap-8">
-        {PATHS.map((path, i) => (
-          <PathCard key={path.id} path={path} index={i} onEarly={setEarly} />
-        ))}
-      </SwipeRow>
+      {PATHS_COMING_SOON ? (
+        <div className="relative">
+          <div inert aria-hidden="true" className="select-none">
+            <SwipeRow section="paths" count={PATHS.length} className="md:grid md:grid-cols-3 md:gap-5 md:py-5 lg:gap-8">
+              {PATHS.map((path, i) => (
+                <PathCard key={path.id} path={path} index={i} onEarly={setEarly} />
+              ))}
+            </SwipeRow>
+          </div>
+          <ComingSoonVeil />
+        </div>
+      ) : (
+        <SwipeRow section="paths" count={PATHS.length} className="md:grid md:grid-cols-3 md:gap-5 md:py-5 lg:gap-8">
+          {PATHS.map((path, i) => (
+            <PathCard key={path.id} path={path} index={i} onEarly={setEarly} />
+          ))}
+        </SwipeRow>
+      )}
       <div className="flex flex-col gap-6">
         <motion.ul {...reveal()} className="flex flex-col items-center gap-2 font-serif text-lg font-bold text-[var(--l6-night)] sm:flex-row sm:justify-center sm:gap-0 sm:text-xl">
           {PATH_FACTS.map((fact, i) => (

@@ -7,6 +7,7 @@ import {
   Anchor,
   Compass,
   Crown,
+  Hourglass,
   Lock,
   LogOut,
   Pencil,
@@ -21,6 +22,7 @@ import { ConfirmDialog } from "@/components/pythea/confirm-dialog"
 import { RenameDialog } from "@/components/pythea/rename-dialog"
 import { useCrewApi } from "@/components/pythea/crew-api"
 import type { Crew } from "@/lib/teams"
+import { TEAM_CREATION_OPEN } from "@/lib/registration"
 import { track } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
 
@@ -100,7 +102,7 @@ function LockedEmptyPanel() {
 /* ── No crew yet: create or join ───────────────────────────────────────── */
 
 function EmptyPanel() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { actions, hunt } = useCrewApi()
   const [name, setName] = useState("")
   const [code, setCode] = useState("")
@@ -162,6 +164,21 @@ function EmptyPanel() {
 
       <div className="mt-8 grid gap-8 md:grid-cols-[1fr_auto_1fr] md:items-start">
         {/* Create */}
+        {!TEAM_CREATION_OPEN ? (
+          <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-[var(--l6-gold)]/45 bg-[var(--l6-ash)] p-6">
+            <h2 className="flex items-center gap-2 font-serif text-xl font-extrabold text-[var(--l6-cream)]">
+              <Plus className="size-4 text-[var(--l6-gold)]" />
+              {t.teams.createTitle}
+            </h2>
+            <p className="text-pretty font-sans text-sm leading-relaxed text-[var(--l6-cream)]/65">
+              {t.teams.errors.coming_soon}
+            </p>
+            <p className="inline-flex items-center justify-center gap-2 rounded-full border border-dashed border-[var(--l6-gold)]/45 px-6 py-3 font-sans text-sm font-bold uppercase tracking-[0.18em] text-[var(--l6-gold)]">
+              <Hourglass className="size-4" aria-hidden="true" />
+              {locale === "en" ? "Coming soon" : "Έρχεται σύντομα"}
+            </p>
+          </div>
+        ) : (
         <form
           onSubmit={handleCreate}
           className="rounded-2xl border border-[var(--l6-cream)]/12 bg-[var(--l6-ash)] p-6"
@@ -187,6 +204,7 @@ function EmptyPanel() {
             {t.teams.createCta}
           </button>
         </form>
+        )}
 
         {/* Divider */}
         <div className="flex items-center justify-center md:h-full md:flex-col">

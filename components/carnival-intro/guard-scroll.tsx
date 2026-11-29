@@ -186,7 +186,7 @@ function RolledScroll({ reduce }: { reduce: boolean }) {
         transition={reduce ? { duration: 0.2 } : { duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
       >
         <img
-          src="/carnival/scroll-rolled-seal.webp"
+          src="/carnival/scroll-rolled-seal-v2.webp"
           alt="Ένας παλιός πάπυρος, τυλιγμένος και δεμένος με σπάγκο, σφραγισμένος με κόκκινο κερί που φέρει το σήμα του The Hunt."
           width={1400}
           height={463}

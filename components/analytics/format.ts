@@ -157,6 +157,28 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
       }
     case "landing6.social":
       return { text: `Opened our ${str(p.network) ?? "social"} link`, detail: null, tone: "normal" }
+    case "maintenance.shown":
+      return {
+        text: "Saw the maintenance countdown screen",
+        detail: p.hoursLeft != null ? `${String(p.hoursLeft)}h before opening` : null,
+        tone: "quiet",
+      }
+    case "maintenance.countdown":
+      return {
+        text: p.action === "refresh" ? "Refreshed the page after the countdown ended" : "Watched the countdown reach zero",
+        detail: null,
+        tone: "normal",
+      }
+    case "maintenance.admin": {
+      const texts: Record<string, string> = {
+        reveal: "Opened the hidden admin sign-in on the maintenance screen",
+        signed_in: "Signed in as admin from the maintenance screen",
+        denied: "Tried the admin sign-in with an account that is not allowed",
+        wrong: "Tried the admin sign-in with a wrong email or password",
+        error: "Admin sign-in on the maintenance screen failed",
+      }
+      return { text: texts[String(p.action)] ?? "Used the admin sign-in on the maintenance screen", detail: null, tone: "normal" }
+    }
     case "crown.cta":
       return { text: "Clicked 'Begin the hunt' on The Missing Crown page", detail: str(p.where), tone: "key" }
     case "crown.path":

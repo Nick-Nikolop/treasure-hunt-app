@@ -15,7 +15,7 @@ import { MARK_SRC } from "./brand-mark"
 import { Frame, RoseDivider } from "./ornaments"
 
 const CARD_IMAGE: Record<Exclude<HuntId, "carnival">, string> = {
-  pythea: "/landing/mission-pythea.webp",
+  pythea: "/landing/mission-pythea-v2.webp",
   next: "/landing/hero-kalamata-map.webp",
 }
 

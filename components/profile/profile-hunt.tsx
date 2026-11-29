@@ -7,6 +7,7 @@ import { EASE } from "@/components/landing6/data"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { CROWN_TEAM_PATH } from "@/lib/crown-team"
+import { TEAM_CREATION_OPEN } from "@/lib/registration"
 import { cn } from "@/lib/utils"
 import { Initials, ProfileCard } from "./profile-card"
 import type { ProfileCrew } from "./profile-view"
@@ -23,15 +24,29 @@ export function HuntCard({ crew, maxCrew, index }: { crew: ProfileCrew | null; m
   if (!crew) {
     return (
       <ProfileCard id="profile-team" icon={Users} eyebrow="Το χαμένο στέμμα" title="Η ομάδα σου" index={index}>
-        <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">
-          Δεν ανήκεις ακόμα σε ομάδα. Φτιάξε μία και στείλε τον κωδικό πρόσκλησης στην παρέα σου, ή μπες σε μια ομάδα που ήδη υπάρχει.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href={CROWN_TEAM_PATH} onClick={onLink} data-track="profile-create-team" className={PRIMARY}>
-            Φτιάξε ομάδα
-            <Arrow />
-          </Link>
-        </div>
+        {TEAM_CREATION_OPEN ? (
+          <>
+            <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">
+              Δεν ανήκεις ακόμα σε ομάδα. Φτιάξε μία και στείλε τον κωδικό πρόσκλησης στην παρέα σου, ή μπες σε μια ομάδα που ήδη υπάρχει.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href={CROWN_TEAM_PATH} onClick={onLink} data-track="profile-create-team" className={PRIMARY}>
+                Φτιάξε ομάδα
+                <Arrow />
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">
+              Δεν ανήκεις ακόμα σε ομάδα. Η δημιουργία ομάδων ανοίγει σύντομα, μαζί με τα εισιτήρια.
+            </p>
+            <p className="inline-flex items-center gap-2 self-start rounded-full border border-dashed border-[var(--l6-gold)]/45 px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-gold)]">
+              <Hourglass className="size-4" aria-hidden="true" />
+              Έρχεται σύντομα
+            </p>
+          </>
+        )}
       </ProfileCard>
     )
   }

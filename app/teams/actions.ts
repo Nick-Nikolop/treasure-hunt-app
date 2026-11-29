@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto"
 import { MAX_CREW_SIZE, generateInviteCode, type Crew } from "@/lib/teams"
 import { logActivity, resolveUserSnapshot } from "@/lib/activity"
 import { areRostersLocked } from "@/lib/phase-guard"
+import { TEAM_CREATION_OPEN } from "@/lib/registration"
 
 async function getUserId() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -98,6 +99,7 @@ const ROSTERS_LOCKED: ActionResult = { ok: false, error: "rosters_locked" }
  *  already in a team (one-team-per-user), or once rosters are frozen. */
 export async function createCrew(name: string): Promise<ActionResult> {
   const userId = await getUserId()
+  if (!TEAM_CREATION_OPEN) return { ok: false, error: "coming_soon" }
   if (await areRostersLocked()) return ROSTERS_LOCKED
 
   const trimmed = name.trim()

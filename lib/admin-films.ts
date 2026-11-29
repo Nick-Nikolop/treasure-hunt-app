@@ -27,6 +27,15 @@ const file = (id: string, format: FilmFormat) => ({
 
 export const ADMIN_FILMS: AdminFilm[] = [
   {
+    id: "gta6-giveaway",
+    title: "GTA VI Giveaway",
+    where: "Μόνο για Instagram · reel και story (δεν υπάρχει στο site)",
+    duration: 38.3,
+    updated: "2026-11-29",
+    slug: "the-hunt-gta-vi-giveaway",
+    files: { portrait: file("gta6-giveaway", "portrait") },
+  },
+  {
     id: "carnival-announce",
     title: "The Hunt × Καλαματιανό Καρναβάλι",
     where: "Μόνο για Instagram · story και reel (δεν υπάρχει στο site)",

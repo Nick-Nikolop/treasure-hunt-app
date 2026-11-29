@@ -1,6 +1,36 @@
 {
- "generatedAt": "2026-11-28T12:02:54.604Z",
+ "generatedAt": "2026-11-29T13:50:48.483Z",
  "assets": [
+  {
+   "url": "/announce/hands-map.webp",
+   "name": "hands-map.webp",
+   "folder": "announce",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 161546,
+   "width": 1254,
+   "height": 1254,
+   "thumb": "/downloads/asset-thumbs/2079506ead9d6edc.webp",
+   "usedIn": [
+    "components/films/carnival-announce/scene.tsx"
+   ],
+   "keywords": "announce hands map χάρτης webp components films carnival scene tsx"
+  },
+  {
+   "url": "/announce/prize-chest.webp",
+   "name": "prize-chest.webp",
+   "folder": "announce",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 147618,
+   "width": 1024,
+   "height": 1024,
+   "thumb": "/downloads/asset-thumbs/02933b82b2fec8d7.webp",
+   "usedIn": [
+    "components/films/carnival-announce/scene.tsx"
+   ],
+   "keywords": "announce prize chest webp components films carnival scene tsx"
+  },
   {
    "url": "/apple-icon.png",
    "name": "apple-icon.png",
@@ -268,10 +298,11 @@
    "thumb": "/downloads/asset-thumbs/10afc97c7cf36b0a.webp",
    "usedIn": [
     "components/crown/film/scene.tsx",
+    "components/films/gta6-giveaway/scene.tsx",
     "components/landing6/brand-mark.tsx",
     "components/returns/scene.tsx"
    ],
-   "keywords": "brand λογότυπο th gold χρυσό png components crown film scene tsx components landing6 mark returns tsx"
+   "keywords": "brand λογότυπο th gold χρυσό png components crown film scene tsx components films gta6 giveaway landing6 mark returns tsx"
   },
   {
    "url": "/brand/th-gold.svg",
@@ -295,9 +326,11 @@
    "height": 720,
    "thumb": "/downloads/asset-thumbs/050be23efa6f5c7a.webp",
    "usedIn": [
-    "components/landing6/brand-mark.tsx"
+    "components/films/carnival-announce/scene.tsx",
+    "components/landing6/brand-mark.tsx",
+    "components/pythea/maintenance-screen.tsx"
    ],
-   "keywords": "brand λογότυπο th mark σήμα webp components landing6 tsx"
+   "keywords": "brand λογότυπο th mark σήμα webp components films carnival announce scene tsx components landing6 pythea maintenance screen tsx"
   },
   {
    "url": "/carnival/kalamata-carnival.webp",
@@ -310,9 +343,10 @@
    "height": 603,
    "thumb": "/downloads/asset-thumbs/6ce1139c3b617d43.webp",
    "usedIn": [
-    "components/crown/brand.tsx"
+    "components/crown/brand.tsx",
+    "components/films/carnival-announce/scene.tsx"
    ],
-   "keywords": "carnival καρναβάλι kalamata webp components crown brand tsx"
+   "keywords": "carnival καρναβάλι kalamata webp components crown brand tsx components films announce scene tsx"
   },
   {
    "url": "/carnival/logo.webp",
@@ -324,12 +358,8 @@
    "width": 818,
    "height": 824,
    "thumb": "/downloads/asset-thumbs/27d4d0827651ee28.webp",
-   "usedIn": [
-    "components/carnival/carnival-screen.tsx",
-    "components/crown/brand.tsx",
-    "components/landing6/chooser.tsx"
-   ],
-   "keywords": "carnival καρναβάλι logo λογότυπο λογο webp components screen tsx components crown brand landing6 chooser tsx"
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι logo λογότυπο λογο webp"
   },
   {
    "url": "/carnival/mask.webp",
@@ -417,19 +447,19 @@
    "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή narration mp3 components intro guard tsx"
   },
   {
-   "url": "/carnival/scroll-rolled-seal.webp",
-   "name": "scroll-rolled-seal.webp",
+   "url": "/carnival/scroll-rolled-seal-v2.webp",
+   "name": "scroll-rolled-seal-v2.webp",
    "folder": "carnival",
    "ext": "webp",
    "kind": "image",
-   "bytes": 212706,
+   "bytes": 169162,
    "width": 1400,
    "height": 463,
-   "thumb": "/downloads/asset-thumbs/f971551c6c94b6c7.webp",
+   "thumb": "/downloads/asset-thumbs/993800216d0d0ede.webp",
    "usedIn": [
     "components/carnival-intro/guard-scroll.tsx"
    ],
-   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή rolled seal σφραγίδα βουλοκέρι webp components intro guard tsx"
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή rolled seal σφραγίδα βουλοκέρι v2 webp components intro guard tsx"
   },
   {
    "url": "/carnival/scroll-sheet.webp",
@@ -552,13 +582,12 @@
     "components/pythea/guide-illustrations.tsx",
     "components/pythea/journal-cover.tsx",
     "components/pythea/journal-maintenance-dialog.tsx",
-    "components/pythea/maintenance-screen.tsx",
     "components/pythea/site-footer.tsx",
     "components/pythea/site-header.tsx",
     "components/pythea/teaser-landing.tsx",
     "lib/seo.ts"
    ],
-   "keywords": "compass πυξίδα icon εικονίδιο png app manifest ts components pythea guide illustrations tsx components journal cover maintenance dialog screen site footer header teaser landing tsx lib seo ts"
+   "keywords": "compass πυξίδα icon εικονίδιο png app manifest ts components pythea guide illustrations tsx components journal cover maintenance dialog site footer header teaser landing tsx lib seo ts"
   },
   {
    "url": "/compass/e-to-w.png",
@@ -617,9 +646,10 @@
    "height": 1152,
    "thumb": "/downloads/asset-thumbs/34e8800e2b32d5a6.webp",
    "usedIn": [
-    "components/crown/content.ts"
+    "components/crown/content.ts",
+    "components/films/carnival-announce/scene.tsx"
    ],
-   "keywords": "crown στέμμα κορώνα crew carnival καρναβάλι webp components content ts"
+   "keywords": "crown στέμμα κορώνα crew carnival καρναβάλι webp components content ts components films announce scene tsx"
   },
   {
    "url": "/crown/crown-hero-hd.webp",
@@ -632,9 +662,10 @@
    "height": 1316,
    "thumb": "/downloads/asset-thumbs/188a413eb4cbdd67.webp",
    "usedIn": [
-    "components/crown/content.ts"
+    "components/crown/content.ts",
+    "components/films/carnival-announce/scene.tsx"
    ],
-   "keywords": "crown στέμμα κορώνα hero κεντρική εικόνα hd webp components content ts"
+   "keywords": "crown στέμμα κορώνα hero κεντρική εικόνα hd webp components content ts components films carnival announce scene tsx"
   },
   {
    "url": "/crown/crown-velvet.webp",
@@ -695,9 +726,10 @@
    "height": 1368,
    "thumb": "/downloads/asset-thumbs/4252614d58dee6bf.webp",
    "usedIn": [
-    "components/crown/content.ts"
+    "components/crown/content.ts",
+    "components/films/carnival-announce/scene.tsx"
    ],
-   "keywords": "crown στέμμα κορώνα map χάρτης peloponnese webp components content ts"
+   "keywords": "crown στέμμα κορώνα map χάρτης peloponnese webp components content ts components films carnival announce scene tsx"
   },
   {
    "url": "/crown/path-carnival.webp",
@@ -792,6 +824,238 @@
     "components/crown/content.ts"
    ],
    "keywords": "crown στέμμα κορώνα step riddle webp components content ts"
+  },
+  {
+   "url": "/gta6/city11.webp",
+   "name": "city11.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 125038,
+   "width": 1920,
+   "height": 1080,
+   "thumb": "/downloads/asset-thumbs/e19e76e7db9d9abb.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 city11 webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/city22.webp",
+   "name": "city22.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 169350,
+   "width": 1920,
+   "height": 1080,
+   "thumb": "/downloads/asset-thumbs/bd8e58d8c6e95dcc.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 city22 webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/city24.webp",
+   "name": "city24.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 304148,
+   "width": 1920,
+   "height": 1080,
+   "thumb": "/downloads/asset-thumbs/0b814e5633927643.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 city24 webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/city27.webp",
+   "name": "city27.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 221884,
+   "width": 1920,
+   "height": 1080,
+   "thumb": "/downloads/asset-thumbs/4041c266b535a7ac.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 city27 webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/city6.webp",
+   "name": "city6.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 136836,
+   "width": 1920,
+   "height": 1080,
+   "thumb": "/downloads/asset-thumbs/48562ee7e78e63f3.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 city6 webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/couple.webp",
+   "name": "couple.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 164052,
+   "width": 1080,
+   "height": 1920,
+   "thumb": "/downloads/asset-thumbs/1f12e1c3651bffbe.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 couple webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/cover.webp",
+   "name": "cover.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 248254,
+   "width": 1100,
+   "height": 1506,
+   "thumb": "/downloads/asset-thumbs/a28a6a8775e50baf.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 cover webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/emoji-books.svg",
+   "name": "emoji-books.svg",
+   "folder": "gta6",
+   "ext": "svg",
+   "kind": "image",
+   "bytes": 60811,
+   "thumb": "/gta6/emoji-books.svg",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 emoji books svg components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/emoji-puzzle.svg",
+   "name": "emoji-puzzle.svg",
+   "folder": "gta6",
+   "ext": "svg",
+   "kind": "image",
+   "bytes": 2941,
+   "thumb": "/gta6/emoji-puzzle.svg",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 emoji puzzle svg components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/emoji-trophy.svg",
+   "name": "emoji-trophy.svg",
+   "folder": "gta6",
+   "ext": "svg",
+   "kind": "image",
+   "bytes": 5893,
+   "thumb": "/gta6/emoji-trophy.svg",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 emoji trophy svg components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/palm.webp",
+   "name": "palm.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 167386,
+   "width": 900,
+   "height": 1000,
+   "thumb": "/downloads/asset-thumbs/7081a09690f1d0d6.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 palm webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/post-prize.webp",
+   "name": "post-prize.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 37474,
+   "width": 520,
+   "height": 684,
+   "thumb": "/downloads/asset-thumbs/027863f3d2d5f3e5.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 post prize webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/post-reveal.webp",
+   "name": "post-reveal.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 21746,
+   "width": 520,
+   "height": 675,
+   "thumb": "/downloads/asset-thumbs/34576c270035bad0.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 post reveal webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/spine.webp",
+   "name": "spine.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 5282,
+   "width": 146,
+   "height": 1500,
+   "thumb": "/downloads/asset-thumbs/ef447d343d14c80e.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 spine webp components films giveaway scene tsx"
+  },
+  {
+   "url": "/gta6/vicecity.webp",
+   "name": "vicecity.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 15214,
+   "width": 713,
+   "height": 237,
+   "thumb": "/downloads/asset-thumbs/dda4a6abf90e6015.webp",
+   "usedIn": [],
+   "keywords": "gta6 vicecity webp"
+  },
+  {
+   "url": "/gta6/wordmark.webp",
+   "name": "wordmark.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 16326,
+   "width": 800,
+   "height": 627,
+   "thumb": "/downloads/asset-thumbs/a772b4ffd15f5d86.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 wordmark webp components films giveaway scene tsx"
   },
   {
    "url": "/how-to-play/search-area.mp4",
@@ -1150,15 +1414,15 @@
    "keywords": "landing αρχική logo λογότυπο λογο webp components page tsx components context landing2 film hero loader office tsx"
   },
   {
-   "url": "/landing/mission-carnival.webp",
-   "name": "mission-carnival.webp",
+   "url": "/landing/mission-carnival-v2.webp",
+   "name": "mission-carnival-v2.webp",
    "folder": "landing",
    "ext": "webp",
    "kind": "image",
-   "bytes": 153258,
+   "bytes": 136660,
    "width": 1200,
    "height": 1600,
-   "thumb": "/downloads/asset-thumbs/8e3b0c8bdd7059a8.webp",
+   "thumb": "/downloads/asset-thumbs/ff683f332d7fe490.webp",
    "usedIn": [
     "components/crown/content.ts",
     "components/landing/sections.tsx",
@@ -1166,18 +1430,18 @@
     "components/landing6/data.ts",
     "components/returns/scene.tsx"
    ],
-   "keywords": "landing αρχική mission αποστολή carnival καρναβάλι webp components crown content ts components sections tsx components landing3 copy landing6 data returns scene tsx"
+   "keywords": "landing αρχική mission αποστολή carnival καρναβάλι v2 webp components crown content ts components sections tsx components landing3 copy landing6 data returns scene tsx"
   },
   {
-   "url": "/landing/mission-pythea.webp",
-   "name": "mission-pythea.webp",
+   "url": "/landing/mission-pythea-v2.webp",
+   "name": "mission-pythea-v2.webp",
    "folder": "landing",
    "ext": "webp",
    "kind": "image",
-   "bytes": 254376,
+   "bytes": 263668,
    "width": 1200,
    "height": 1600,
-   "thumb": "/downloads/asset-thumbs/b7da5a341a0e31bf.webp",
+   "thumb": "/downloads/asset-thumbs/8b425081e131de4d.webp",
    "usedIn": [
     "components/landing/sections.tsx",
     "components/landing3/copy.ts",
@@ -1185,7 +1449,7 @@
     "components/landing6/data.ts",
     "components/returns/scene.tsx"
    ],
-   "keywords": "landing αρχική mission αποστολή pythea πυθέας webp components sections tsx components landing3 copy ts components landing6 chooser data returns scene tsx"
+   "keywords": "landing αρχική mission αποστολή pythea πυθέας v2 webp components sections tsx components landing3 copy ts components landing6 chooser data returns scene tsx"
   },
   {
    "url": "/landing/old-map.webp",
@@ -1640,38 +1904,38 @@
    "keywords": "landing2 film βίντεο ταινία treasure θησαυρός webp"
   },
   {
-   "url": "/landing2/mission-carnival.webp",
-   "name": "mission-carnival.webp",
+   "url": "/landing2/mission-carnival-v2.webp",
+   "name": "mission-carnival-v2.webp",
    "folder": "landing2",
    "ext": "webp",
    "kind": "image",
-   "bytes": 148946,
+   "bytes": 160508,
    "width": 1672,
    "height": 941,
-   "thumb": "/downloads/asset-thumbs/870286d923944595.webp",
+   "thumb": "/downloads/asset-thumbs/fa3ad5c34efe35c6.webp",
    "usedIn": [
     "components/landing2/copy.ts",
     "components/office/case-board.tsx",
     "components/office/views/case-dossier.tsx"
    ],
-   "keywords": "landing2 mission αποστολή carnival καρναβάλι webp components copy ts components office case board tsx components views dossier tsx"
+   "keywords": "landing2 mission αποστολή carnival καρναβάλι v2 webp components copy ts components office case board tsx components views dossier tsx"
   },
   {
-   "url": "/landing2/mission-pythea.webp",
-   "name": "mission-pythea.webp",
+   "url": "/landing2/mission-pythea-v2.webp",
+   "name": "mission-pythea-v2.webp",
    "folder": "landing2",
    "ext": "webp",
    "kind": "image",
-   "bytes": 210758,
+   "bytes": 262314,
    "width": 1672,
    "height": 941,
-   "thumb": "/downloads/asset-thumbs/c9e285f97e789c9b.webp",
+   "thumb": "/downloads/asset-thumbs/3763521ff02aa48e.webp",
    "usedIn": [
     "components/landing2/copy.ts",
     "components/office/case-board.tsx",
     "components/office/views/case-dossier.tsx"
    ],
-   "keywords": "landing2 mission αποστολή pythea πυθέας webp components copy ts components office case board tsx components views dossier tsx"
+   "keywords": "landing2 mission αποστολή pythea πυθέας v2 webp components copy ts components office case board tsx components views dossier tsx"
   },
   {
    "url": "/landing3/hero.webp",

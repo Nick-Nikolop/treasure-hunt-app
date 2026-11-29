@@ -60,7 +60,7 @@ export function CurrentCaseDossier({ copy, reduce, contactHref, onHow }: Case2Pr
   return (
     <Folder tab={c.tab} stamp={c.stamp} reduce={reduce}>
       <div className="flex flex-col gap-6 md:flex-row md:gap-9">
-        <Print src="/landing2/mission-carnival.webp" alt={c.photoAlt} className="w-full max-w-64 -rotate-2 self-center md:w-72 md:max-w-none md:self-start" />
+        <Print src="/landing2/mission-carnival-v2.webp" alt={c.photoAlt} className="w-full max-w-64 -rotate-2 self-center md:w-72 md:max-w-none md:self-start" />
         <Case2Details copy={copy} contactHref={contactHref} onHow={onHow} />
       </div>
     </Folder>
@@ -161,7 +161,7 @@ export function ArchivedCaseBody({ copy, reduce }: { copy: OfficeCopy; reduce: b
   return (
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-6 md:flex-row md:gap-9">
-          <Print src="/landing2/mission-pythea.webp" alt={c.photoAlt} sepia className="w-full max-w-64 -rotate-2 self-center md:w-72 md:max-w-none md:self-start" />
+          <Print src="/landing2/mission-pythea-v2.webp" alt={c.photoAlt} sepia className="w-full max-w-64 -rotate-2 self-center md:w-72 md:max-w-none md:self-start" />
           <div className="flex min-w-0 flex-1 flex-col gap-5">
             <p className="font-sans text-sm font-bold uppercase tracking-[0.24em] text-reel/60 md:pr-44">
               {c.tab} · {c.period}

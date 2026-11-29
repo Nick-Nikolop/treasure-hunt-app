@@ -65,7 +65,7 @@ export const HUNTS: Hunt[] = [
     summary: "**Κρυφοί γρίφοι** σε **3 εβδομάδες**, για συνολικό έπαθλο **2.000 €**",
     perk: "Δωρεάν για καρναβαλικές ομάδες",
     stamp: { word: "Έρχεται σύντομα", top: "The Hunt × Καρναβάλι", bottom: "Καλαμάτα" },
-    image: "/landing/mission-carnival.webp",
+    image: "/landing/mission-carnival-v2.webp",
     imageAlt: "Σφραγισμένος φάκελος με κόκκινο βουλοκέρι TH δίπλα σε χρυσή καρναβαλική μάσκα",
     href: "/themissingcrown",
     cta: "Μπες στο κυνήγι",
@@ -88,7 +88,7 @@ export const HUNTS: Hunt[] = [
     ],
     summary: "Λύθηκαν **12 γρίφοι** από **29.7 έως 1.8.2026**, για συνολικό έπαθλο **500 €**",
     stamp: { word: "Ολοκληρώθηκε", top: "The Hunt · Πυθέας", bottom: "Lighthouse · 1.8.2026" },
-    image: "/landing/mission-pythea.webp",
+    image: "/landing/mission-pythea-v2.webp",
     imageAlt: "Δερμάτινο ημερολόγιο «Πυθέας ο Μεσσήνιος» με βουλοκέρι πάνω σε ξύλινο γραφείο",
     href: "/standings",
     cta: "Τελική κατάταξη",
@@ -124,6 +124,8 @@ export interface NavLink {
   signedIn?: boolean
   /** Shown only before signing in. */
   signedOut?: boolean
+  /** The current hunt: drawn as a gold pill on desktop, a crown button + card on phones. Short tag beside it. */
+  featured?: { tag: string }
 }
 
 export interface BarCta {
@@ -146,6 +148,8 @@ export interface BarConfig {
 export const SITE_BAR: BarConfig = {
   kind: "site",
   nav: [
+    // The hunt running now, one click away from every site page.
+    { id: "current-hunt", href: "/themissingcrown", label: "Το χαμένο στέμμα", featured: { tag: "Νέο" } },
     { id: "hunts", href: CHOOSER, label: "Κυνήγια" },
     { id: "how-to-play", href: "/themissingcrown#how", label: "Πώς παίζω;", signedOut: true },
     { id: "standings", href: "/standings", label: "Κατάταξη", signedIn: true },

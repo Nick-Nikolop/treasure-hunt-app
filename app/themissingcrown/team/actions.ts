@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto"
 import { generateInviteCode, type Crew } from "@/lib/teams"
 import { TEAM } from "@/components/crown/content"
 import { CROWN_TEAM_PATH } from "@/lib/crown-team"
+import { TEAM_CREATION_OPEN } from "@/lib/registration"
 import { ensureCrownTeamStorage } from "@/lib/crown-team-storage"
 import { logActivity, resolveUserSnapshot } from "@/lib/activity"
 
@@ -110,6 +111,7 @@ const ROSTERS_LOCKED: ActionResult = { ok: false, error: "rosters_locked" }
  *  already in a team (one-team-per-user), or once rosters are frozen. */
 export async function createCrew(name: string): Promise<ActionResult> {
   const userId = await getUserId()
+  if (!TEAM_CREATION_OPEN) return { ok: false, error: "coming_soon" }
   if (await areRostersLocked()) return ROSTERS_LOCKED
 
   const trimmed = name.trim()

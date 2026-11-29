@@ -90,7 +90,7 @@ export type ArchivedCase = { id: "case-001"; tab: string; title: string; stamp: 
 /** Everything in the archive folder. A new solved case is one more entry; the folder lays them out. */
 export function archivedCases(copy: OfficeCopy): ArchivedCase[] {
   const c = copy.case1
-  return [{ id: "case-001", tab: c.tab, title: c.title, stamp: c.stamp, period: c.period, image: "/landing2/mission-pythea.webp" }]
+  return [{ id: "case-001", tab: c.tab, title: c.title, stamp: c.stamp, period: c.period, image: "/landing2/mission-pythea-v2.webp" }]
 }
 
 type Props = {
@@ -201,7 +201,7 @@ export function CaseSheetFace({ copy, cta = true }: { copy: OfficeCopy; cta?: bo
       <span className="flex min-h-0 flex-1 flex-col gap-[6%]">
         <span className="board-paper relative min-h-0 w-full flex-[1.35] -rotate-1 p-[2.5%] pb-[5%] shadow-[0_1px_1px_rgb(0_0_0/0.35),0_8px_14px_-6px_rgb(0_0_0/0.6)]">
           <span className="relative block size-full overflow-hidden bg-reel">
-            <Image src="/landing2/mission-carnival.webp" alt="" fill sizes="(min-width: 1280px) 520px, 260px" className="object-cover" />
+            <Image src="/landing2/mission-carnival-v2.webp" alt="" fill sizes="(min-width: 1280px) 520px, 260px" className="object-cover" />
             <span aria-hidden="true" className="board-gloss absolute inset-0" />
             <span aria-hidden="true" className="board-sheet-glint absolute inset-0" />
           </span>

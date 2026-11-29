@@ -137,8 +137,8 @@ export type HuntRef = "#2" | "#1"
 export type ModalId = "show" | HuntRef
 
 export const HUNT_IMAGES: Record<HuntRef, string> = {
-  "#2": "/landing2/mission-carnival.webp",
-  "#1": "/landing2/mission-pythea.webp",
+  "#2": "/landing2/mission-carnival-v2.webp",
+  "#1": "/landing2/mission-pythea-v2.webp",
 }
 
 export const BILLBOARD = "/landing2/billboard.webp"

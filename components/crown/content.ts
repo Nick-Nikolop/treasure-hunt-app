@@ -54,7 +54,7 @@ export const TREASURE: Showpiece[] = [
   {
     title: "Το έπαθλο",
     body: `Συνολικό έπαθλο ${PRIZE}* για τις νικητήριες ομάδες. Λύσε τους γρίφους με την ομάδα σου και ακολούθησε τα ίχνη ως το τέλος της διαδρομής.`,
-    image: "/landing/mission-carnival.webp",
+    image: "/landing/mission-carnival-v2.webp",
     alt: "Σφραγισμένος φάκελος με κόκκινο βουλοκέρι TH δίπλα σε χρυσή καρναβαλική μάσκα",
     position: "object-[50%_60%]",
   },

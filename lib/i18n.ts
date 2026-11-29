@@ -406,6 +406,7 @@ const el = {
     // Error messages (shared).
     errors: {
       rosters_locked: "Οι ομάδες κλείδωσαν, το κυνήγι έχει ήδη ξεκινήσει.",
+      coming_soon: "Η δημιουργία ομάδων ανοίγει σύντομα.",
       already_in_team: "Είσαι ήδη σε άλλη ομάδα. Φύγε πρώτα από εκείνη.",
       already_member: "Είσαι ήδη σε αυτή την ομάδα.",
       full: "Η ομάδα είναι γεμάτη.",
@@ -519,7 +520,7 @@ const el = {
         body: "Στο σωστό σημείο θα βρεις QR που ξεκλειδώνει τον επόμενο γρίφο.",
       },
       {
-        title: "Παίξτε με σειρά",
+        title: "Παίξτε με σειρ��",
         body: "Οι γρίφοι ανοίγουν διαδοχικά. Ένα μέλος αρκεί για να προχωρά όλη η ομάδα.",
       },
       {
@@ -1547,6 +1548,7 @@ const en: Dictionary = {
     lockedCrewNote: "Teams locked when the hunt opened. You'll finish it with this team.",
     errors: {
       rosters_locked: "Teams are locked, the hunt has already begun.",
+      coming_soon: "Creating teams opens soon.",
       already_in_team: "You're already in another team. Leave it first.",
       already_member: "You're already in this team.",
       full: "The team is full.",

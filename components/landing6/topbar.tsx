@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowLeft, ArrowRight, LogIn, Menu, UserRound, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Crown, LogIn, Menu, UserRound, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
@@ -37,6 +37,14 @@ function AccountButton({ bar }: { bar: BarConfig["kind"] }) {
   )
 }
 
+function FeaturedTag({ tag, className }: { tag: string; className?: string }) {
+  return (
+    <span className={cn("rounded-full bg-[var(--l6-gold)] px-2 py-0.5 font-sans text-[10px] font-bold uppercase leading-none tracking-[0.16em] text-[var(--l6-night)]", className)}>
+      {tag}
+    </span>
+  )
+}
+
 function isCurrent(link: NavLink, pathname: string | null) {
   return !link.href.includes("#") && link.href === pathname
 }
@@ -61,6 +69,7 @@ export function Topbar({
   const { data: session } = useSession()
   const signedIn = !!session?.user
   const nav = config.nav.filter((l) => (signedIn ? !l.signedOut : !l.signedIn))
+  const featured = nav.find((l) => l.featured)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -122,6 +131,21 @@ export function Topbar({
           <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 lg:flex">
             {nav.map((l) => {
               const current = isCurrent(l, pathname)
+              if (l.featured) {
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={current ? "page" : undefined}
+                    onClick={() => onNav(l.id, "topbar")}
+                    className="group mr-2 inline-flex items-center gap-2 rounded-full border border-[var(--l6-gold)]/70 bg-[var(--l6-gold)]/10 py-1.5 pl-3 pr-1.5 font-sans text-[13px] font-bold text-[var(--l6-gold)] transition hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+                  >
+                    <Crown className="size-4" aria-hidden="true" />
+                    {l.label}
+                    <FeaturedTag tag={l.featured.tag} />
+                  </Link>
+                )
+              }
               return (
                 <Link
                   key={l.href}
@@ -144,6 +168,21 @@ export function Topbar({
 
           <div className="flex shrink-0 items-center gap-2">
             {tools}
+            {featured && !isCurrent(featured, pathname) && (
+              <Link
+                href={featured.href}
+                aria-label={featured.label}
+                title={featured.label}
+                onClick={() => onNav(featured.id, "topbar")}
+                className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/15 text-[var(--l6-gold)] transition hover:bg-[var(--l6-gold)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] lg:hidden"
+              >
+                <Crown className="size-[18px]" aria-hidden="true" />
+                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex size-3">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[var(--l6-gold)] opacity-60 motion-reduce:animate-none" />
+                  <span className="relative size-3 rounded-full bg-[var(--l6-gold)] ring-2 ring-[var(--l6-night)]" />
+                </span>
+              </Link>
+            )}
             <AdminSettingsButton className={ROUND_BUTTON} />
             <AccountButton bar={kind} />
             <Link
@@ -187,6 +226,27 @@ export function Topbar({
             <nav aria-label="Μενού κινητού" className="flex flex-col gap-2">
               {nav.map((l, i) => {
                 const current = isCurrent(l, pathname)
+                if (l.featured) {
+                  return (
+                    <motion.div key={l.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.06, duration: 0.6, ease: EASE }}>
+                      <Link
+                        href={l.href}
+                        aria-current={current ? "page" : undefined}
+                        onClick={() => onNav(l.id, "menu")}
+                        className="mb-2 flex items-center gap-4 border border-[var(--l6-gold)] bg-[var(--l6-gold)]/10 p-4 text-[var(--l6-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+                      >
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--l6-gold)] text-[var(--l6-night)]">
+                          <Crown className="size-6" aria-hidden="true" />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                          <FeaturedTag tag={l.featured.tag} className="self-start" />
+                          <span className="font-serif text-2xl font-bold leading-tight">{l.label}</span>
+                        </span>
+                        <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </motion.div>
+                  )
+                }
                 return (
                   <motion.div key={l.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.06, duration: 0.6, ease: EASE }}>
                     <Link

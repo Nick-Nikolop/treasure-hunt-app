@@ -6,7 +6,7 @@ import { SITE_MAINTENANCE } from "@/lib/maintenance"
 
 // The film frame pages are recorded by scripts/render-film.mjs without a session. They already 404 in
 // production, so keeping them reachable everywhere else does not open anything on the live site.
-const DEV_FRAME_PAGES = ["/announcefilm", "/crownfilm", "/returnsfilm"]
+const DEV_FRAME_PAGES = ["/announcefilm", "/crownfilm", "/returnsfilm", "/gta6film"]
 
 function isDevFramePage(pathname: string | null): boolean {
   if (process.env.VERCEL_ENV === "production" || !pathname) return false
