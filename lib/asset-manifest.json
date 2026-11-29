@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T13:50:48.483Z",
+ "generatedAt": "2026-11-29T14:39:46.681Z",
  "assets": [
   {
    "url": "/announce/hands-map.webp",
@@ -970,6 +970,21 @@
    "keywords": "gta6 emoji trophy svg components films giveaway scene tsx"
   },
   {
+   "url": "/gta6/logo-vi.webp",
+   "name": "logo-vi.webp",
+   "folder": "gta6",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 47110,
+   "width": 812,
+   "height": 615,
+   "thumb": "/downloads/asset-thumbs/ef9015fa2e356138.webp",
+   "usedIn": [
+    "components/films/gta6-giveaway/scene.tsx"
+   ],
+   "keywords": "gta6 logo λογότυπο λογο vi webp components films giveaway scene tsx"
+  },
+  {
    "url": "/gta6/palm.webp",
    "name": "palm.webp",
    "folder": "gta6",
@@ -1041,21 +1056,6 @@
    "thumb": "/downloads/asset-thumbs/dda4a6abf90e6015.webp",
    "usedIn": [],
    "keywords": "gta6 vicecity webp"
-  },
-  {
-   "url": "/gta6/wordmark.webp",
-   "name": "wordmark.webp",
-   "folder": "gta6",
-   "ext": "webp",
-   "kind": "image",
-   "bytes": 16326,
-   "width": 800,
-   "height": 627,
-   "thumb": "/downloads/asset-thumbs/a772b4ffd15f5d86.webp",
-   "usedIn": [
-    "components/films/gta6-giveaway/scene.tsx"
-   ],
-   "keywords": "gta6 wordmark webp components films giveaway scene tsx"
   },
   {
    "url": "/how-to-play/search-area.mp4",

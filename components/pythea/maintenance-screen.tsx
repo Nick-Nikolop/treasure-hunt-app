@@ -144,7 +144,7 @@ function Backdrop() {
 
 /**
  * The site mark inside a compass that keeps time: sixty ticks stand for the seconds left in the
- * current minute, and a bright marker walks back along them as they go out.
+ * current minute, and a bright marker walks round them clockwise, like a second hand, as they go out.
  */
 function Dial({ left }: { left: number | null }) {
   const second = left === null ? null : left % 60
@@ -177,7 +177,7 @@ function Dial({ left }: { left: number | null }) {
           <circle r="199" stroke="var(--ci-gold)" strokeOpacity="0.28" />
           {Array.from({ length: 60 }, (_, i) => {
             const major = i % 5 === 0
-            const lit = second !== null && i < second
+            const lit = second !== null && (60 - i) % 60 < second
             return (
               <line
                 key={i}
@@ -194,7 +194,7 @@ function Dial({ left }: { left: number | null }) {
           {left !== null && left > 0 && (
             <g
               style={{
-                transform: `rotate(${(left - 1) * 6}deg)`,
+                transform: `rotate(${(1 - left) * 6}deg)`,
                 transformBox: "view-box",
                 transformOrigin: "0px 0px",
                 transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)",

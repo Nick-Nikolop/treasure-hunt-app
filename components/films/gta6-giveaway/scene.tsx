@@ -6,28 +6,19 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
-  CirclePlus,
   Clapperboard,
-  Download,
   Grid3x3,
   Heart,
   Link as LinkIcon,
   Lock,
   MessageCircle,
   MoreHorizontal,
-  Music,
   Pin,
   Repeat2,
-  Search,
   Send,
-  Share,
   SquareUserRound,
-  Star,
-  Sticker,
   UserPlus,
   UserRound,
-  X,
 } from "lucide-react"
 import { gtaCondensed, igSans } from "./fonts"
 
@@ -63,7 +54,7 @@ const IMG = {
   cover: "/gta6/cover.webp",
   spine: "/gta6/spine.webp",
   couple: "/gta6/couple.webp",
-  wordmark: "/gta6/wordmark.webp",
+  logo: "/gta6/logo-vi.webp",
   palm: "/gta6/palm.webp",
   city6: "/gta6/city6.webp",
   city11: "/gta6/city11.webp",
@@ -315,7 +306,7 @@ function Header({ t }: { t: number }) {
   )
   return (
     <>
-      {swap < 1 && label("THE HUNT ΠΑΡΟΥΣΙΑΖΕΙ", inK * (1 - swap), (1 - inK) * -16 - swap * 14)}
+      {swap < 1 && label("Η ΟΜΑΔΑ ΤΟΥ THEHUNT ΠΑΡΟΥΣΙΑΖΕΙ", inK * (1 - swap), (1 - inK) * -16 - swap * 14)}
       {swap > 0 && label("GTA VI GIVEAWAY", swap, (1 - swap) * 14)}
     </>
   )
@@ -346,59 +337,41 @@ function GameBox({ t, width, turn, tilt = 3 }: { t: number; width: number; turn:
   )
 }
 
-/** The big VI with the GTA wordmark on top. */
+/** The official GTA VI logo, at the file's own ratio (812 × 615). */
+const LOGO = { w: 720, h: 545 }
+
+/** The logo lands on the kick, and its pink glow breathes with the beat. */
 function GtaLogo({ t, at }: { t: number; at: number }) {
-  const kV = prog(t, at - 0.06, at + 0.6)
-  const kW = prog(t, at + 0.1, at + 0.7)
+  const k = prog(t, at - 0.06, at + 0.6)
   return (
-    <div style={{ position: "relative", width: 640, height: 560 }}>
-      <div
-        style={{
-          ...cond(620, C.cream, { fontStyle: "italic", lineHeight: 0.8, letterSpacing: "-0.04em" }),
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          opacity: clamp(kV * 4),
-          transform: `scale(${lerp(1.35, 1, easeOutQuint(kV))}) translateY(10px)`,
-        }}
-      >
-        <Sunset t={t} spread={34}>
-          <span style={{ padding: "0 30px" }}>VI</span>
-        </Sunset>
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={IMG.wordmark}
-        alt=""
-        style={{
-          position: "absolute",
-          left: 175,
-          top: 145,
-          width: 330,
-          height: 259,
-          maxWidth: "none",
-          opacity: clamp(kW * 4),
-          transform: `scale(${lerp(0.72, 1, easeOutQuint(kW))}) rotate(-4deg)`,
-          filter: "drop-shadow(0 10px 24px rgba(0,0,0,0.6))",
-        }}
-      />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={IMG.logo}
+      alt=""
+      style={{
+        display: "block",
+        width: LOGO.w,
+        height: LOGO.h,
+        maxWidth: "none",
+        opacity: clamp(k * 4),
+        transform: `scale(${lerp(1.35, 1, easeOutQuint(k))})`,
+        filter: `drop-shadow(0 0 ${28 + pulse(t) * 16}px rgba(255,79,163,0.5)) drop-shadow(0 18px 30px rgba(0,0,0,0.55))`,
+      }}
+    />
   )
 }
 
 /* ── 1. Hook (10 beats) ─────────────────────────────────────────────────── */
 
-/** VI lands on the first kick, «GIVEAWAY» two beats later. After one bar they move up and the box asks the question. */
+/** The logo lands on the first kick, «GIVEAWAY» two beats later. After one bar they move up and the box asks the question. */
 function Hook({ t }: { t: number }) {
   const ask = beat(4)
   const up = easeInOut(prog(t, ask - 0.3, ask + 0.5))
   const turn = lerp(-36, -16, easeOut(prog(t, ask - 0.2, ask + 1.6))) + Math.sin(t * 1.2) * 2
   return (
     <Scene t={t} a={S.hook} b={S.luck}>
-      <div style={{ position: "absolute", left: 450, top: lerp(600, 425, up), width: 0, height: 0 }}>
-        <div style={{ position: "absolute", left: -320, top: -280, transform: `scale(${lerp(1, 0.5, up)})` }}>
+      <div style={{ position: "absolute", left: 450, top: lerp(600, 420, up), width: 0, height: 0 }}>
+        <div style={{ position: "absolute", left: -LOGO.w / 2, top: -LOGO.h / 2, transform: `scale(${lerp(1, 0.5, up)})` }}>
           <GtaLogo t={t} at={S.hook} />
         </div>
       </div>
@@ -525,8 +498,8 @@ function PostHeader() {
   )
 }
 
-/** Like, comment, repost, send and save. `send` puts the finger on the paper plane. */
-function PostActions({ send }: { send?: ReactNode }) {
+/** Like, comment, repost, send and save. `reposted` (0 to 1) switches the repost arrows on, `touch` puts the finger on them. */
+function PostActions({ reposted = 0, touch }: { reposted?: number; touch?: ReactNode }) {
   const item = (glyph: ReactNode, count: string) => (
     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
       {glyph}
@@ -537,14 +510,14 @@ function PostActions({ send }: { send?: ReactNode }) {
     <div style={{ display: "flex", alignItems: "center", gap: 16, height: 46, padding: "0 14px" }}>
       {item(<Heart size={25} {...icon} />, "1,204")}
       {item(<MessageCircle size={25} {...icon} style={{ transform: "scaleX(-1)" }} />, "318")}
-      {item(<Repeat2 size={25} {...icon} />, "57")}
       {item(
         <span style={{ position: "relative", display: "flex" }}>
-          <Send size={24} {...icon} />
-          {send}
+          <Repeat2 size={25} {...icon} strokeWidth={reposted > 0 ? 2.7 : 1.9} style={{ transform: `scale(${1 + Math.sin(reposted * Math.PI) * 0.3})` }} />
+          {touch}
         </span>,
-        "96",
+        reposted > 0 ? "58" : "57",
       )}
+      {item(<Send size={24} {...icon} />, "96")}
       <span style={{ flex: 1 }} />
       <Bookmark size={25} {...icon} />
     </div>
@@ -671,115 +644,41 @@ function ProfileScreen({ b }: { b: number }) {
   )
 }
 
-const SHARE_TO = ["maria_k", "giorgos.p", "eleni.dim", "panos_k"]
-
-/* Step 2: paper plane → «Add to story» → the story with the post on it, the @mention lands, «Your story». */
-function StoryScreen({ b }: { b: number }) {
-  const sendAt = 1.2
-  const addAt = 2.8
-  const shareAt = 5.8
-  const sheet = easeOut(prog(b, sendAt + 0.15, sendAt + 0.85))
-  const story = easeOut(prog(b, addAt + 0.25, addAt + 0.9))
-  const mention = easeOutQuint(prog(b, 4.1, 4.9))
-  const sheetH = 272
-  const pill: CSSProperties = { display: "flex", alignItems: "center", gap: 8, height: 42, padding: "0 16px 0 7px", borderRadius: 21, background: "rgba(38,38,38,0.92)", ...ig(13, 500, "#ffffff") }
-  const action = (glyph: ReactNode, label: string, touch?: ReactNode) => (
-    <span style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-      <span style={{ ...row, position: "relative", width: 50, height: 50, borderRadius: 999, background: IG.raised }}>
-        {glyph}
-        {touch}
-      </span>
-      <span style={ig(11.5)}>{label}</span>
-    </span>
-  )
+/* Step 2: the repost arrows under the post are tapped. The count goes up and Instagram confirms it. */
+function RepostScreen({ b }: { b: number }) {
+  const at = 1.6
+  const reposted = prog(b, at, at + 0.6)
+  const bubble = easeOutQuint(prog(b, at + 0.1, at + 0.8))
+  const banner = easeOut(prog(b, at + 1.5, at + 2.3))
   return (
     <div style={{ position: "absolute", inset: 0, background: IG.bg, overflow: "hidden" }}>
-      {story < 1 && (
-        <>
-          <PostHeader />
-          <PostArt height={196} />
-          <PostActions send={<Touch b={b} at={sendAt} size={40} />} />
-          <div style={{ padding: "0 14px", ...ig(14, 400, IG.text, { whiteSpace: "normal", lineHeight: "19px" }) }}>
-            <span style={{ fontWeight: 700 }}>{US}</span> GTA VI GIVEAWAY. Θες να κάνεις το GTA VI δικό σου;<span style={{ color: IG.sub }}> … more</span>
-          </div>
-          <div style={{ padding: "4px 14px 0", ...ig(14, 400, IG.sub) }}>View all 318 comments</div>
-          <div style={{ position: "absolute", inset: 0, background: "#000000", opacity: sheet * 0.6 }} />
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: sheetH, borderRadius: "16px 16px 0 0", background: IG.sheet, transform: `translateY(${(1 - sheet) * sheetH}px)` }}>
-            <div style={{ width: 36, height: 4, margin: "8px auto 0", borderRadius: 2, background: "#5c5c5c" }} />
-            <div style={{ display: "flex", alignItems: "center", gap: 8, height: 36, margin: "10px 14px 0", padding: "0 12px", borderRadius: 10, background: IG.raised }}>
-              <Search size={16} {...icon} color={IG.sub} strokeWidth={2.2} />
-              <span style={ig(15, 400, IG.sub)}>Search</span>
-            </div>
-            <div style={{ display: "flex", padding: "16px 8px 0" }}>
-              {SHARE_TO.map((name) => (
-                <span key={name} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                  <UserAvatar size={58} />
-                  <span style={ig(12)}>{name}</span>
-                </span>
-              ))}
-            </div>
-            <div style={{ height: 1, marginTop: 14, background: IG.raised }} />
-            <div style={{ display: "flex", padding: "12px 8px 0" }}>
-              {action(<CirclePlus size={25} {...icon} />, "Add to story", <Touch b={b} at={addAt} />)}
-              {action(<LinkIcon size={23} {...icon} />, "Copy link")}
-              {action(<Share size={23} {...icon} />, "Share")}
-              {action(<Download size={23} {...icon} />, "Download")}
-            </div>
-          </div>
-        </>
-      )}
-
-      {story > 0 && (
-        <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#2a1038", opacity: story, transform: `scale(${lerp(1.06, 1, story)})` }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG.city27} alt="" style={{ position: "absolute", left: -40, top: -40, width: 470, height: 460, maxWidth: "none", objectFit: "cover", filter: "blur(22px) brightness(0.6) saturate(1.2)" }} />
-          <div style={{ position: "absolute", left: 14, right: 14, top: 12, display: "flex", alignItems: "center", gap: 20, filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.5))" }}>
-            <X size={28} color="#ffffff" strokeWidth={2} aria-hidden="true" />
-            <span style={{ flex: 1 }} />
-            <span style={ig(21, 700, "#ffffff")}>Aa</span>
-            <Sticker size={24} color="#ffffff" strokeWidth={2} aria-hidden="true" />
-            <Music size={23} color="#ffffff" strokeWidth={2} aria-hidden="true" />
-            <MoreHorizontal size={24} color="#ffffff" strokeWidth={2} aria-hidden="true" />
-          </div>
-
-          <div style={{ position: "absolute", left: 105, top: 50, width: 180, borderRadius: 10, overflow: "hidden", background: "#ffffff", transform: "rotate(-2deg)", boxShadow: "0 12px 30px rgba(0,0,0,0.45)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, height: 30, padding: "0 8px" }}>
-              <HuntAvatar size={18} ring={false} />
-              <span style={ig(10.5, 500, "#000000")}>{US}</span>
-            </div>
-            <div style={{ transform: "scale(0.4615)", transformOrigin: "0 0", width: 390, height: 196, marginBottom: -105.5, marginRight: -210 }}>
-              <PostArt height={196} />
-            </div>
-            <div style={{ padding: "6px 8px 8px", ...ig(9.5, 400, "#000000") }}>
-              <span style={{ fontWeight: 700 }}>{US}</span> GTA VI GIVEAWAY…
-            </div>
-          </div>
-
-          <div style={{ position: "absolute", left: 0, right: 0, top: 216, ...row, opacity: clamp(mention * 3), transform: `rotate(-4deg) scale(${lerp(1.7, 1, mention)})` }}>
-            <span style={{ padding: "5px 11px", borderRadius: 8, background: "#ffffff", boxShadow: "0 6px 18px rgba(0,0,0,0.4)" }}>
-              <span style={{ ...ig(21, 700), backgroundImage: "linear-gradient(90deg, #f9a03c 0%, #f0457b 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>@THEHUNTKALAMATA</span>
-            </span>
-          </div>
-
-          <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ ...pill, position: "relative" }}>
-              <UserAvatar size={28} />
-              Your story
-              <Touch b={b} at={shareAt} />
-            </span>
-            <span style={pill}>
-              <span style={{ ...row, width: 28, height: 28, borderRadius: 999, background: "#1cd14f" }}>
-                <Star size={15} color="#ffffff" fill="#ffffff" aria-hidden="true" />
-              </span>
-              Close Friends
-            </span>
-            <span style={{ flex: 1 }} />
-            <span style={{ ...row, width: 42, height: 42, borderRadius: 999, background: "#ffffff" }}>
-              <ChevronRight size={26} color="#000000" strokeWidth={2.4} aria-hidden="true" />
-            </span>
-          </div>
+      <PostHeader />
+      <PostArt height={196} />
+      <PostActions reposted={reposted} touch={<Touch b={b} at={at} size={40} />} />
+      <div style={{ opacity: lerp(1, 0.22, banner) }}>
+        <div style={{ padding: "0 14px", ...ig(14, 400, IG.text, { whiteSpace: "normal", lineHeight: "19px" }) }}>
+          <span style={{ fontWeight: 700 }}>{US}</span> GTA VI GIVEAWAY. Θες να κάνεις το GTA VI δικό σου;<span style={{ color: IG.sub }}> … more</span>
         </div>
-      )}
+        <div style={{ padding: "4px 14px 0", ...ig(14, 400, IG.sub) }}>View all 318 comments</div>
+      </div>
+
+      <div style={{ position: "absolute", left: 178, top: 200, width: 0, ...row, opacity: clamp(bubble * 3), transform: `scale(${lerp(0.6, 1, bubble)})`, transformOrigin: "50% 100%" }}>
+        <span style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", gap: 7, height: 36, padding: "0 13px 0 5px", borderRadius: 18, background: "#ffffff", boxShadow: "0 6px 18px rgba(0,0,0,0.5)" }}>
+          <UserAvatar size={26} />
+          <span style={ig(13, 700, "#000000")}>You reposted</span>
+          <span style={{ position: "absolute", left: "50%", bottom: -5, width: 12, height: 12, marginLeft: -6, background: "#ffffff", transform: "rotate(45deg)" }} />
+        </span>
+      </div>
+
+      <div style={{ position: "absolute", left: 10, right: 10, bottom: 10, display: "flex", alignItems: "center", gap: 12, height: 56, padding: "0 12px", borderRadius: 14, background: IG.sheet, boxShadow: "0 8px 24px rgba(0,0,0,0.6)", opacity: clamp(banner * 3), transform: `translateY(${(1 - banner) * 76}px)` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={IMG.cover} alt="" style={{ width: 36, height: 36, maxWidth: "none", flexShrink: 0, borderRadius: 6, objectFit: "cover", objectPosition: "50% 20%" }} />
+        <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 1 }}>
+          <span style={ig(14, 700)}>Reposted</span>
+          <span style={ig(12, 400, IG.sub)}>Now in the Reposts tab on your profile</span>
+        </span>
+        <Repeat2 size={22} {...icon} strokeWidth={2.4} />
+      </div>
     </div>
   )
 }
@@ -853,24 +752,31 @@ function CommentsScreen({ b }: { b: number }) {
   )
 }
 
-/* Step 4: the poster post. The link in the caption is tapped, and the riddle turns out to be shut until Friday. */
+/* Step 4: the poster post. Its riddle sits behind a lock: the finger tries it and it stays shut. The link is in the bio. */
 function RiddleScreen({ b }: { b: number }) {
   const at = 2.5
-  const shut = easeOutQuint(prog(b, at + 0.15, at + 0.9))
-  const rattle = Math.sin(prog(b, at + 0.15, at + 1.3) * Math.PI * 6) * (1 - prog(b, at + 0.15, at + 1.3)) * 9
+  const k = prog(b, at, at + 1.3)
+  const rattle = Math.sin(k * Math.PI * 6) * (1 - k) * 11
   return (
     <div style={{ position: "absolute", inset: 0, background: IG.bg, overflow: "hidden" }}>
       <PostHeader />
       <div style={{ position: "relative", height: 194, overflow: "hidden", background: C.night }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={IMG.couple} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%", filter: `brightness(${lerp(0.5, 0.24, shut)})` }} />
-        <div style={{ position: "absolute", inset: 0, ...row, opacity: 1 - shut, transform: `scale(${lerp(1, 0.8, shut)})` }}>
-          <span style={{ ...cond(170, C.cream, { fontStyle: "italic", lineHeight: 1 }), ...gradientText, padding: "0 20px" }}>?</span>
-        </div>
-        <div style={{ position: "absolute", inset: 0, ...row, flexDirection: "column", gap: 8, opacity: clamp(shut * 3), transform: `scale(${lerp(1.25, 1, shut)})` }}>
-          <Lock size={50} color={C.cream} strokeWidth={2.4} aria-hidden="true" style={{ transform: `rotate(${rattle}deg)` }} />
-          <span style={cond(25, C.cream, { letterSpacing: "0.03em", whiteSpace: "nowrap" })}>Ο ΓΡΙΦΟΣ ΕΙΝΑΙ ΑΚΟΜΑ ΚΛΕΙΣΤΟΣ</span>
-          <span style={{ ...row, height: 34, padding: "0 16px", borderRadius: 999, background: C.pink, ...cond(21, C.night, { fontWeight: 800, letterSpacing: "0.06em", whiteSpace: "nowrap" }) }}>ΑΝΟΙΓΕΙ ΠΑΡΑΣΚΕΥΗ 4/12 ΣΤΙΣ 17:00</span>
+        <img src={IMG.couple} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%", filter: "brightness(0.42)" }} />
+        <div style={{ position: "absolute", inset: 0, ...row }}>
+          <span style={{ position: "relative", display: "flex" }}>
+            <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+              <defs>
+                <linearGradient id="gta-lock-sunset" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">
+                  <stop offset="0" stopColor={C.pink} />
+                  <stop offset="0.5" stopColor="#ff7a7a" />
+                  <stop offset="1" stopColor={C.orange} />
+                </linearGradient>
+              </defs>
+            </svg>
+            <Lock size={128} stroke="url(#gta-lock-sunset)" strokeWidth={2.2} aria-hidden="true" style={{ transform: `rotate(${rattle}deg)`, filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.6))" }} />
+            <Touch b={b} at={at} />
+          </span>
         </div>
       </div>
       <PostActions />
@@ -878,13 +784,7 @@ function RiddleScreen({ b }: { b: number }) {
         <div>
           <span style={{ fontWeight: 700 }}>{US}</span> Λύσε τον γρίφο της αφίσας και το GTA VI είναι δικό σου.
         </div>
-        <div>
-          Ο γρίφος:{" "}
-          <span style={{ position: "relative", display: "inline-block", color: IG.link, fontWeight: 500 }}>
-            thehunt.gr
-            <Touch b={b} at={at} size={40} />
-          </span>
-        </div>
+        <div>Το link του γρίφου είναι στο bio.</div>
       </div>
       <div style={{ padding: "4px 14px 0", ...ig(12, 400, IG.sub) }}>2 hours ago</div>
     </div>
@@ -893,12 +793,12 @@ function RiddleScreen({ b }: { b: number }) {
 
 type Step = { title: string; sub?: string; shut?: boolean; doneAt: number; screen: (b: number) => ReactNode }
 
-/** `doneAt` is the beat, inside the step, on which its action is tapped. The last one cannot be done yet. */
+/** `doneAt` is the beat, inside the step, on which its action is tapped. The last one is still locked. */
 const STEPS: Step[] = [
   { title: "Κάνε μας follow στο Instagram", doneAt: 2.6, screen: (b) => <ProfileScreen b={b} /> },
-  { title: "Αναδημοσίευσε το post στο story σου και κάνε μας tag", doneAt: 5.9, screen: (b) => <StoryScreen b={b} /> },
+  { title: "Αναδημοσίευσε το post", sub: "Με το κουμπί repost", doneAt: 1.7, screen: (b) => <RepostScreen b={b} /> },
   { title: "Κάνε tag 2 φίλους σου στα σχόλια", doneAt: 3.4, screen: (b) => <CommentsScreen b={b} /> },
-  { title: "Λύσε τον γρίφο της αφίσας", sub: "Το link είναι στην περιγραφή", shut: true, doneAt: 2.7, screen: (b) => <RiddleScreen b={b} /> },
+  { title: "Λύσε τον γρίφο της αφίσας", sub: "Το link είναι στο bio", shut: true, doneAt: 2.7, screen: (b) => <RiddleScreen b={b} /> },
 ]
 
 /** One Instagram screen per step, story-style progress on top, the instruction underneath. */
@@ -959,9 +859,8 @@ function Steps({ t }: { t: number }) {
               {done > 0 ? s.shut ? <Lock size={56} strokeWidth={2.8} aria-hidden="true" style={{ transform: `scale(${pop})` }} /> : <Check size={64} strokeWidth={3.4} aria-hidden="true" style={{ transform: `scale(${pop})` }} /> : i + 1}
             </span>
             <span style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "left" }}>
-              <span style={{ ...cond(s.shut ? 52 : 56, C.cream, { fontWeight: 800, lineHeight: 1.02 }), textShadow: softShadow }}>{s.title}</span>
+              <span style={{ ...cond(56, C.cream, { fontWeight: 800, lineHeight: 1.02 }), textShadow: softShadow }}>{s.title}</span>
               {s.sub && <span style={{ ...cond(34, MUTED, { fontWeight: 600, lineHeight: 1.05 }), textShadow: softShadow }}>{s.sub}</span>}
-              {s.shut && <span style={{ ...cond(36, C.orange, { fontWeight: 800, lineHeight: 1.05, whiteSpace: "nowrap" }), textShadow: softShadow }}>Ανοίγει Παρασκευή 4/12 στις 17:00</span>}
             </span>
           </div>
         )
@@ -1102,12 +1001,12 @@ function EndCard({ t }: { t: number }) {
   return (
     <Scene t={t} a={a} b={S.out}>
       <Shade strength={0.7} />
-      <div style={{ ...centered, top: 300 }}>
+      <div style={{ ...centered, top: 262 }}>
         <GameBox t={t} width={280} turn={turn} />
-        <Pop t={t} at={a + BEAT} style={{ marginTop: 36 }}>
+        <Pop t={t} at={a + BEAT} style={{ marginTop: 48 }}>
           <div style={{ ...cond(124, C.cream), textShadow: posterShadow }}>ΕΣΥ ΘΑ ΠΡΟΛΑΒΕΙΣ;</div>
         </Pop>
-        <Pop t={t} at={a + BEAT * 2} style={{ marginTop: 34, display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+        <Pop t={t} at={a + BEAT * 2} style={{ marginTop: 60, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
           <div style={{ ...row, gap: 12, ...cond(38, C.cream, { fontWeight: 800, letterSpacing: "0.14em", whiteSpace: "nowrap" }), textShadow: softShadow }}>
             <Lock size={36} color={C.pink} strokeWidth={3} aria-hidden="true" />Ο ΓΡΙΦΟΣ ΑΝΟΙΓΕΙ
           </div>
@@ -1117,7 +1016,7 @@ function EndCard({ t }: { t: number }) {
             <span style={{ ...cond(46, C.night, { fontVariantNumeric: "tabular-nums" }) }}>17:00</span>
           </Slab>
         </Pop>
-        <Rise t={t} at={a + BEAT * 3} style={{ marginTop: 30 }}>
+        <Rise t={t} at={a + BEAT * 3} style={{ marginTop: 66 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "14px 36px 14px 18px", borderRadius: 999, background: "rgba(22,9,38,0.86)", border: `2px solid ${C.orange}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={IMG.mark} alt="" style={{ width: 62, height: 76, maxWidth: "none", flexShrink: 0, display: "block" }} />
