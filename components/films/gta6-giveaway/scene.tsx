@@ -413,7 +413,7 @@ function Luck({ t }: { t: number }) {
           </div>
         </Pop>
         <Pop t={t} at={a + BEAT * 2} style={{ marginTop: 8 }}>
-          <div style={{ ...cond(150, C.cream, { whiteSpace: "nowrap" }), textShadow: posterShadow }}>ΔΕΝ ΑΡΚΕΙ.</div>
+          <div style={{ ...cond(150, C.cream, { whiteSpace: "nowrap" }), textShadow: posterShadow }}>ΔΕΝ ΑΡΚΕΙ</div>
         </Pop>
         <Rise t={t} at={a + BEAT * 4} style={{ marginTop: 84 }}>
           <div style={{ ...cond(42, C.orange, { fontWeight: 800, letterSpacing: "0.16em" }), textShadow: softShadow }}>ΤΟ THE HUNT ΣΕ ΠΡΟΚΑΛΕΙ</div>
@@ -434,7 +434,7 @@ const STEP_AT = [beat(20), beat(26), beat(34), beat(40)]
 const stepEnd = (i: number) => STEP_AT[i + 1] ?? S.date
 
 /** Instagram in dark mode. The screens are drawn 390 pt wide and doubled, so the sizes below are the app's own. */
-const IG = { bg: "#000000", text: "#f5f5f5", sub: "#a8a8a8", sheet: "#262626", field: "#363636", raised: "#3a3a3a", blue: "#4a5df9", link: "#85a1ff" }
+const IG = { bg: "#000000", text: "#f5f5f5", sub: "#a8a8a8", sheet: "#262626", field: "#363636", raised: "#3a3a3a", blue: "#4a5df9", link: "#85a1ff", like: "#ff3040" }
 const IG_FONT = igSans.style.fontFamily
 const STORY_RING = "linear-gradient(45deg, #f9ce34 0%, #ee2a7b 50%, #6228d7 100%)"
 const US = "thehuntkalamata"
@@ -498,8 +498,11 @@ function PostHeader() {
   )
 }
 
-/** Like, comment, repost, send and save. `reposted` (0 to 1) switches the repost arrows on, `touch` puts the finger on them. */
-function PostActions({ reposted = 0, touch }: { reposted?: number; touch?: ReactNode }) {
+/**
+ * Like, comment, repost, send and save. `liked` and `reposted` (0 to 1) switch the heart and the repost arrows on,
+ * `likeTouch` and `repostTouch` put the finger on them.
+ */
+function PostActions({ liked = 0, reposted = 0, likeTouch, repostTouch }: { liked?: number; reposted?: number; likeTouch?: ReactNode; repostTouch?: ReactNode }) {
   const item = (glyph: ReactNode, count: string) => (
     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
       {glyph}
@@ -508,12 +511,18 @@ function PostActions({ reposted = 0, touch }: { reposted?: number; touch?: React
   )
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16, height: 46, padding: "0 14px" }}>
-      {item(<Heart size={25} {...icon} />, "1,204")}
+      {item(
+        <span style={{ position: "relative", display: "flex" }}>
+          <Heart size={25} {...icon} color={liked > 0 ? IG.like : IG.text} fill={liked > 0 ? IG.like : "none"} style={{ transform: `scale(${1 + Math.sin(liked * Math.PI) * 0.38})` }} />
+          {likeTouch}
+        </span>,
+        liked > 0 ? "1,205" : "1,204",
+      )}
       {item(<MessageCircle size={25} {...icon} style={{ transform: "scaleX(-1)" }} />, "318")}
       {item(
         <span style={{ position: "relative", display: "flex" }}>
           <Repeat2 size={25} {...icon} strokeWidth={reposted > 0 ? 2.7 : 1.9} style={{ transform: `scale(${1 + Math.sin(reposted * Math.PI) * 0.3})` }} />
-          {touch}
+          {repostTouch}
         </span>,
         reposted > 0 ? "58" : "57",
       )}
@@ -644,17 +653,22 @@ function ProfileScreen({ b }: { b: number }) {
   )
 }
 
-/* Step 2: the repost arrows under the post are tapped. The count goes up and Instagram confirms it. */
-function RepostScreen({ b }: { b: number }) {
-  const at = 1.6
+/** Beats, inside step 2, on which the heart and then the repost arrows are tapped. */
+const LIKE_AT = 1.5
+const REPOST_AT = 3.5
+
+/* Step 2: the heart under the post is tapped, then the repost arrows. Both counts go up and Instagram confirms the repost. */
+function LikeRepostScreen({ b }: { b: number }) {
+  const at = REPOST_AT
+  const liked = prog(b, LIKE_AT, LIKE_AT + 0.6)
   const reposted = prog(b, at, at + 0.6)
   const bubble = easeOutQuint(prog(b, at + 0.1, at + 0.8))
-  const banner = easeOut(prog(b, at + 1.5, at + 2.3))
+  const banner = easeOut(prog(b, at + 1.4, at + 2.1))
   return (
     <div style={{ position: "absolute", inset: 0, background: IG.bg, overflow: "hidden" }}>
       <PostHeader />
       <PostArt height={196} />
-      <PostActions reposted={reposted} touch={<Touch b={b} at={at} size={40} />} />
+      <PostActions liked={liked} reposted={reposted} likeTouch={<Touch b={b} at={LIKE_AT} size={40} />} repostTouch={<Touch b={b} at={at} size={40} />} />
       <div style={{ opacity: lerp(1, 0.22, banner) }}>
         <div style={{ padding: "0 14px", ...ig(14, 400, IG.text, { whiteSpace: "normal", lineHeight: "19px" }) }}>
           <span style={{ fontWeight: 700 }}>{US}</span> GTA VI GIVEAWAY. Θες να κάνεις το GTA VI δικό σου;<span style={{ color: IG.sub }}> … more</span>
@@ -796,13 +810,13 @@ type Step = { title: string; sub?: string; shut?: boolean; doneAt: number; scree
 /** `doneAt` is the beat, inside the step, on which its action is tapped. The last one is still locked. */
 const STEPS: Step[] = [
   { title: "Κάνε μας follow στο Instagram", doneAt: 2.6, screen: (b) => <ProfileScreen b={b} /> },
-  { title: "Αναδημοσίευσε το post", doneAt: 1.7, screen: (b) => <RepostScreen b={b} /> },
+  { title: "Κάνε like και αναδημοσίευσε το post", doneAt: REPOST_AT + 0.1, screen: (b) => <LikeRepostScreen b={b} /> },
   { title: "Κάνε tag 2 φίλους σου στα σχόλια", doneAt: 3.4, screen: (b) => <CommentsScreen b={b} /> },
   { title: "Λύσε τον γρίφο", sub: "Το link είναι στο bio", shut: true, doneAt: 2.7, screen: (b) => <RiddleScreen b={b} /> },
 ]
 
 /** Every step title is one line at the same size; this is the largest that fits the longest one beside its number. */
-const STEP_TITLE_SIZE = 48
+const STEP_TITLE_SIZE = 45
 
 /** One Instagram screen per step, story-style progress on top, the instruction underneath. */
 function Steps({ t }: { t: number }) {
