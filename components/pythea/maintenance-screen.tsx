@@ -34,7 +34,6 @@ const MAINT_CSS = `
 @keyframes mt-spin { to { transform: rotate(360deg); } }
 @keyframes mt-sheen { 0%, 62% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 @keyframes mt-roll { from { opacity: 0; transform: translateY(-55%); filter: blur(5px); } }
-@keyframes mt-pulse { 50% { opacity: 0.3; } }
 @keyframes mt-fall {
   0% { opacity: 0; transform: translate3d(0, 0, 0) rotate3d(1, 1, 0, 0deg); }
   10%, 82% { opacity: var(--o); }
@@ -73,7 +72,6 @@ const MAINT_CSS = `
   animation: mt-sheen 6.5s ease-in-out 2.8s infinite;
 }
 .mt-roll { animation: mt-roll 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-.mt-pulse { animation: mt-pulse 2s ease-in-out infinite; }
 .mt-fleck {
   position: absolute; top: -6%; width: var(--w); height: calc(var(--w) * 0.45);
   background: var(--c); opacity: 0;
@@ -403,7 +401,7 @@ export function MaintenanceScreen() {
             <div className="mt-rise flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-[var(--ci-gold)]/35 bg-[var(--ci-wine)]/45 px-5 py-6 lg:items-start">
               <p className="font-sans text-3xl font-black leading-none text-[var(--ci-gold)] sm:text-4xl">Η ΩΡΑ ΕΦΤΑΣΕ</p>
               <p className="font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/80">
-                Ο γρίφος της αφίσας ανοίγει. Ανανέωσε τη σελίδα για να μπεις.
+                Ο γρίφος ανοίγει. Ανανέωσε τη σελίδα για να μπεις.
               </p>
               <button
                 type="button"
@@ -424,7 +422,7 @@ export function MaintenanceScreen() {
                 className="mt-rise font-sans text-xs font-bold uppercase tracking-[0.28em] text-[var(--ci-cream)]/60"
                 style={delay(1850)}
               >
-                Ο γρίφος της αφίσας ανοίγει σε
+                Ο γρίφος ανοίγει σε
               </p>
               <Countdown left={left} />
               <p
@@ -489,20 +487,9 @@ export function MaintenanceScreen() {
       </main>
 
       <footer
-        className="mt-rise relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-2 px-5 pb-6 sm:flex-row sm:justify-between sm:px-8 sm:pb-8"
+        className="mt-rise relative z-10 mx-auto flex w-full max-w-6xl items-center justify-center px-5 pb-6 sm:justify-end sm:px-8 sm:pb-8"
         style={delay(2900)}
       >
-        <p
-          onClick={handleTap}
-          className="flex cursor-default select-none items-center gap-2.5 font-sans text-sm text-[var(--ci-cream)]/55"
-        >
-          <span aria-hidden="true" className="mt-pulse size-2 rounded-full bg-[var(--ci-gold)]" />
-          Υπό συντήρηση
-          <span aria-hidden="true" className="text-[var(--ci-cream)]/25">
-            ·
-          </span>
-          <span lang="en">Under maintenance</span>
-        </p>
         <a
           href={INSTAGRAM.href}
           target="_blank"

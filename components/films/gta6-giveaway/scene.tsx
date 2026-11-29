@@ -306,7 +306,7 @@ function Header({ t }: { t: number }) {
   )
   return (
     <>
-      {swap < 1 && label("Η ΟΜΑΔΑ ΤΟΥ THEHUNT ΠΑΡΟΥΣΙΑΖΕΙ", inK * (1 - swap), (1 - inK) * -16 - swap * 14)}
+      {swap < 1 && label("Η ΟΜΑΔΑ ΤΟΥ THE HUNT ΠΑΡΟΥΣΙΑΖΕΙ", inK * (1 - swap), (1 - inK) * -16 - swap * 14)}
       {swap > 0 && label("GTA VI GIVEAWAY", swap, (1 - swap) * 14)}
     </>
   )
@@ -338,7 +338,7 @@ function GameBox({ t, width, turn, tilt = 3 }: { t: number; width: number; turn:
 }
 
 /** The official GTA VI logo, at the file's own ratio (812 × 615). */
-const LOGO = { w: 720, h: 545 }
+const LOGO = { w: 560, h: 424 }
 
 /** The logo lands on the kick, and its pink glow breathes with the beat. */
 function GtaLogo({ t, at }: { t: number; at: number }) {
@@ -370,8 +370,8 @@ function Hook({ t }: { t: number }) {
   const turn = lerp(-36, -16, easeOut(prog(t, ask - 0.2, ask + 1.6))) + Math.sin(t * 1.2) * 2
   return (
     <Scene t={t} a={S.hook} b={S.luck}>
-      <div style={{ position: "absolute", left: 450, top: lerp(600, 420, up), width: 0, height: 0 }}>
-        <div style={{ position: "absolute", left: -LOGO.w / 2, top: -LOGO.h / 2, transform: `scale(${lerp(1, 0.5, up)})` }}>
+      <div style={{ position: "absolute", left: 450, top: lerp(650, 420, up), width: 0, height: 0 }}>
+        <div style={{ position: "absolute", left: -LOGO.w / 2, top: -LOGO.h / 2, transform: `scale(${lerp(1, 0.64, up)})` }}>
           <GtaLogo t={t} at={S.hook} />
         </div>
       </div>
@@ -762,7 +762,7 @@ function RiddleScreen({ b }: { b: number }) {
       <PostHeader />
       <div style={{ position: "relative", height: 194, overflow: "hidden", background: C.night }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={IMG.couple} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%", filter: "brightness(0.42)" }} />
+        <img src={IMG.couple} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%", transform: "scale(1.1)", filter: "blur(5px) brightness(0.42)" }} />
         <div style={{ position: "absolute", inset: 0, ...row }}>
           <span style={{ position: "relative", display: "flex" }}>
             <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
@@ -782,7 +782,7 @@ function RiddleScreen({ b }: { b: number }) {
       <PostActions />
       <div style={{ padding: "0 14px", ...ig(14, 400, IG.text, { whiteSpace: "normal", lineHeight: "19px" }) }}>
         <div>
-          <span style={{ fontWeight: 700 }}>{US}</span> Λύσε τον γρίφο της αφίσας και το GTA VI είναι δικό σου.
+          <span style={{ fontWeight: 700 }}>{US}</span> Λύσε τον γρίφο και το GTA VI είναι δικό σου.
         </div>
         <div>Το link του γρίφου είναι στο bio.</div>
       </div>
@@ -796,10 +796,13 @@ type Step = { title: string; sub?: string; shut?: boolean; doneAt: number; scree
 /** `doneAt` is the beat, inside the step, on which its action is tapped. The last one is still locked. */
 const STEPS: Step[] = [
   { title: "Κάνε μας follow στο Instagram", doneAt: 2.6, screen: (b) => <ProfileScreen b={b} /> },
-  { title: "Αναδημοσίευσε το post", sub: "Με το κουμπί repost", doneAt: 1.7, screen: (b) => <RepostScreen b={b} /> },
+  { title: "Αναδημοσίευσε το post", doneAt: 1.7, screen: (b) => <RepostScreen b={b} /> },
   { title: "Κάνε tag 2 φίλους σου στα σχόλια", doneAt: 3.4, screen: (b) => <CommentsScreen b={b} /> },
-  { title: "Λύσε τον γρίφο της αφίσας", sub: "Το link είναι στο bio", shut: true, doneAt: 2.7, screen: (b) => <RiddleScreen b={b} /> },
+  { title: "Λύσε τον γρίφο", sub: "Το link είναι στο bio", shut: true, doneAt: 2.7, screen: (b) => <RiddleScreen b={b} /> },
 ]
+
+/** Every step title is one line at the same size; this is the largest that fits the longest one beside its number. */
+const STEP_TITLE_SIZE = 48
 
 /** One Instagram screen per step, story-style progress on top, the instruction underneath. */
 function Steps({ t }: { t: number }) {
@@ -859,7 +862,7 @@ function Steps({ t }: { t: number }) {
               {done > 0 ? s.shut ? <Lock size={56} strokeWidth={2.8} aria-hidden="true" style={{ transform: `scale(${pop})` }} /> : <Check size={64} strokeWidth={3.4} aria-hidden="true" style={{ transform: `scale(${pop})` }} /> : i + 1}
             </span>
             <span style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "left" }}>
-              <span style={{ ...cond(56, C.cream, { fontWeight: 800, lineHeight: 1.02 }), textShadow: softShadow }}>{s.title}</span>
+              <span style={{ ...cond(STEP_TITLE_SIZE, C.cream, { fontWeight: 800, lineHeight: 1.02, whiteSpace: "nowrap" }), textShadow: softShadow }}>{s.title}</span>
               {s.sub && <span style={{ ...cond(34, MUTED, { fontWeight: 600, lineHeight: 1.05 }), textShadow: softShadow }}>{s.sub}</span>}
             </span>
           </div>
@@ -880,7 +883,7 @@ function OpenDate({ t }: { t: number }) {
     <Scene t={t} a={a} b={S.first}>
       <Shade strength={0.8} />
       <div style={{ ...centered, top: 288 }}>
-        <div style={{ ...cond(46, C.cream, { fontWeight: 700, letterSpacing: "0.1em", whiteSpace: "nowrap" }), textShadow: softShadow }}>Ο ΓΡΙΦΟΣ ΤΗΣ ΑΦΙΣΑΣ ΕΙΝΑΙ ΑΚΟΜΑ</div>
+        <div style={{ ...cond(46, C.cream, { fontWeight: 700, letterSpacing: "0.1em", whiteSpace: "nowrap" }), textShadow: softShadow }}>Ο ΓΡΙΦΟΣ ΕΙΝΑΙ</div>
         <Pop t={t} at={a + BEAT} style={{ marginTop: 14 }}>
           <div style={{ ...row, gap: 22 }}>
             <Lock size={112} color={C.pink} strokeWidth={2.8} aria-hidden="true" style={{ flexShrink: 0, transform: `rotate(${rattle}deg)`, filter: "drop-shadow(0 6px 16px rgba(0,0,0,0.6))" }} />
