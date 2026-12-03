@@ -135,7 +135,7 @@ export function PhraseReveal({ text }: { text: string }) {
             Κράτησέ το για τον εαυτό σου.
           </p>
           <p className="max-w-[46ch] text-pretty font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/60 sm:text-base">
-            Το Καρναβάλι μόλις ξεκίνησε.
+            Το κυνήγι μόλις ξεκίνησε.
           </p>
         </motion.div>
       </div>

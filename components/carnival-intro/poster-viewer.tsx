@@ -634,7 +634,7 @@ export function PosterViewer({
         <div
           ref={posterRef}
           role="img"
-          aria-label={lantern ? "Η πρόσκληση στο φως του φαναριού" : "Η πρόσκληση του The Hunt για το Καλαματιανό Καρναβάλι"}
+          aria-label={lantern ? "Η πρόσκληση στο φως του φαναριού" : "Η πρόσκληση του The Hunt"}
           className="absolute left-0 top-0 overflow-hidden rounded-[2px] shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(224,176,74,0.12)] will-change-transform"
           style={{ containerType: "inline-size" } as CSSProperties}
         >

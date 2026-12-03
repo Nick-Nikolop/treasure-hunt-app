@@ -5,11 +5,10 @@ import { Flame, KeyRound, NotebookPen, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { recordGtaStep, resetCarnivalCooldown, saveCarnivalNotes } from "@/app/gta-giveaway/actions"
-import { CrownBrand } from "@/components/crown/brand"
-import { CROWN, CROWN_INTRO_BAR, PALETTE as SITE_PALETTE } from "@/components/landing6/data"
+import { CROWN_INTRO_BAR, PALETTE as SITE_PALETTE } from "@/components/landing6/data"
 import { Footer } from "@/components/landing6/footer"
 import { RoseDivider } from "@/components/landing6/ornaments"
-import { QuestButton } from "@/components/landing6/quest-button"
+import { QuestButton, QuestRule } from "@/components/landing6/quest-button"
 import { Topbar } from "@/components/landing6/topbar"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
@@ -294,9 +293,6 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
 
       <div className="relative" inert={viewer}>
         <Topbar
-          brand={<CrownBrand />}
-          brandLabel="Το χαμένο στέμμα"
-          brandHref={CROWN}
           config={CROWN_INTRO_BAR}
           tools={
             <button
@@ -321,7 +317,7 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
               <Reveal order={1}>
                 <p className="flex items-center gap-3 font-sans text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--ci-gold)] sm:text-xs sm:tracking-[0.4em]">
                   <span aria-hidden="true" className="hidden h-px w-8 bg-[var(--ci-gold)]/60 min-[400px]:block" />
-                  Καλαματιανό Καρναβάλι · The Hunt
+                  The Hunt · GTA VI Giveaway
                   <span aria-hidden="true" className="hidden h-px w-8 bg-[var(--ci-gold)]/60 min-[400px]:block lg:hidden" />
                 </p>
               </Reveal>
@@ -345,7 +341,7 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
                 className="mx-auto flex max-w-[48ch] flex-col gap-4 text-center font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/75 sm:text-base lg:mx-0 lg:text-left lg:text-lg"
               >
                 <p className="text-pretty font-serif text-lg italic text-[var(--ci-cream)]/80 sm:text-xl">
-                  Η πρόσκληση του Καρναβαλιού κρύβει κάτι που το μάτι δεν βλέπει. Στο κανονικό φως είναι απλώς μια πρόσκληση.
+                  Η πρόσκληση κρύβει κάτι που το μάτι δεν βλέπει. Στο κανονικό φως είναι απλώς μια πρόσκληση.
                 </p>
                 <p className="flex items-start gap-3 border border-[var(--ci-gold)]/30 bg-[var(--ci-ash)] px-4 py-3 text-left text-pretty text-[var(--ci-cream)]">
                   <Flame className="mt-1 size-4 shrink-0 text-[var(--ci-flame)] drop-shadow-[0_0_8px_rgba(255,160,80,0.8)]" aria-hidden="true" />
@@ -356,8 +352,12 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
                 <p className="text-pretty">Ό,τι άλλο χρειάζεσαι υπάρχει ήδη εκεί έξω. Κανείς δεν θα σου πει πού.</p>
               </Reveal>
               <Reveal order={5}>
-                <div ref={ctaRef} className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:gap-4 lg:items-start">
+                <div ref={ctaRef} className="mx-auto flex w-full max-w-sm flex-col gap-4 sm:max-w-xl lg:mx-0">
+                  <QuestRule />
+                  <div className="grid gap-3 sm:grid-cols-[1.35fr_1fr] sm:gap-4">
                   <QuestButton
+                    rules={false}
+                    block
                     href="#ci-invitation"
                     track="carnival-poster-open-cta"
                     onClick={(e) => {
@@ -368,6 +368,8 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
                     Άνοιξε την πρόσκληση
                   </QuestButton>
                   <QuestButton
+                    rules={false}
+                    block
                     href="#ci-lock"
                     tone="ghost"
                     track="carnival-have-key"
@@ -379,6 +381,8 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
                     <KeyRound className="size-4 text-[var(--ci-gold)] group-hover:text-[var(--ci-night)]" aria-hidden="true" />
                     Έχω κλειδί
                   </QuestButton>
+                  </div>
+                  <QuestRule flip />
                 </div>
               </Reveal>
             </div>
@@ -452,7 +456,7 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
         </main>
 
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-5 pb-10 sm:flex-row sm:px-8">
-          <p className="font-sans text-sm text-[var(--ci-cream)]/45">The Hunt × Καλαματιανό Καρναβάλι</p>
+          <p className="font-sans text-sm text-[var(--ci-cream)]/45">The Hunt · GTA VI Giveaway</p>
           {isAdmin && (
           <button
             type="button"

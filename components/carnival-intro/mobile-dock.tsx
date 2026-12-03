@@ -45,12 +45,12 @@ export function MobileDock({
 
   const primary =
     step === 1
-      ? { label: "Άνοιξε την πρόσκληση", icon: Maximize2, onClick: onPoster }
+      ? { label: "Άνοιξε την πρόσκληση", short: "Άνοιξε", icon: Maximize2, onClick: onPoster }
       : step === 2
-        ? { label: "Έχω κλειδί", icon: KeyRound, onClick: onKey }
+        ? { label: "Έχω κλειδί", short: "Έχω κλειδί", icon: KeyRound, onClick: onKey }
         : step === 3
-          ? { label: "Διάβασέ το", icon: ScrollText, onClick: onDecrypt }
-          : { label: "Το μήνυμα", icon: Check, onClick: onDecrypt }
+          ? { label: "Διάβασέ το", short: "Διάβασέ το", icon: ScrollText, onClick: onDecrypt }
+          : { label: "Το μήνυμα", short: "Το μήνυμα", icon: Check, onClick: onDecrypt }
   const Icon = primary.icon
   const done = Math.min(step - 1, STEPS.length)
 
@@ -66,9 +66,14 @@ export function MobileDock({
           transition={{ duration: 0.5, ease: EASE }}
         >
           <div className="flex items-center gap-2 rounded-full border border-[var(--ci-gold)]/30 bg-[var(--ci-ash)]/95 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5 pl-3">
-              <p className="truncate font-sans text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ci-gold)]">
-                {step > STEPS.length ? "Ολοκληρώθηκε" : `${step}/3 · ${STEPS[step - 1]}`}
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pl-3">
+              <p className="flex items-baseline gap-1.5 whitespace-nowrap font-sans leading-none">
+                <span className="text-[13px] font-bold text-[var(--ci-cream)]">
+                  {step > STEPS.length ? "Τέλος" : STEPS[step - 1]}
+                </span>
+                {step <= STEPS.length && (
+                  <span className="text-[11px] font-bold tabular-nums text-[var(--ci-gold)]">{step}/3</span>
+                )}
               </p>
               <ol className="flex gap-1" aria-hidden="true">
                 {STEPS.map((s, i) => (
@@ -110,7 +115,8 @@ export function MobileDock({
               className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--ci-gold)] px-4 font-sans text-[13px] font-bold text-[var(--ci-night)] transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-cream)]"
             >
               <Icon className="size-4" aria-hidden="true" />
-              {primary.label}
+              <span className="min-[380px]:hidden">{primary.short}</span>
+              <span className="hidden min-[380px]:inline">{primary.label}</span>
             </button>
           </div>
         </motion.nav>

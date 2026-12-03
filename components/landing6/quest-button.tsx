@@ -16,6 +16,8 @@ export function QuestButton({
   size = "md",
   className,
   track,
+  rules = true,
+  block = false,
 }: {
   href: string
   children: ReactNode
@@ -25,6 +27,10 @@ export function QuestButton({
   size?: "md" | "lg"
   className?: string
   track?: string
+  /** Off when a group draws one shared pair of rules around several buttons (see `QuestRule`). */
+  rules?: boolean
+  /** Stretch the face to the full width of its slot, so stacked or paired buttons line up. */
+  block?: boolean
 }) {
   const paper = tone === "paper"
   return (
@@ -35,15 +41,17 @@ export function QuestButton({
       className={cn(
         "group relative inline-flex flex-col items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-4",
         size === "lg" ? "gap-3" : "gap-2",
+        block && "w-full",
         paper
           ? "focus-visible:ring-[var(--l6-wine)] focus-visible:ring-offset-[var(--l6-cream)]"
           : "focus-visible:ring-[var(--l6-gold)] focus-visible:ring-offset-[var(--l6-night)]",
         className,
       )}
     >
-      <Rule paper={paper} />
+      {rules && <Rule paper={paper} />}
       <span
         className={cn(
+          block && "w-full",
           "relative inline-flex items-center justify-center gap-3 rounded-full border text-center font-sans font-bold uppercase transition duration-500 group-active:scale-[0.98]",
           tone !== "ghost" &&
             "before:pointer-events-none before:absolute before:inset-1 before:rounded-full before:border before:border-[#8a5f17]/45 before:transition-colors before:duration-500 group-hover:before:border-[#8a5f17]/80 sm:before:inset-[5px]",
@@ -60,9 +68,14 @@ export function QuestButton({
       >
         {children}
       </span>
-      <Rule flip paper={paper} />
+      {rules && <Rule flip paper={paper} />}
     </Link>
   )
+}
+
+/** The engraved rule on its own, for a group of buttons that shares one pair. */
+export function QuestRule({ flip = false }: { flip?: boolean }) {
+  return <Rule flip={flip} />
 }
 
 function Rule({ flip = false, paper = false }: { flip?: boolean; paper?: boolean }) {
