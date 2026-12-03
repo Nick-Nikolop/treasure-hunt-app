@@ -20,6 +20,18 @@ import {
 
 type StoredConsent = { decision: CookieDecision; v: string }
 
+/** Fired on window once the visitor answers the banner, so other popups can wait their turn. */
+export const COOKIE_DECIDED_EVENT = "thehunt:cookie-decided"
+
+/** True when the banner will not show (a current-version decision is stored). */
+export function hasCookieDecision(): boolean {
+  try {
+    return readStored()?.v === COOKIE_POLICY_VERSION
+  } catch {
+    return true
+  }
+}
+
 function readStored(): StoredConsent | null {
   if (typeof document === "undefined") return null
   // Prefer the cookie (server-visible), fall back to localStorage.
@@ -68,6 +80,7 @@ export function CookieConsent() {
     persistLocally(decision)
     setOpen(false)
     onConsentChange(decision)
+    window.dispatchEvent(new Event(COOKIE_DECIDED_EVENT))
 
     // Fire-and-forget: persist an auditable record server-side. Failures here
     // must never block the visitor, so we ignore rejections.

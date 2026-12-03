@@ -80,7 +80,7 @@ export function Notebook({
         className="flex items-center justify-between gap-4 border-b border-[var(--ci-night)]/10 px-6 pb-4 pt-2 md:pt-4"
       >
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-[var(--ci-wine)] text-[var(--ci-cream)]">
+          <span className="grid size-9 place-items-center rounded-full bg-[var(--ci-night)] text-[var(--ci-gold)]">
             <NotebookPen className="size-4" aria-hidden="true" />
           </span>
           <div className="flex flex-col">
@@ -94,7 +94,7 @@ export function Notebook({
           type="button"
           onClick={onClose}
           aria-label="Κλείσιμο σημειωματάριου"
-          className="grid size-10 place-items-center rounded-full text-[var(--ci-night)]/60 transition hover:bg-[var(--ci-night)]/5 hover:text-[var(--ci-night)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-wine)]"
+          className="grid size-10 place-items-center rounded-full text-[var(--ci-night)]/60 transition hover:bg-[var(--ci-night)]/5 hover:text-[var(--ci-night)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
         >
           <X className="size-5" aria-hidden="true" />
         </button>
@@ -113,7 +113,7 @@ export function Notebook({
         className="min-h-0 flex-1 resize-none bg-transparent px-6 pb-6 pt-[0.4rem] font-serif text-lg leading-8 text-[var(--ci-night)] outline-none placeholder:italic placeholder:text-[var(--ci-night)]/35"
         style={{
           backgroundImage:
-            "linear-gradient(to right, transparent 2.6rem, rgba(107,16,36,0.25) 2.6rem, rgba(107,16,36,0.25) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgba(22,2,10,0.1) calc(2rem - 1px), rgba(22,2,10,0.1) 2rem)",
+            "linear-gradient(to right, transparent 2.6rem, rgba(168,118,31,0.45) 2.6rem, rgba(168,118,31,0.45) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)), repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgba(12,9,7,0.1) calc(2rem - 1px), rgba(12,9,7,0.1) 2rem)",
           backgroundAttachment: "local",
           paddingLeft: "3.4rem",
         }}

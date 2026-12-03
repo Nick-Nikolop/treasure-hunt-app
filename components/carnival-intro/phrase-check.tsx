@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion"
 import { Loader2, ScrollText } from "lucide-react"
 import { useState, useTransition } from "react"
-import { checkCarnivalPhrase } from "@/app/carnival-intro/actions"
+import { checkCarnivalPhrase } from "@/app/gta-giveaway/actions"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { CIPHER_LETTERS, CIPHERTEXT } from "@/lib/carnival-intro/poster"

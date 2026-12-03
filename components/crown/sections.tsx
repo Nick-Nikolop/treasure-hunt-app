@@ -58,8 +58,8 @@ export function Treasure() {
         main="ΤΟ ΧΑΜΕΝΟ ΣΤΕΜΜΑ"
         lead={
           <p>
-            Συνολικό έπαθλο <strong className="whitespace-nowrap text-[1.15em] font-bold text-[var(--l6-gold)]">{PRIZE}*</strong> για τις νικητήριες ομάδες που θα λύσουν τους γρίφους και θα φτάσουν ως το
-            στέμμα της Ιζαμπώ.
+            Συνολικό έπαθλο <strong className="whitespace-nowrap text-[1.15em] font-bold text-[var(--l6-gold)]">{PRIZE}*</strong> για τις νικήτριες ομάδες που θα λύσουν τους γρίφους και θα φτάσουν ως τον
+            θησαυρό της Ιζαμπώ.
           </p>
         }
       />
@@ -274,7 +274,7 @@ export function Community() {
           ΜΕΙΝΕ ΣΤΟ ΚΥΝΗΓΙ
         </h2>
         <p className="max-w-[52ch] text-pretty font-sans text-base leading-[1.75] text-[var(--l6-cream)]/80 sm:text-lg">
-          Θέλεις να μάθεις πρώτος τα νέα, τα στοιχεία και πότε βρέθηκε το στέμμα; Ακολούθησέ μας. Εκεί ανακοινώνουμε τα πάντα και εκεί θα βρεις κι άλλους κυνηγούς.
+          Θέλεις να μάθεις πρώτος τα νέα, τα στοιχεία και πότε βρέθηκε ο θησαυρός; Ακολούθησέ μας. Εκεί ανακοινώνουμε τα πάντα και εκεί θα βρεις κι άλλους κυνηγούς.
         </p>
       </motion.div>
       <ul className="flex w-full max-w-md justify-center gap-2 sm:w-auto sm:max-w-none sm:gap-3">

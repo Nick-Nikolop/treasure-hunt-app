@@ -53,7 +53,7 @@ const EL: Doc = {
         blocks: [
           {
             k: "p",
-            t: "Πρόκειται για ένα κυνήγι θησαυρού που εκτυλίσσεται στην πόλη της Καλαμάτας, Μεσσηνία, Ελλάδα. Οι συμμετέχοντες λύνουν γρίφους, εντοπίζουν σημάδια στον αστικό χώρο και σαρώνουν κωδικούς QR για να προχωρήσουν στη διαδρομή. Το παιχνίδι απευθύνεται σε ομάδες έως πέντε ατόμων.",
+            t: "Πρόκειται για ένα κυνήγι θησαυρού που εκτυλίσσεται στην πόλη της Καλαμάτας, Μεσσηνία, Ελλάδα. Οι συμμετέχοντες λύνουν γρίφους, εντοπίζουν σημάδια στον αστικό χώρο και σαρώνουν κωδικούς QR για να προχωρήσουν στη διαδρομή. Κάθε κυνήγι έχει τους δικούς του κανόνες: πόσα άτομα έχει κάθε ομάδα, ποια μέρη της διαδρομής είναι δωρεάν και ποια χρειάζονται εισιτήριο, πότε τελειώνει το κυνήγι, ποιος κερδίζει και πώς μοιράζεται το έπαθλο. Οι κανόνες αυτοί αναφέρονται στη σελίδα κάθε κυνηγιού και στους όρους του επάθλου του, και συμπληρώνουν τους παρόντες όρους.",
           },
           {
             k: "p",
@@ -117,7 +117,7 @@ const EL: Doc = {
         blocks: [
           {
             k: "p",
-            t: "Η κατάταξη βασίζεται στην πρόοδο της ομάδας, στις σωστές λύσεις και στις χρονικές σημάνσεις που καταγράφονται από την υπηρεσία. Ο διοργανωτής μπορεί να ελέγξει τα αποτελέσματα πριν την ανακοίνωση των νικητών και να αποκλείσει συμμετοχές που παραβιάζουν τους κανόνες. Σε περίπτωση ισοβαθμίας, ο διοργανωτής μπορεί να εφαρμόσει πρόσθετο κριτήριο ή να ζητήσει επιπλέον διαδικασία επίλυσης. Τυχόν βραβεία δεν ανταλλάσσονται με χρήματα, εκτός αν αναφέρεται ρητά κάτι διαφορετικό.",
+            t: "Τα κριτήρια νίκης, ο αριθμός των νικητών και ο τρόπος που μοιράζεται κάθε έπαθλο ορίζονται ξεχωριστά για κάθε κυνήγι, στη σελίδα του και στους όρους του επάθλου του. Όπου αυτοί δεν ορίζουν κάτι διαφορετικό, η κατάταξη βασίζεται στην πρόοδο της ομάδας, στις σωστές λύσεις και στις χρονικές σημάνσεις που καταγράφονται από την υπηρεσία. Ο διοργανωτής μπορεί να ελέγξει τα αποτελέσματα πριν την ανακοίνωση των νικητών και να αποκλείσει συμμετοχές που παραβιάζουν τους κανόνες. Σε περίπτωση ισοβαθμίας, ο διοργανωτής μπορεί να εφαρμόσει πρόσθετο κριτήριο ή να ζητήσει επιπλέον διαδικασία επίλυσης. Τυχόν βραβεία δεν ανταλλάσσονται με χρήματα, εκτός αν αναφέρεται ρητά κάτι διαφορετικό.",
           },
         ],
       },
@@ -329,7 +329,7 @@ const EN: Doc = {
         blocks: [
           {
             k: "p",
-            t: `This is a treasure hunt that takes place in the city of Kalamata, ${GEO.regionEn}, Greece. Participants solve clues, locate marks in the urban space and scan QR codes to advance along the trail. The game is designed for teams of up to five people.`,
+            t: `This is a treasure hunt that takes place in the city of Kalamata, ${GEO.regionEn}, Greece. Participants solve clues, locate marks in the urban space and scan QR codes to advance along the trail. Each hunt has its own rules: how many people a team has, which parts of the trail are free and which need a ticket, when the hunt ends, who wins and how the prize is split. These rules are stated on each hunt's page and in its prize terms, and they complement these terms.`,
           },
           {
             k: "p",
@@ -393,7 +393,7 @@ const EN: Doc = {
         blocks: [
           {
             k: "p",
-            t: "The ranking is based on each team's progress, correct solutions and the timestamps recorded by the service. The organiser may review the results before announcing the winners and may disqualify entries that break the rules. In the event of a tie, the organiser may apply an additional criterion or request a further resolution process. Any prizes are not exchangeable for cash, unless expressly stated otherwise.",
+            t: "The winning criteria, the number of winners and how each prize is split are set separately for each hunt, on its page and in its prize terms. Where they do not say otherwise, the ranking is based on each team's progress, correct solutions and the timestamps recorded by the service. The organiser may review the results before announcing the winners and may disqualify entries that break the rules. In the event of a tie, the organiser may apply an additional criterion or request a further resolution process. Any prizes are not exchangeable for cash, unless expressly stated otherwise.",
           },
         ],
       },

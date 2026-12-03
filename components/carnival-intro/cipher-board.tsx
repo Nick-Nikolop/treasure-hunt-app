@@ -92,7 +92,7 @@ export function CipherBoard({
                 >
                   <span
                     aria-hidden="true"
-                    className="grid h-14 w-10 place-items-center rounded-lg border border-[var(--ci-gold)]/35 bg-[linear-gradient(180deg,rgba(224,176,74,0.16),rgba(107,16,36,0.35))] font-serif text-2xl font-bold text-[var(--ci-gold)] shadow-[inset_0_1px_0_rgba(245,236,219,0.12)] sm:h-16 sm:w-12 sm:text-3xl"
+                    className="grid h-14 w-10 place-items-center border border-[var(--ci-gold)]/45 bg-[var(--ci-ash)] font-serif text-2xl font-bold text-[var(--ci-gold)] shadow-[inset_0_1px_0_rgba(245,236,219,0.12)] sm:h-16 sm:w-12 sm:text-3xl"
                   >
                     {ch}
                   </span>
@@ -119,7 +119,7 @@ export function CipherBoard({
                     spellCheck={false}
                     maxLength={2}
                     aria-label={`Γράμμα ${i + 1} από ${CIPHER_LETTERS}, κρυπτογραφημένο ${ch}`}
-                    className="h-12 w-10 rounded-lg border-b-2 border-[var(--ci-cream)]/25 bg-[var(--ci-cream)]/5 text-center font-serif text-2xl font-bold uppercase text-[var(--ci-cream)] caret-[var(--ci-gold)] outline-none transition focus:border-[var(--ci-gold)] focus:bg-[var(--ci-cream)]/10 sm:h-14 sm:w-12 read-only:border-[var(--ci-gold)] read-only:text-[var(--ci-gold)]"
+                    className="h-12 w-10 border-b-2 border-[var(--ci-cream)]/25 bg-[var(--ci-cream)]/5 text-center font-serif text-2xl font-bold uppercase text-[var(--ci-cream)] caret-[var(--ci-gold)] outline-none transition focus:border-[var(--ci-gold)] focus:bg-[var(--ci-cream)]/10 sm:h-14 sm:w-12 read-only:border-[var(--ci-gold)] read-only:text-[var(--ci-gold)]"
                   />
                   )}
                 </motion.div>

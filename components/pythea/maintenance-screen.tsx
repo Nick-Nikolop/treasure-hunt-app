@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEve
 import { Instagram, Loader2, LogIn, RotateCw } from "lucide-react"
 import { signIn } from "@/lib/auth-client"
 import { checkMaintenanceLogin } from "@/app/actions/maintenance-login"
-import { PALETTE } from "@/components/carnival-intro/palette"
+import { MAINT_PALETTE as PALETTE } from "@/components/carnival-intro/palette"
 import { PALETTE as SITE_PALETTE, SOCIALS } from "@/components/landing6/data"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"

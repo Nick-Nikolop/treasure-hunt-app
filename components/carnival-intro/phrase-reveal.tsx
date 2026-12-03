@@ -1,6 +1,7 @@
 "use client"
 
 import { motion, useReducedMotion } from "framer-motion"
+import { Frame } from "@/components/landing6/ornaments"
 import { CIPHERTEXT } from "@/lib/carnival-intro/poster"
 import { EASE } from "./palette"
 
@@ -85,7 +86,7 @@ export function PhraseReveal({ text }: { text: string }) {
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: EASE }}
-      className="relative w-full max-w-5xl overflow-hidden rounded-[2rem] bg-[var(--ci-night)] p-2 shadow-[0_40px_120px_-40px_rgba(224,176,74,0.45)]"
+      className="relative w-full max-w-5xl overflow-hidden bg-[var(--ci-ash)] p-2 shadow-[0_40px_120px_-40px_rgba(224,176,74,0.45)]"
     >
       <motion.div
         aria-hidden="true"
@@ -96,8 +97,8 @@ export function PhraseReveal({ text }: { text: string }) {
         style={{ background: "radial-gradient(ellipse 60% 55% at 50% 45%, rgba(224,176,74,0.22), transparent 70%)" }}
       />
 
-      <div className="relative flex flex-col items-center gap-10 rounded-[1.6rem] border border-[var(--ci-gold)]/35 px-5 py-14 text-center sm:px-10 sm:py-16">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.25rem] border border-dashed border-[var(--ci-gold)]/15" />
+      <div className="relative flex flex-col items-center gap-10 border border-[var(--ci-gold)]/40 px-5 py-14 text-center sm:px-10 sm:py-16">
+        <Frame className="opacity-70" />
 
         <div className="flex flex-col items-center gap-3">
           <span className="font-sans text-xs font-bold uppercase tracking-[0.42em] text-[var(--ci-gold)]">Το μήνυμα άνοιξε</span>

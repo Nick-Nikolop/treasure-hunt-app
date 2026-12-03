@@ -60,10 +60,11 @@ export const EV = {
   carnivalOpening: "carnival.opening", // durationMs; props: { action: "finished" | "skipped" }
   // landing office walk-in opening (phone hero)
   officeIntro: "office.intro", // durationMs; props: { action: "finished" | "skipped", device }
-  carnivalUv: "carnival.uv_toggle", // props: { on }
-  carnivalMarks: "carnival.marks_found", // props: { mark, total } (once per mark per poster view)
-  carnivalPosterOpen: "carnival.poster_open", // props: { fullscreen }
-  carnivalPosterClose: "carnival.poster_close", // durationMs; props: { uv, zoomed }
+  carnivalUv: "carnival.uv_toggle", // OLD (UV torch, before the lantern); kept so old journeys still read
+  carnivalLantern: "carnival.lantern", // props: { on, first }
+  carnivalMarks: "carnival.marks_found", // props: { mark, total } (once per mark, when the lantern has heated it)
+  carnivalPosterOpen: "carnival.poster_open", // the invitation opened full screen; props: { fullscreen }
+  carnivalPosterClose: "carnival.poster_close", // durationMs; props: { lantern, zoomed } (older rows: { uv, zoomed })
   carnivalNotesOpen: "carnival.notes_open", // props: { where: "poster" | "page" }
   carnivalWorksheet: "carnival.worksheet", // props: { filled, total } (never the letters)
   carnivalKeyCheck: "carnival.key_check", // props: { result: "correct" | "close" | "wrong" | "unset" | "cooldown", attempt, remaining }
@@ -115,6 +116,10 @@ export const EV = {
   inviteCopy: "team.invite_copy",
   pastCrewView: "team.past_crew_view", // props: { hunt, position }
   // Founder tools
+  adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open", ok? }
+  // /gta-giveaway promotion on the landings (popup + top-bar chip)
+  gtaPopup: "gta.popup", // props: { action: "shown" | "open" | "later" | "close", variant: "soon" | "open" | "continue" | "solved" | "closed" }
+  gtaChip: "gta.chip", // top-bar «GTA VI Giveaway» chip. props: { solved, where: "topbar" | "menu" }
   adminSettings: "admin.settings", // props: { action: "open" }
   adminViewAs: "admin.view_as", // props: { action: "start" | "stop", ok? }
   // Leaderboard

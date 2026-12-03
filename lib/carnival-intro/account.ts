@@ -13,6 +13,7 @@ const STATEMENTS = [
     "result" text NOT NULL,
     "createdAt" timestamptz NOT NULL DEFAULT now()
   )`,
+  `ALTER TABLE "carnival_key_attempt" ADD COLUMN IF NOT EXISTS "input" text`,
   `CREATE INDEX IF NOT EXISTS carnival_key_attempt_user_idx ON carnival_key_attempt ("userId", "createdAt")`,
   `CREATE TABLE IF NOT EXISTS "carnival_notes" (
     "userId" text PRIMARY KEY,
@@ -80,7 +81,12 @@ export async function attemptKey(userId: string, input: string): Promise<KeyAtte
     await pause(450)
     const verdict = verifyKey(input)
     if (verdict !== "unset") {
-      await client.query(`INSERT INTO carnival_key_attempt ("userId", "result") VALUES ($1, $2)`, [userId, verdict])
+      // The typed key is kept for the giveaway's admin timeline (admins only, never sent to analytics).
+      await client.query(`INSERT INTO carnival_key_attempt ("userId", "result", "input") VALUES ($1, $2, $3)`, [
+        userId,
+        verdict,
+        input.slice(0, 64),
+      ])
     }
     const quota = await quotaFor(client, userId)
     await client.query("COMMIT")

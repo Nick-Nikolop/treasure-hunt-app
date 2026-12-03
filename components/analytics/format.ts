@@ -289,13 +289,15 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
       }
     case "carnival.uv_toggle":
       return { text: p.on ? "Turned on the UV light on the poster" : "Turned off the UV light", detail: null, tone: "normal" }
+    case "carnival.lantern":
+      return { text: p.on ? "Lit the lantern over the invitation" : "Put out the lantern", detail: p.first ? "first time" : null, tone: "normal" }
     case "carnival.marks_found":
-      return { text: "Lit a hidden UV mark on the poster", detail: p.found != null ? `${String(p.found)}/${String(p.total ?? "?")}` : `mark ${String(p.mark ?? "?")}`, tone: "key" }
+      return { text: "Revealed a hidden lemon-ink mark", detail: p.found != null ? `${String(p.found)}/${String(p.total ?? "?")}` : `mark ${String(p.mark ?? "?")}`, tone: "key" }
     case "carnival.poster_open":
-      return { text: "Opened the carnival poster full screen", detail: null, tone: "normal" }
+      return { text: "Opened the carnival invitation full screen", detail: null, tone: "normal" }
     case "carnival.poster_close":
       return {
-        text: p.uv ? "Closed the poster after using the UV torch" : "Closed the poster",
+        text: p.lantern ? "Closed the invitation after heating it with the lantern" : p.uv ? "Closed the poster after using the UV torch" : "Closed the invitation",
         detail: e.durationMs ? duration(e.durationMs) : null,
         tone: "quiet",
       }
@@ -378,6 +380,27 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: p.uv ? "UV on" : "UV off",
         tone: "quiet",
       }
+    case "gta.popup":
+      return {
+        text:
+          p.action === "open"
+            ? "Opened the GTA VI giveaway from the popup"
+            : p.action === "later"
+              ? "Chose «later» on the GTA VI giveaway popup"
+              : p.action === "close"
+                ? "Closed the GTA VI giveaway popup"
+                : "Saw the GTA VI giveaway popup",
+        detail: str(p.variant) ?? null,
+        tone: p.action === "open" ? "normal" : "quiet",
+      }
+    case "gta.chip":
+      return {
+        text: "Opened the GTA VI giveaway from the top bar",
+        detail: p.solved ? "already solved" : str(p.where) ?? null,
+        tone: "normal",
+      }
+    case "admin.gta":
+      return { text: `Admin GTA VI tab: ${String(p.action ?? "")}`, detail: null, tone: "quiet" }
     case "carnival.dock":
       return {
         text:

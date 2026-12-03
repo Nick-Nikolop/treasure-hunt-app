@@ -10,6 +10,8 @@ const nextConfig = {
     return [
       { source: "/landing6", destination: "/", permanent: true },
       { source: "/landing6/hunts", destination: "/hunts", permanent: true },
+      { source: "/carnival-intro", destination: "/gta-giveaway", permanent: true },
+      { source: "/carnival-intro/:path*", destination: "/gta-giveaway/:path*", permanent: true },
     ]
   },
   experimental: {

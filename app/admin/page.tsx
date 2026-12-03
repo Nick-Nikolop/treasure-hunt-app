@@ -15,7 +15,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams
   // Guard: only superadmins (or the bootstrap email, auto-promoted) get in.
   const admin = await getAdminUser()
   if (!admin) redirect("/")
@@ -37,6 +38,7 @@ export default async function AdminPage() {
           currentUserId={admin.id}
           isBootstrap={isBootstrapEmail(admin.email)}
           crown={crown}
+          initialTab={tab}
         />
       </div>
       <a

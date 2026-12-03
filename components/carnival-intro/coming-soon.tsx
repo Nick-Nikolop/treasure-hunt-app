@@ -9,8 +9,8 @@ export function CarnivalComingSoon() {
       <main className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-col items-center justify-center gap-10 px-5 py-16 sm:px-8 lg:flex-row lg:gap-16">
         <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--l6-gold)]/25 lg:max-w-md">
           <Image
-            src="/crown/path-carnival.webp"
-            alt="Χέρι με βελούδινο γάντι κρατά χρυσή καρναβαλική μάσκα με φτερά, μέσα σε βροχή από κομφετί"
+            src="/carnival/invitation.webp"
+            alt="Μια παλιά πρόσκληση σε περγαμηνή, θολή πίσω από ένα σημάδι «Έρχεται σύντομα»"
             fill
             priority
             sizes="(min-width: 1024px) 28rem, 24rem"
@@ -25,13 +25,13 @@ export function CarnivalComingSoon() {
 
         <div className="flex max-w-xl flex-col items-center gap-6 text-center lg:items-start lg:text-left">
           <p className="font-sans text-xs font-bold uppercase tracking-[0.24em] text-[var(--l6-gold)]">
-            The Hunt × Καλαματιανό Καρναβάλι
+            The Hunt
           </p>
           <h1 className="text-balance font-serif text-4xl font-black leading-tight text-[var(--l6-cream)] sm:text-5xl">
             Μια γεύση από όσα έρχονται
           </h1>
           <p className="text-pretty font-sans text-base leading-relaxed text-[var(--l6-cream)]/75">
-            Ετοιμάζουμε ένα μικρό δείγμα του κυνηγιού: μια αφίσα, ένα κρυπτογραφημένο μήνυμα κι ένα κλειδί που θα πρέπει να βρεις
+            Ετοιμάζουμε ένα μικρό δείγμα του κυνηγιού: μια πρόσκληση, ένα κρυπτογραφημένο μήνυμα κι ένα κλειδί που θα πρέπει να βρεις
             μόνος σου. Δεν είναι ο πρόλογος, είναι μια πρώτη ματιά στον τρόπο που παίζεται το The Hunt. Ανοίγει σύντομα.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">

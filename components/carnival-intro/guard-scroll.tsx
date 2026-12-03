@@ -9,9 +9,31 @@ import { EV } from "@/lib/analytics-events"
 import { EASE } from "./palette"
 
 const INK = "#1f1207"
-const RED = "#7a1a12"
-const LINE = "#6e2a17"
+const RED = "#5a2a0c"
+const LINE = "#8a5f17"
+const TITLE = "#6e1621"
 const INKED = "[filter:url(#ci-ink-bleed)]"
+
+/** Every image the open sheet paints; decoded before it unrolls so the ink never shows on bare night. */
+const SHEET_ASSETS = [
+  "/carnival/scroll-sheet.webp",
+  "/carnival/scroll-ground.webp",
+  "/carnival/scroll-guard-b.webp",
+  "/carnival/scroll-guard-p.webp",
+  ...Array.from({ length: 7 }, (_, i) => `/carnival/scroll-stone-${i + 1}.webp`),
+]
+
+let sheetReady: Promise<void> | null = null
+function preloadSheet() {
+  sheetReady ??= Promise.all(
+    SHEET_ASSETS.map((src) => {
+      const img = new Image()
+      img.src = src
+      return img.decode().catch(() => undefined)
+    }),
+  ).then(() => undefined)
+  return sheetReady
+}
 
 type Segment = string | { mark: string }
 
@@ -210,7 +232,7 @@ function SheetBody({ open, reduce, base, id }: { open: boolean; reduce: boolean;
   const shared = { open, variants: item }
 
   return (
-    <div id={id} className="relative isolate bg-[url('/carnival/scroll-sheet.webp')] bg-[length:100%_100%] bg-no-repeat" style={{ aspectRatio: "707 / 1000" }}>
+    <div id={id} className="relative isolate bg-transparent bg-[url('/carnival/scroll-sheet.webp')] bg-[length:100%_100%] bg-no-repeat" style={{ aspectRatio: "707 / 1000" }}>
       <div className="relative flex flex-col items-center px-[12%] pb-[10%] pt-[11%] text-center mix-blend-multiply">
         <span aria-hidden="true" className={`pointer-events-none absolute inset-x-[7%] inset-y-[5%] ${INKED}`}>
           <Corner className="left-0 top-0" />
@@ -224,7 +246,7 @@ function SheetBody({ open, reduce, base, id }: { open: boolean; reduce: boolean;
         </Reveal>
 
         <Reveal {...shared} i={1} className={`mt-2 sm:mt-4 ${INKED}`}>
-          <h3 className="text-balance font-serif text-[1.75rem] font-bold italic leading-tight sm:text-[2.6rem]" style={{ color: RED }}>
+          <h3 className="text-balance font-serif text-[1.75rem] font-bold italic leading-tight sm:text-[2.6rem]" style={{ color: TITLE }}>
             Η Πύλη των Δύο Φρουρών
           </h3>
         </Reveal>
@@ -488,9 +510,20 @@ export function GuardScroll() {
   const [zoom, setZoom] = useState(false)
   const base = reduce ? 0 : 1.2
 
+  const [preparing, setPreparing] = useState(false)
+
+  useEffect(() => {
+    void preloadSheet()
+  }, [])
+
   const openScroll = () => {
+    if (preparing) return
     track(EV.carnivalScroll, { action: "open" })
-    setOpen(true)
+    setPreparing(true)
+    preloadSheet().then(() => {
+      setPreparing(false)
+      setOpen(true)
+    })
   }
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -593,6 +626,7 @@ export function GuardScroll() {
             onClick={openScroll}
             aria-controls="ci-guard-scroll"
             aria-expanded={open}
+            aria-busy={preparing}
               data-track="carnival-scroll-open"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -602,7 +636,7 @@ export function GuardScroll() {
           >
               {!reduce && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[var(--ci-gold)]/25 [animation-duration:2.4s]" />}
               <ScrollText className="relative size-5" aria-hidden="true" />
-              <span className="relative">Άνοιξε τον πάπυρο</span>
+              <span className="relative">{preparing ? "Ο πάπυρος ξετυλίγεται…" : "Άνοιξε τον πάπυρο"}</span>
           </motion.button>
         )}
       </div>

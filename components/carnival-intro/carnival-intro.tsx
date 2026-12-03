@@ -1,17 +1,20 @@
 "use client"
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { KeyRound, Maximize2, NotebookPen, RotateCcw } from "lucide-react"
+import { Flame, KeyRound, NotebookPen, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { resetCarnivalCooldown, saveCarnivalNotes } from "@/app/carnival-intro/actions"
+import { recordGtaStep, resetCarnivalCooldown, saveCarnivalNotes } from "@/app/gta-giveaway/actions"
 import { CrownBrand } from "@/components/crown/brand"
 import { CROWN, CROWN_INTRO_BAR, PALETTE as SITE_PALETTE } from "@/components/landing6/data"
+import { Footer } from "@/components/landing6/footer"
+import { RoseDivider } from "@/components/landing6/ornaments"
+import { QuestButton } from "@/components/landing6/quest-button"
 import { Topbar } from "@/components/landing6/topbar"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { KEY_LIMIT, type KeyQuota } from "@/lib/carnival-intro/limits"
-import { CIPHER_LETTERS, UV_TOTAL } from "@/lib/carnival-intro/poster"
+import { CIPHER_LETTERS, INK_TOTAL } from "@/lib/carnival-intro/poster"
 import { AuthGate } from "./auth-gate"
 import { ResetConfirm } from "./reset-confirm"
 import { CipherBoard } from "./cipher-board"
@@ -47,7 +50,7 @@ function load(): Saved {
   try {
     const p = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Saved> | null
     if (!p) return { ...EMPTY, guesses: blankGuesses() }
-    const found = Array.isArray(p.found) ? p.found.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < UV_TOTAL) : []
+    const found = Array.isArray(p.found) ? p.found.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < INK_TOTAL) : []
     const k = p.key
     const g = Array.isArray(p.guesses) ? p.guesses : []
     const keyValue = typeof k?.value === "string" ? k.value.slice(0, 64) : ""
@@ -85,12 +88,9 @@ function Section({ id, kicker, title, lead, children }: { id: string; kicker: st
       transition={{ duration: 0.9, ease: EASE }}
     >
       <header className="flex max-w-[60ch] flex-col items-center gap-4">
-        <p className="flex items-center gap-3 font-sans text-xs font-bold uppercase tracking-[0.4em] text-[var(--ci-gold)]">
-          <span aria-hidden="true" className="h-px w-8 bg-[var(--ci-gold)]/60" />
-          {kicker}
-          <span aria-hidden="true" className="h-px w-8 bg-[var(--ci-gold)]/60" />
-        </p>
-        <h2 id={`${id}-title`} className="text-balance font-serif text-[1.625rem] font-bold leading-[1.2] text-[var(--ci-cream)] sm:text-4xl lg:text-5xl">
+        <RoseDivider className="mb-2" />
+        <p className="font-sans text-xs font-bold uppercase tracking-[0.4em] text-[var(--ci-gold)]">{kicker}</p>
+        <h2 id={`${id}-title`} className="text-balance font-serif text-[1.875rem] font-black leading-[1.15] text-[var(--ci-cream)] sm:text-4xl lg:text-5xl">
           {title}
         </h2>
         <div className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/70 sm:text-base">{lead}</div>
@@ -130,25 +130,28 @@ function Reveal({
 }
 
 function Divider() {
-  return (
-    <div aria-hidden="true" className="flex items-center justify-center gap-4 text-[var(--ci-gold)]/50">
-      <span className="h-px w-24 bg-gradient-to-r from-transparent to-[var(--ci-gold)]/50 sm:w-40" />
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-        <path d="m12 7 2 5-2 5-2-5z" fill="currentColor" stroke="none" />
-      </svg>
-      <span className="h-px w-24 bg-gradient-to-l from-transparent to-[var(--ci-gold)]/50 sm:w-40" />
-    </div>
-  )
+  return <RoseDivider wide className="mx-auto" />
 }
 
 export interface CarnivalAccount {
   quota: KeyQuota
   notes: string
+  /** Server-side giveaway progress, so it follows the account across devices. */
+  progress: { marks: number[]; posterSeen: boolean; keyValue: string | null; solved: boolean; phrase?: string } | null
 }
 
-export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) {
+/** Folds the account's saved progress into the device copy; local marks found before signing in are sent up. */
+function mergeAccount(local: Saved, progress: NonNullable<CarnivalAccount["progress"]>): Saved {
+  const merged = { ...local, found: [...new Set([...progress.marks, ...local.found])] }
+  for (const mark of local.found) {
+    if (!progress.marks.includes(mark)) recordGtaStep("mark", mark).catch(() => {})
+  }
+  if (progress.keyValue) merged.key = { ...local.key, solved: true, value: progress.keyValue }
+  if (progress.solved && progress.keyValue) merged.phrase = { ...local.phrase, solved: true, text: progress.phrase || local.phrase.text }
+  return merged
+}
+
+export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalAccount | null; isAdmin?: boolean }) {
   const [saved, setSaved] = useState<Saved | null>(null)
   const [gate, setGate] = useState<"key" | "phrase" | null>(null)
   const syncedNotes = useRef<string | null>(null)
@@ -171,7 +174,11 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
   }, [saved, keySolved])
 
   useEffect(() => {
-    const local = load()
+    let local = load()
+    if (account?.progress) {
+      local = mergeAccount(local, account.progress)
+      if (account.progress.posterSeen) setPosterSeen(true)
+    }
     if (account) {
       // The account copy wins; notes written before signing in move into the account once.
       syncedNotes.current = account.notes
@@ -225,6 +232,14 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
   const openPoster = () => {
     setPosterSeen(true)
     setViewer(true)
+    if (account) recordGtaStep("poster").catch(() => {})
+  }
+
+  const lanternSaved = useRef(false)
+  const onLantern = () => {
+    if (!account || lanternSaved.current) return
+    lanternSaved.current = true
+    recordGtaStep("lantern").catch(() => {})
   }
 
   const goToKey = () => {
@@ -240,7 +255,8 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
       return { ...s, found: [...s.found, index] }
     })
     buzz("found")
-    track(EV.carnivalMarks, { mark: index, total: UV_TOTAL })
+    track(EV.carnivalMarks, { mark: index, total: INK_TOTAL })
+    if (account) recordGtaStep("mark", index).catch(() => {})
   }
 
   const openNotes = () => {
@@ -268,15 +284,12 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
   return (
     <div
       style={{ ...SITE_PALETTE, ...PALETTE }}
-      className="relative min-h-svh overflow-x-clip bg-[var(--ci-night)] font-sans text-[var(--ci-cream)] selection:bg-[var(--ci-gold)] selection:text-[var(--ci-night)]"
+      className="hunt-skin relative min-h-svh overflow-x-clip bg-[var(--ci-night)] font-sans text-[var(--ci-cream)] selection:bg-[var(--ci-gold)] selection:text-[var(--ci-night)]"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[120svh]"
-        style={{
-          background:
-            "radial-gradient(ellipse 55% 60% at 72% 38%, rgba(107,16,36,0.85) 0%, rgba(107,16,36,0.25) 45%, transparent 75%), repeating-radial-gradient(circle at 72% 40%, transparent 0, transparent 119px, rgba(224,176,74,0.05) 120px, transparent 121px)",
-        }}
+        style={{ background: "radial-gradient(ellipse 45% 55% at 70% 42%, rgba(224,176,74,0.12) 0%, transparent 70%)" }}
       />
 
       <div className="relative" inert={viewer}>
@@ -306,62 +319,67 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
           >
             <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:self-end lg:text-left">
               <Reveal order={1}>
-              <p
-                className="font-sans text-[11px] font-bold uppercase tracking-[0.32em] text-[var(--ci-gold)] sm:text-xs sm:tracking-[0.4em]"
-              >
-                Καλαματιανό Καρναβάλι · The Hunt
-              </p>
+                <p className="flex items-center gap-3 font-sans text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--ci-gold)] sm:text-xs sm:tracking-[0.4em]">
+                  <span aria-hidden="true" className="hidden h-px w-8 bg-[var(--ci-gold)]/60 min-[400px]:block" />
+                  Καλαματιανό Καρναβάλι · The Hunt
+                  <span aria-hidden="true" className="hidden h-px w-8 bg-[var(--ci-gold)]/60 min-[400px]:block lg:hidden" />
+                </p>
               </Reveal>
               <Reveal order={2} y={30}>
-              <h1
-                id="ci-title"
-                className="max-w-[16ch] text-balance font-sans text-[2rem] font-black uppercase leading-[1] tracking-tight text-[var(--ci-cream)] sm:text-5xl lg:text-[clamp(2.75rem,4.6vw,3.75rem)] lg:leading-[0.95]"
-              >
-                Κάποια μυστικά πρέπει να τα <span className="text-[var(--ci-gold)]">κυνηγήσεις</span>
-              </h1>
+                <h1
+                  id="ci-title"
+                  className="max-w-[16ch] text-balance font-serif text-[2.25rem] font-black leading-[1.05] text-[var(--ci-cream)] sm:text-5xl lg:text-[clamp(3rem,5vw,4.25rem)]"
+                >
+                  Κάποια μυστικά πρέπει να τα <span className="italic text-[var(--ci-gold)]">κυνηγήσεις</span>
+                </h1>
               </Reveal>
             </div>
 
-            <Reveal order={3} y={48} scale={0.92} rotate={-3} className="flex justify-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-end lg:pr-10">
+            <Reveal order={3} y={48} scale={0.92} rotate={-3} className="flex justify-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-end lg:pr-6">
               <PosterStand onOpen={openPoster} />
             </Reveal>
 
             <div className="flex flex-col items-stretch gap-7 lg:items-start lg:self-start">
-            <Reveal order={4} className="mx-auto flex max-w-[48ch] flex-col gap-4 text-center font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/75 sm:text-base lg:mx-0 lg:text-lg lg:text-left">
-              <p className="text-pretty">
-                Η αφίσα του Καρναβαλιού κρύβει κάτι που το μάτι δεν βλέπει. Στο κανονικό φως είναι απλώς μια αφίσα.
-              </p>
-              <p className="flex items-start gap-3 text-pretty rounded-2xl text-left border border-[var(--ci-gold)]/35 bg-[var(--ci-wine)]/60 px-4 py-3 text-[var(--ci-cream)]">
-                <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-[var(--ci-gold)] shadow-[0_0_14px_2px_var(--ci-gold)]" />
-                <span>
-                  Άνοιξέ την, άναψε το <strong className="font-bold text-[#b9a4ff]">UV φως</strong> και πέρνα το πάνω της.
-                </span>
-              </p>
-              <p className="text-pretty">Ό,τι άλλο χρειάζεσαι υπάρχει ήδη εκεί έξω. Κανείς δεν θα σου πει πού.</p>
-            </Reveal>
+              <Reveal
+                order={4}
+                className="mx-auto flex max-w-[48ch] flex-col gap-4 text-center font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/75 sm:text-base lg:mx-0 lg:text-left lg:text-lg"
+              >
+                <p className="text-pretty font-serif text-lg italic text-[var(--ci-cream)]/80 sm:text-xl">
+                  Η πρόσκληση του Καρναβαλιού κρύβει κάτι που το μάτι δεν βλέπει. Στο κανονικό φως είναι απλώς μια πρόσκληση.
+                </p>
+                <p className="flex items-start gap-3 border border-[var(--ci-gold)]/30 bg-[var(--ci-ash)] px-4 py-3 text-left text-pretty text-[var(--ci-cream)]">
+                  <Flame className="mt-1 size-4 shrink-0 text-[var(--ci-flame)] drop-shadow-[0_0_8px_rgba(255,160,80,0.8)]" aria-hidden="true" />
+                  <span>
+                    Άνοιξέ την, άναψε το <strong className="font-bold text-[var(--ci-flame)]">φανάρι</strong> και πέρνα το πάνω της.
+                  </span>
+                </p>
+                <p className="text-pretty">Ό,τι άλλο χρειάζεσαι υπάρχει ήδη εκεί έξω. Κανείς δεν θα σου πει πού.</p>
+              </Reveal>
               <Reveal order={5}>
-              <div ref={ctaRef} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <button
-                  type="button"
-                  onClick={openPoster}
-                  data-track="carnival-poster-open-cta"
-                  className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full active:scale-[0.98] bg-[var(--ci-gold)] px-7 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-night)] shadow-[0_20px_50px_-15px_rgba(224,176,74,0.6)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ci-night)]"
-                >
-                <Maximize2 className="size-4" aria-hidden="true" />
-                Άνοιξε την αφίσα με UV
-              </button>
-                <a
-                  href="#ci-lock"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    goToKey()
-                  }}
-                  className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full active:scale-[0.98] border border-[var(--ci-cream)]/20 px-7 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-cream)] transition hover:border-[var(--ci-cream)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
-                >
-                  <KeyRound className="size-4 text-[var(--ci-gold)]" aria-hidden="true" />
-                  Έχω κλειδί
-                </a>
-              </div>
+                <div ref={ctaRef} className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:gap-4 lg:items-start">
+                  <QuestButton
+                    href="#ci-invitation"
+                    track="carnival-poster-open-cta"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      openPoster()
+                    }}
+                  >
+                    Άνοιξε την πρόσκληση
+                  </QuestButton>
+                  <QuestButton
+                    href="#ci-lock"
+                    tone="ghost"
+                    track="carnival-have-key"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      goToKey()
+                    }}
+                  >
+                    <KeyRound className="size-4 text-[var(--ci-gold)] group-hover:text-[var(--ci-night)]" aria-hidden="true" />
+                    Έχω κλειδί
+                  </QuestButton>
+                </div>
               </Reveal>
             </div>
           </section>
@@ -408,7 +426,7 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
                 title={saved.phrase.solved ? "Το διάβασες." : "Τι λέει τελικά;"}
                 lead={
                   saved.phrase.solved ? (
-                    <p>Αυτό ήταν το μήνυμα της αφίσας.</p>
+                    <p>Αυτό ήταν το μήνυμα της πρόσκλησης.</p>
                   ) : (
                     <p>Γράψε κάτω από κάθε γράμμα αυτό που βρήκες.</p>
                   )
@@ -433,22 +451,27 @@ export function CarnivalIntro({ account }: { account: CarnivalAccount | null }) 
           )}
         </main>
 
-        <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 border-t border-[var(--ci-cream)]/10 px-5 pb-32 pt-8 sm:flex-row sm:px-8 lg:pb-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-5 pb-10 sm:flex-row sm:px-8">
           <p className="font-sans text-sm text-[var(--ci-cream)]/45">The Hunt × Καλαματιανό Καρναβάλι</p>
+          {isAdmin && (
           <button
             type="button"
             onClick={() => setResetOpen(true)}
             className="inline-flex items-center gap-2 font-sans text-sm font-bold text-[var(--ci-cream)]/45 transition hover:text-[var(--ci-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            Ξεκίνα από την αρχή
+            Ξεκίνα από την αρχή (admin)
           </button>
-        </footer>
+          )}
+        </div>
+        <div className="pb-28 lg:pb-0">
+          <Footer />
+        </div>
       </div>
 
       <AnimatePresence>
         {viewer && saved && (
-          <PosterViewer found={saved.found} onFound={onFound} notes={saved.notes} onNotes={setNotes} notesSynced={!!account} onClose={() => setViewer(false)} />
+          <PosterViewer found={saved.found} onFound={onFound} notes={saved.notes} onNotes={setNotes} notesSynced={!!account} onClose={() => setViewer(false)} onLantern={onLantern} />
         )}
       </AnimatePresence>
 

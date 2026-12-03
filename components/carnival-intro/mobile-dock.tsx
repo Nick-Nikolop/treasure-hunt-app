@@ -8,7 +8,7 @@ import { EASE } from "./palette"
 
 export type DockStep = 1 | 2 | 3 | 4
 
-const STEPS = ["Αφίσα", "Κλειδί", "Μήνυμα"] as const
+const STEPS = ["Πρόσκληση", "Κλειδί", "Μήνυμα"] as const
 
 /**
  * Phone-only action bar: shows where the player is in the hunt and offers the one next move.
@@ -45,7 +45,7 @@ export function MobileDock({
 
   const primary =
     step === 1
-      ? { label: "Άνοιξε την αφίσα", icon: Maximize2, onClick: onPoster }
+      ? { label: "Άνοιξε την πρόσκληση", icon: Maximize2, onClick: onPoster }
       : step === 2
         ? { label: "Έχω κλειδί", icon: KeyRound, onClick: onKey }
         : step === 3
@@ -65,7 +65,7 @@ export function MobileDock({
           exit={{ y: 120, opacity: 0 }}
           transition={{ duration: 0.5, ease: EASE }}
         >
-          <div className="flex items-center gap-2 rounded-[1.6rem] border border-[var(--ci-gold)]/25 bg-[var(--ci-night)]/90 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+          <div className="flex items-center gap-2 rounded-full border border-[var(--ci-gold)]/30 bg-[var(--ci-ash)]/95 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
             <div className="flex min-w-0 flex-1 flex-col gap-1.5 pl-3">
               <p className="truncate font-sans text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--ci-gold)]">
                 {step > STEPS.length ? "Ολοκληρώθηκε" : `${step}/3 · ${STEPS[step - 1]}`}
@@ -87,7 +87,7 @@ export function MobileDock({
               <button
                 type="button"
                 onClick={onPoster}
-                aria-label="Άνοιξε την αφίσα"
+                aria-label="Άνοιξε την πρόσκληση"
                 data-track="carnival-dock-poster"
                 className="grid size-11 shrink-0 place-items-center rounded-full border border-[var(--ci-cream)]/12 text-[var(--ci-cream)]/80 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
               >

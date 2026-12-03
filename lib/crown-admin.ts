@@ -64,7 +64,7 @@ export async function getCrownAdminData(): Promise<CrownAdminData> {
       select label, count from (
         select 1 as o, 'Άνοιξαν τη σελίδα του κυνηγιού' as label, count(distinct ${WHO_SQL})::int as count ${crownEvents} and e.name = 'page.view'
         union all select 2, 'Διάλεξαν τρόπο συμμετοχής', count(distinct ${WHO_SQL})::int from analytics_event e where e.name = 'crown.path' and ${NOT_ADMIN_SQL}
-        union all select 3, 'Άνοιξαν την αφίσα του προλόγου', count(distinct ${WHO_SQL})::int from analytics_event e where e.name = 'carnival.poster_open' and ${NOT_ADMIN_SQL}
+        union all select 3, 'Άνοιξαν την πρόσκληση του προλόγου', count(distinct ${WHO_SQL})::int from analytics_event e where e.name = 'carnival.poster_open' and ${NOT_ADMIN_SQL}
         union all select 4, 'Δοκίμασαν κλειδί', count(distinct ${WHO_SQL})::int from analytics_event e where e.name = 'carnival.key_check' and ${NOT_ADMIN_SQL}
         union all select 5, 'Βρήκαν το κλειδί', count(distinct ${WHO_SQL})::int from analytics_event e where e.name = 'carnival.key_check' and e.props->>'result' = 'correct' and ${NOT_ADMIN_SQL}
         union all select 6, 'Έλυσαν τη φράση', count(distinct ${WHO_SQL})::int from analytics_event e where e.name = 'carnival.phrase_check' and e.props->>'result' = 'correct' and ${NOT_ADMIN_SQL}

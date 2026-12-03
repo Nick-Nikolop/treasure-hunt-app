@@ -9,7 +9,7 @@ import { POSTER_SRC } from "./poster-viewer"
 
 const SPRING = { stiffness: 140, damping: 18, mass: 0.6 }
 
-/** The rollup as a framed print that tilts towards the pointer. Clicking it opens the full-screen viewer. */
+/** The invitation as a framed sheet that tilts towards the pointer. Clicking it opens the full-screen viewer. */
 export function PosterStand({ onOpen }: { onOpen: () => void }) {
   const reduce = useReducedMotion() ?? false
   const px = useMotionValue(0.5)
@@ -55,18 +55,18 @@ export function PosterStand({ onOpen }: { onOpen: () => void }) {
           onPointerMove={onMove}
           onPointerLeave={onLeave}
           whileTap={reduce ? undefined : { scale: 0.97 }}
-          aria-label="Άνοιξε την αφίσα για να την εξετάσεις από κοντά"
+          aria-label="Άνοιξε την πρόσκληση για να την εξετάσεις από κοντά"
           data-track="carnival-poster-open"
           style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-          className="group relative block rounded-xl border border-[var(--ci-gold)]/35 bg-[var(--ci-night)] p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95),0_0_0_1px_rgba(0,0,0,0.4)] outline-none transition-[border-color] duration-500 hover:border-[var(--ci-gold)]/70 focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--ci-night)]"
+          className="group relative block rounded-xl border border-[var(--ci-gold)]/35 bg-[var(--ci-ash)] p-2 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95),0_0_0_1px_rgba(0,0,0,0.4)] outline-none transition-[border-color] duration-500 hover:border-[var(--ci-gold)]/70 focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--ci-night)]"
         >
-          <span className="relative block aspect-[2/5] h-[min(58svh,500px)] overflow-hidden rounded-lg lg:h-[min(66svh,640px)]">
+          <span className="relative block aspect-[4/5] w-[min(80vw,380px,calc(52svh*0.8))] overflow-hidden rounded-lg lg:w-[min(34vw,460px,calc(66svh*0.8))]">
             <Image
               src={POSTER_SRC}
               alt=""
               fill
               priority
-              sizes="(min-width: 1024px) 260px, 60vw"
+              sizes="(min-width: 1024px) 460px, 80vw"
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
 

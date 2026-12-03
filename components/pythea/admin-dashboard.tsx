@@ -37,6 +37,7 @@ import {
   Medal,
   Archive,
   Eye,
+  Gamepad2,
 } from "lucide-react"
 import { AdminProofsPanel } from "@/components/pythea/admin-proofs-panel"
 import { AdminGalleryPanel } from "@/components/pythea/admin-gallery-panel"
@@ -57,6 +58,8 @@ import { AdminFinalePanel } from "@/components/pythea/admin-finale-panel"
 import { AdminCrownPanel } from "@/components/pythea/admin-crown-panel"
 import { AdminFilmsPanel } from "@/components/pythea/admin-films-panel"
 import { AdminAssetsPanel } from "@/components/pythea/admin-assets-panel"
+import { AdminGtaPanel } from "@/components/pythea/admin-gta-panel"
+import { useGtaWinner } from "@/components/gta-giveaway/winner-alert"
 import type { CrownAdminData } from "@/lib/crown-admin"
 import { MAX_CREW_SIZE } from "@/lib/teams"
 import { cn } from "@/lib/utils"
@@ -84,6 +87,7 @@ import type { ActivityPage } from "@/lib/activity"
 
 type Tab =
   | "crown"
+  | "gta"
   | "films"
   | "assets"
   | "progress"
@@ -176,11 +180,13 @@ export function AdminDashboard({
   currentUserId,
   isBootstrap = false,
   crown,
+  initialTab,
 }: {
   data: AdminData
   currentUserId: string
   isBootstrap?: boolean
   crown: CrownAdminData | null
+  initialTab?: string
 }) {
   const router = useRouter()
   // People vs entrants: a crew races as ONE entrant sharing one position, so the
@@ -193,8 +199,9 @@ export function AdminDashboard({
 
   // Progress opens first: it is the "where is everyone" view admins want mid-hunt.
   // The live hunt («Το χαμένο στέμμα») opens first; the Pythea tabs are the archive of the finished one.
-  const [tab, setTab] = useState<Tab>("crown")
-  const inPythea = tab !== "crown" && tab !== "users" && tab !== "films" && tab !== "assets"
+  const [tab, setTab] = useState<Tab>(initialTab === "gta" ? "gta" : "crown")
+  const { winner: gtaWinner } = useGtaWinner()
+  const inPythea = tab !== "crown" && tab !== "gta" && tab !== "users" && tab !== "films" && tab !== "assets"
   // Accounts are global, crews are per hunt: each user row names both crews.
   const crownTeamOf = useMemo(() => {
     const map = new Map<string, string>()
@@ -461,6 +468,16 @@ export function AdminDashboard({
         <TabButton active={tab === "crown"} onClick={() => setTab("crown")} icon={Crown}>
           Χαμένο στέμμα
         </TabButton>
+        {/* Turns green the moment someone (not an admin) solves the giveaway riddle. */}
+        <TabButton
+          active={tab === "gta"}
+          onClick={() => setTab("gta")}
+          icon={Gamepad2}
+          className={gtaWinner ? (tab === "gta" ? "bg-emerald-500 text-background" : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/60") : undefined}
+        >
+          GTA VI
+          {gtaWinner && <span className="ml-1 rounded-sm bg-emerald-400 px-1 py-0.5 text-[10px] font-black leading-none text-background">ΝΙΚΗΤΗΣ</span>}
+        </TabButton>
         <TabButton active={tab === "users"} onClick={() => setTab("users")} icon={Users}>
           Χρήστες (όλοι)
         </TabButton>
@@ -700,6 +717,8 @@ export function AdminDashboard({
           ) : (
             <p className="font-sans text-sm text-destructive">Τα στοιχεία του κυνηγιού δεν φόρτωσαν. Κάνε ανανέωση.</p>
           )
+        ) : tab === "gta" ? (
+          <AdminGtaPanel />
         ) : tab === "films" ? (
           <AdminFilmsPanel />
         ) : tab === "assets" ? (
@@ -1230,19 +1249,23 @@ function TabButton({
   onClick,
   icon: Icon,
   children,
+  className,
 }: {
   active: boolean
   onClick: () => void
   icon: React.ComponentType<{ className?: string }>
   children: React.ReactNode
+  className?: string
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex shrink-0 items-center gap-2 rounded-sm px-3 py-2 font-sans text-sm font-bold tracking-chip transition-colors sm:px-4 ${
-      active ? "bg-brass text-background" : "text-muted-foreground hover:text-foreground"
-      }`}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-2 rounded-sm px-3 py-2 font-sans text-sm font-bold tracking-chip transition-colors sm:px-4",
+        active ? "bg-brass text-background" : "text-muted-foreground hover:text-foreground",
+        className,
+      )}
     >
       <Icon className="size-4" />
       {children}

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 
 import { Hourglass, KeyRound, Loader2, LockKeyhole, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useState, useTransition, type FormEvent, type KeyboardEvent } from "react"
-import { checkCarnivalKey } from "@/app/carnival-intro/actions"
+import { checkCarnivalKey } from "@/app/gta-giveaway/actions"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { KEY_LIMIT, type KeyQuota } from "@/lib/carnival-intro/limits"
@@ -145,8 +145,8 @@ export function KeyCheck({
         <motion.div
           animate={shake}
           className={cn(
-            "flex flex-col gap-3 rounded-[1.75rem] border bg-[var(--ci-cream)]/[0.04] p-3 transition-colors sm:flex-row sm:items-center sm:p-2.5",
-            notice === "wrong" ? "border-[var(--ci-wine)]" : "border-[var(--ci-gold)]/25 focus-within:border-[var(--ci-gold)]/70",
+            "flex flex-col gap-3 border bg-[var(--ci-ash)] p-3 transition-colors sm:flex-row sm:items-center sm:p-2.5",
+            notice === "wrong" ? "border-[var(--ci-cream)]/60" : "border-[var(--ci-gold)]/30 focus-within:border-[var(--ci-gold)]/70",
           )}
         >
           <label htmlFor="ci-key" className="sr-only">
@@ -180,7 +180,7 @@ export function KeyCheck({
             type="submit"
             disabled={!value.trim() || pending || lockedOut}
             data-track="carnival-key-check"
-            className="inline-flex h-14 items-center justify-center gap-2.5 rounded-[1.25rem] bg-[var(--ci-gold)] px-8 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-night)] tabular-nums transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-cream)]"
+            className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-[var(--ci-gold)] px-8 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-night)] tabular-nums transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-cream)]"
           >
             {lockedOut ? (
               <>

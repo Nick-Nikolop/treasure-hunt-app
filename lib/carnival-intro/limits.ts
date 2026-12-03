@@ -9,9 +9,11 @@ export interface KeyQuota {
   nextAt: string | null
 }
 
-export const CARNIVAL_PATH = "/carnival-intro"
+export const CARNIVAL_PATH = "/gta-giveaway"
+/** Old address, now redirected; still accepted so older sign-up links keep working. */
+const OLD_PATH = "/carnival-intro"
 
-/** True for internal links back into the carnival page (used to let its visitors sign up). */
+/** True for internal links back into the giveaway page (used to let its visitors sign up). */
 export function isCarnivalPath(value: unknown): value is string {
   if (typeof value !== "string") return false
   let path = value
@@ -22,5 +24,5 @@ export function isCarnivalPath(value: unknown): value is string {
       return false
     }
   }
-  return path === CARNIVAL_PATH || path.startsWith(`${CARNIVAL_PATH}#`) || path.startsWith(`${CARNIVAL_PATH}?`)
+  return [CARNIVAL_PATH, OLD_PATH].some((p) => path === p || path.startsWith(`${p}#`) || path.startsWith(`${p}?`))
 }

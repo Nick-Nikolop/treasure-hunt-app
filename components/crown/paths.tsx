@@ -135,7 +135,7 @@ function PathCard({ path, index, onEarly }: { path: Path; index: number; onEarly
  * the carnival intro. Flip to false to make the tickets themselves clickable again.
  */
 const PATHS_COMING_SOON = true
-const COMING_SOON_HREF = "/carnival-intro"
+const COMING_SOON_HREF = "/gta-giveaway"
 
 function ComingSoonVeil() {
   return (

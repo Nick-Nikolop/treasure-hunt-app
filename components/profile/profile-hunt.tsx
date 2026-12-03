@@ -125,7 +125,7 @@ export function SampleCard({ index }: { index: number }) {
   return (
     <ProfileCard id="profile-sample" icon={KeyRound} eyebrow="Σύντομα" title="Μια γεύση από όσα έρχονται" index={index}>
       <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">
-        Ετοιμάζουμε ένα μικρό δείγμα του κυνηγιού: μια αφίσα, ένα κρυπτογραφημένο μήνυμα κι ένα κλειδί που θα πρέπει να βρεις μόνος σου. Δεν είναι ο
+        Ετοιμάζουμε ένα μικρό δείγμα του κυνηγιού: μια πρόσκληση, ένα κρυπτογραφημένο μήνυμα κι ένα κλειδί που θα πρέπει να βρεις μόνος σου. Δεν είναι ο
         πρόλογος, είναι μια πρώτη ματιά στον τρόπο που παίζεται το The Hunt.
       </p>
       <p className="inline-flex items-center gap-2 self-start rounded-full border border-dashed border-[var(--l6-gold)]/45 px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--l6-gold)]">

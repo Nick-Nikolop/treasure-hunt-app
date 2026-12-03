@@ -2,11 +2,11 @@
 // date. Bump `TERMS_VERSION` whenever the Terms / Privacy content materially
 // changes: consent is stored with the version the user actually agreed to, so
 // we can tell who accepted which revision (a GDPR record-of-consent basic).
-export const TERMS_VERSION = "2026-07-09"
+export const TERMS_VERSION = "2026-11-30"
 
 // Human-readable effective date shown at the top of the legal page. Keep in
 // sync with TERMS_VERSION.
-export const TERMS_EFFECTIVE = { el: "9 Ιουλίου 2026", en: "9 July 2026" } as const
+export const TERMS_EFFECTIVE = { el: "30 Νοεμβρίου 2026", en: "30 November 2026" } as const
 
 // Cookie-policy revision shown in the cookie banner. Bump this whenever the set
 // of cookies/trackers changes so we can re-ask for consent and keep an audit

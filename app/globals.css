@@ -943,6 +943,58 @@ body {
 .ci-drape-right { animation: ci-drape-right 1.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both; }
 .ci-valance { animation: ci-valance-drop 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
 
+/* Carnival intro lantern: the flame breathes and sheds a few sparks upwards. */
+@keyframes ci-flicker {
+  0%, 100% { transform: scale(1, 1); }
+  25% { transform: scale(0.93, 1.09); }
+  55% { transform: scale(1.05, 0.95); }
+  80% { transform: scale(0.97, 1.05); }
+}
+@keyframes ci-ember {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--ember-dx, 0px), -52px) scale(0.2); opacity: 0; }
+}
+.ci-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: ci-flicker 0.9s ease-in-out infinite; }
+.ci-ember { animation: ci-ember 1.7s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ci-flicker { animation: none; }
+  .ci-ember { display: none; }
+}
+
+/* GTA VI giveaway chip on phones: Vice City sunset, a light sweep and a soft pulsing glow. */
+.gta-chip {
+  --gta-pink: #ff3d8b;
+  --gta-orange: #ff7a3d;
+  --gta-sun: #ffc23d;
+  --gta-ink: #1a0712;
+  background: linear-gradient(100deg, var(--gta-pink), var(--gta-orange) 55%, var(--gta-sun));
+  color: var(--gta-ink);
+  animation: gta-chip-glow 2.4s ease-in-out infinite;
+}
+.gta-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: gta-chip-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes gta-chip-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 61 139 / 0.55), 0 4px 14px -4px rgb(255 122 61 / 0.7); }
+  50% { box-shadow: 0 0 0 5px rgb(255 61 139 / 0), 0 4px 20px -2px rgb(255 61 139 / 0.85); }
+}
+@keyframes gta-chip-sweep {
+  0%, 55% { background-position: 150% 0; }
+  100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gta-chip { animation: none; box-shadow: 0 4px 14px -4px rgb(255 61 139 / 0.7); }
+  .gta-chip::after { display: none; }
+}
+
 /* office: chrome that appears once an inspection has arrived */
 .office-fade-in { animation: office-fade-in 260ms ease-out 180ms both; }
 @keyframes office-fade-in { from { opacity: 0; } to { opacity: 1; } }

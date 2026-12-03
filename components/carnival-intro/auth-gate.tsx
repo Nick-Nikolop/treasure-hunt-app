@@ -55,7 +55,7 @@ export function AuthGate({ step, onClose }: { step: "key" | "phrase"; onClose: (
         aria-modal="true"
         aria-labelledby="ci-gate-title"
         aria-describedby="ci-gate-body"
-        className="relative flex w-full max-w-md flex-col items-center gap-6 overflow-hidden rounded-[2rem] border border-[var(--ci-gold)]/30 bg-[var(--ci-night)] px-6 pb-6 pt-10 text-center shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:px-10 sm:pb-8"
+        className="relative flex w-full max-w-md flex-col items-center gap-6 overflow-hidden border border-[var(--ci-gold)]/40 bg-[var(--ci-ash)] px-6 pb-6 pt-10 text-center shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:px-10 sm:pb-8"
         initial={{ y: 40, scale: 0.96, opacity: 0 }}
         animate={{ y: 0, scale: 1, opacity: 1 }}
         exit={{ y: 24, scale: 0.98, opacity: 0 }}

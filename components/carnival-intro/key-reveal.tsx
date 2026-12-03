@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion"
 import { ArrowDown, KeyRound } from "lucide-react"
+import { Frame } from "@/components/landing6/ornaments"
 import { GuardScroll } from "./guard-scroll"
 import { EASE } from "./palette"
 
@@ -33,14 +34,15 @@ export function KeyReveal({ value }: { value?: string }) {
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.9, ease: EASE }}
-      className="relative overflow-hidden rounded-[2rem] border border-[var(--ci-gold)]/30 bg-[var(--ci-night)]"
+      className="relative overflow-hidden border border-[var(--ci-gold)]/40 bg-[var(--ci-ash)]"
     >
+      <Frame className="opacity-70" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 55% at 50% 0%, rgba(122,20,42,0.85), transparent 75%), radial-gradient(ellipse 40% 30% at 50% 0%, rgba(224,176,74,0.22), transparent 80%)",
+            "radial-gradient(ellipse 70% 55% at 50% 0%, rgba(224,176,74,0.14), transparent 75%), radial-gradient(ellipse 40% 30% at 50% 0%, rgba(224,176,74,0.22), transparent 80%)",
         }}
       />
 

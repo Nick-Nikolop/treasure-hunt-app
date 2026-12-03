@@ -14,6 +14,9 @@ import { cn } from "@/lib/utils"
 import { EASE, HUB, SITE_BAR, type BarConfig, type NavLink } from "./data"
 import { TopbarBrand } from "./brand-mark"
 import { AdminSettingsButton } from "./admin-settings"
+import { GiveawayChip } from "@/components/gta-giveaway/giveaway-chip"
+import { GiveawayPopup } from "@/components/gta-giveaway/giveaway-popup"
+import { CARNIVAL_PATH } from "@/lib/carnival-intro/limits"
 
 const ROUND_BUTTON =
   "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-cream)]/15 text-[var(--l6-cream)] transition hover:border-[var(--l6-gold)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
@@ -70,6 +73,7 @@ export function Topbar({
   const signedIn = !!session?.user
   const nav = config.nav.filter((l) => (signedIn ? !l.signedOut : !l.signedIn))
   const featured = nav.find((l) => l.featured)
+  const onGiveaway = !!pathname?.startsWith(CARNIVAL_PATH)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -128,7 +132,7 @@ export function Topbar({
             )}
           </div>
 
-          <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 xl:flex">
             {nav.map((l) => {
               const current = isCurrent(l, pathname)
               if (l.featured) {
@@ -138,7 +142,7 @@ export function Topbar({
                     href={l.href}
                     aria-current={current ? "page" : undefined}
                     onClick={() => onNav(l.id, "topbar")}
-                    className="group mr-2 inline-flex items-center gap-2 rounded-full border border-[var(--l6-gold)]/70 bg-[var(--l6-gold)]/10 py-1.5 pl-3 pr-1.5 font-sans text-[13px] font-bold text-[var(--l6-gold)] transition hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+                    className="group mr-2 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[var(--l6-gold)]/70 bg-[var(--l6-gold)]/10 py-1.5 pl-3 pr-1.5 font-sans text-[13px] font-bold text-[var(--l6-gold)] transition hover:border-[var(--l6-gold)] hover:bg-[var(--l6-gold)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
                   >
                     <Crown className="size-4" aria-hidden="true" />
                     {l.label}
@@ -156,7 +160,7 @@ export function Topbar({
                     scrollToHash(e, l.href)
                   }}
                   className={cn(
-                    "rounded-full px-4 py-2 font-sans text-[13px] font-semibold transition hover:bg-[var(--l6-cream)]/[0.06] hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]",
+                    "whitespace-nowrap rounded-full px-3 py-2 font-sans text-[13px] font-semibold transition hover:bg-[var(--l6-cream)]/[0.06] hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]",
                     current ? "text-[var(--l6-gold)]" : "text-[var(--l6-cream)]/75",
                   )}
                 >
@@ -166,15 +170,16 @@ export function Topbar({
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {tools}
+            {!onGiveaway && <GiveawayChip />}
             {featured && !isCurrent(featured, pathname) && (
               <Link
                 href={featured.href}
                 aria-label={featured.label}
                 title={featured.label}
                 onClick={() => onNav(featured.id, "topbar")}
-                className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/15 text-[var(--l6-gold)] transition hover:bg-[var(--l6-gold)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] lg:hidden"
+                className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/15 text-[var(--l6-gold)] transition hover:bg-[var(--l6-gold)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] xl:hidden"
               >
                 <Crown className="size-[18px]" aria-hidden="true" />
                 <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex size-3">
@@ -202,7 +207,7 @@ export function Topbar({
               aria-expanded={open}
               aria-controls="l6-menu"
               onClick={() => toggle(!open)}
-              className={cn(ROUND_BUTTON, "lg:hidden")}
+              className={cn(ROUND_BUTTON, "xl:hidden")}
             >
               {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
             </button>
@@ -217,7 +222,7 @@ export function Topbar({
             role="dialog"
             aria-modal="true"
             aria-label="Μενού"
-            className="fixed inset-x-0 bottom-0 top-16 z-30 flex flex-col overflow-y-auto bg-[var(--l6-night)] px-6 pb-10 pt-6 lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-16 z-30 flex flex-col overflow-y-auto bg-[var(--l6-night)] px-6 pb-10 pt-6 xl:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -275,6 +280,7 @@ export function Topbar({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35, duration: 0.6, ease: EASE }}
             >
+              {!onGiveaway && <GiveawayChip variant="menu" />}
               {back && (
                 <Link
                   href={back.href}
@@ -299,6 +305,8 @@ export function Topbar({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {!onGiveaway && <GiveawayPopup />}
     </>
   )
 }
