@@ -202,7 +202,7 @@ export function AdminDashboard({
   // Progress opens first: it is the "where is everyone" view admins want mid-hunt.
   // The live hunt («Το χαμένο στέμμα») opens first; the Pythea tabs are the archive of the finished one.
   const [tab, setTab] = useState<Tab>(initialTab === "gta" ? "gta" : initialTab === "traffic" ? "traffic" : "crown")
-  const { winner: gtaWinner } = useGtaWinner()
+  const { winner: gtaWinner, pending: gtaPending } = useGtaWinner()
   const inPythea = tab !== "crown" && tab !== "traffic" && tab !== "gta" && tab !== "users" && tab !== "films" && tab !== "assets"
   // Accounts are global, crews are per hunt: each user row names both crews.
   const crownTeamOf = useMemo(() => {
@@ -493,6 +493,9 @@ export function AdminDashboard({
           className={gtaWinner ? (tab === "gta" ? "bg-emerald-500 text-background" : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/60") : undefined}
         >
           GTA VI
+          {gtaPending > 0 && (
+            <span className="ml-1 rounded-sm bg-brass px-1 py-0.5 text-[10px] font-black leading-none text-background">{gtaPending} ΣΕ ΕΛΕΓΧΟ</span>
+          )}
           {gtaWinner && <span className="ml-1 rounded-sm bg-emerald-400 px-1 py-0.5 text-[10px] font-black leading-none text-background">ΝΙΚΗΤΗΣ</span>}
         </TabButton>
         <TabButton active={tab === "users"} onClick={() => setTab("users")} icon={Users}>

@@ -6,6 +6,14 @@ export const POPUP_SNOOZE_MS = 3 * 24 * 60 * 60 * 1000
 /** localStorage keys for signed-out visitors and for the admins' winner alert. */
 export const POPUP_SNOOZE_STORAGE = "thehunt:gta-popup:hidden-until"
 export const WINNER_SEEN_STORAGE = "thehunt:gta-winner-seen"
+/** Admins: the newest explanation they were already alerted about (its send time). */
+export const REVIEW_ALERT_SEEN_STORAGE = "thehunt:gta-review-alert-seen"
+
+/** The written explanation sent after a correct answer. */
+export const EXPLANATION_MIN = 40
+export const EXPLANATION_MAX = 2000
+/** The admin's optional note to the player when deciding. */
+export const REVIEW_REASON_MAX = 500
 
 /**
  * Once someone has won, flip to true: the popup then tells everyone «Ο γρίφος λύθηκε» and stops after one showing.

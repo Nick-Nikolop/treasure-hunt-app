@@ -29,6 +29,9 @@ import { PosterStand } from "./poster-stand"
 import { PhraseReveal } from "./phrase-reveal"
 import { PosterViewer } from "./poster-viewer"
 import { KeyField, SolveCheck, type SolveNotice } from "./solve-check"
+import { ExplanationBox, type ExplanationPreview } from "./explanation-box"
+import { ReviewToast, useMyGtaReview } from "@/components/gta-giveaway/review-notice"
+import type { GtaReview } from "@/lib/gta-giveaway/progress"
 import { StepsGate, type StepsWhy } from "./steps-gate"
 
 /** Same key since v4 so the landing popup (use-giveaway) keeps reading `key.attempts` and `phrase.solved`. */
@@ -144,6 +147,7 @@ export interface CarnivalAccount {
     stepsConfirmed: boolean
     instagram?: string | null
     phrase?: string
+    review?: GtaReview | null
   } | null
 }
 
@@ -179,6 +183,8 @@ export function CarnivalIntro({
   const [adminView, setAdminView] = useState<AdminView | null>(null)
   const [adminNotice, setAdminNotice] = useState<SolveNotice>(null)
   const [adminSolvedAt, setAdminSolvedAt] = useState<string | null>(null)
+  const [adminExplanation, setAdminExplanation] = useState<ExplanationPreview>("form")
+  const [adminToast, setAdminToast] = useState<"approved" | "rejected" | null>(null)
   const syncedNotes = useRef<string | null>(null)
   const router = useRouter()
   const [resetOpen, setResetOpen] = useState(false)
@@ -194,20 +200,15 @@ export function CarnivalIntro({
   const [crownPopup, setCrownPopup] = useState<{ trigger: CrownPopupTrigger; preview: boolean } | null>(null)
 
   // The next-hunt popup opens once, after the solved message has finished flipping (or soon after a return visit).
+  // It waits until the explanation has been sent, so it never interrupts the player while they write it.
   const solvedText = saved?.phrase.solved ? (saved.phrase.text ?? "") : null
+  const { data: myReview } = useMyGtaReview(!!account && solvedText !== null, account?.progress?.review ?? null)
+  const reviewSent = !!myReview
   useEffect(() => {
-    if (solvedText === null || crownPopupSeen()) return
-    const delay = justSolved ? Math.min(9000, 2400 + solvedText.length * 90) : 1800
-    const id = window.setTimeout(() => setCrownPopup({ trigger: justSolved ? "solve" : "return", preview: false }), delay)
+    if (solvedText === null || !reviewSent || crownPopupSeen()) return
+    const id = window.setTimeout(() => setCrownPopup({ trigger: justSolved ? "solve" : "return", preview: false }), justSolved ? 2600 : 1800)
     return () => window.clearTimeout(id)
-  }, [solvedText === null, justSolved]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!adminSolvedAt) return
-    const text = adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"
-    const id = window.setTimeout(() => setCrownPopup({ trigger: "solve", preview: true }), Math.min(9000, 2400 + text.length * 90))
-    return () => window.clearTimeout(id)
-  }, [adminSolvedAt, adminPhrase])
+  }, [solvedText === null, justSolved, reviewSent]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Back from sign-in / sign-up that this page sent them to: ask for the Instagram steps right away.
   useEffect(() => {
@@ -255,8 +256,15 @@ export function CarnivalIntro({
       document.getElementById("ci-lock")?.scrollIntoView({ behavior: "smooth", block: "center" })
       return
     }
-    if (view === "correct") {
+    if (view === "correct" || view.startsWith("exp-")) {
+      setAdminExplanation(view === "correct" ? "form" : (view.slice(4) as ExplanationPreview))
       setAdminSolvedAt(new Date().toISOString())
+      // Only the full «correct» run replays the flip; the review states jump straight to the box.
+      if (view !== "correct") window.setTimeout(() => document.getElementById("ci-explanation-anchor")?.scrollIntoView({ behavior: "smooth", block: "center" }), 400)
+      return
+    }
+    if (view === "notice-approved" || view === "notice-rejected") {
+      setAdminToast(view === "notice-approved" ? "approved" : "rejected")
       return
     }
     if (view === "crown") {
@@ -552,12 +560,20 @@ export function CarnivalIntro({
           >
             {adminSolvedAt ? (
               <>
-                <PhraseReveal key={adminSolvedAt} text={adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"} solvedAt={adminSolvedAt} instagram={instagram} autoScroll />
+                <PhraseReveal key={adminSolvedAt} text={adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"} solvedAt={adminSolvedAt} autoScroll={adminExplanation === "form"}>
+                  <div id="ci-explanation-anchor" className="w-full scroll-mt-24">
+                    <ExplanationBox initial={null} instagram={instagram} preview={adminExplanation} />
+                  </div>
+                </PhraseReveal>
                 <CrownCard />
               </>
             ) : saved?.phrase.solved && saved.phrase.text ? (
               <>
-                <PhraseReveal text={saved.phrase.text} solvedAt={saved.phrase.solvedAt} instagram={instagram} autoScroll={justSolved} />
+                <PhraseReveal text={saved.phrase.text} solvedAt={saved.phrase.solvedAt} autoScroll={justSolved}>
+                  <div id="ci-explanation-anchor" className="w-full scroll-mt-24">
+                    <ExplanationBox initial={account?.progress?.review ?? null} instagram={instagram} />
+                  </div>
+                </PhraseReveal>
                 <CrownCard />
               </>
             ) : (
@@ -652,6 +668,18 @@ export function CarnivalIntro({
           <AnimatePresence>
             {adminView === "auth" && <AuthGate preview step="type" onClose={() => setAdminView(null)} />}
             {adminView === "steps" && <StepsGate preview why="type" onClose={() => setAdminView(null)} onDone={() => setAdminView(null)} />}
+          </AnimatePresence>
+          <AnimatePresence>
+            {adminToast && (
+              <ReviewToast
+                key={adminToast}
+                status={adminToast}
+                reason={adminToast === "approved" ? "Πολύ καθαρή εξήγηση. Θα σου στείλουμε μήνυμα στο Instagram." : "Δεν εξηγείς πώς βρήκες το πρώτο κλειδί. Γράψε μας και αυτό το κομμάτι."}
+                href="#ci-lock"
+                onOpen={() => setAdminToast(null)}
+                onDismiss={() => setAdminToast(null)}
+              />
+            )}
           </AnimatePresence>
           {adminView?.startsWith("popup-") && (
             <GiveawayPopupPreview

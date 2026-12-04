@@ -1,8 +1,8 @@
 "use client"
 
 import { motion, useReducedMotion } from "framer-motion"
-import { Clock, Instagram } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { Clock } from "lucide-react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { Frame } from "@/components/landing6/ornaments"
 import { CIPHER_CHARS } from "@/lib/carnival-intro/poster"
 import { EASE } from "./palette"
@@ -113,15 +113,15 @@ function EmberBurst({ at }: { at: number }) {
 export function PhraseReveal({
   text,
   solvedAt,
-  instagram,
   autoScroll = false,
+  children,
 }: {
   text: string
   solvedAt?: string | null
-  /** The Instagram username the player gave, shown on the contact card. */
-  instagram?: string | null
   /** Just solved on this visit: bring the whole card into view before the letters flip. */
   autoScroll?: boolean
+  /** What comes after the message (the explanation and its review). */
+  children?: ReactNode
 }) {
   const reduce = useReducedMotion() ?? false
   const ref = useRef<HTMLDivElement>(null)
@@ -130,7 +130,6 @@ export function PhraseReveal({
   const flipStart = autoScroll ? 1 : 0.5
   const settled = reduce ? 0 : flipStart + total * FLIP_STEP + FLIP_DURATION
   const lines = splitInTwo(words, total)
-  const handle = instagram?.replace(/^@+/, "").trim()
 
   useEffect(() => {
     if (!autoScroll) return
@@ -219,43 +218,21 @@ export function PhraseReveal({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: settled, ease: EASE }}
         >
-          <div className="flex flex-col items-center gap-4">
-            <p className="max-w-[24ch] text-balance font-serif text-3xl italic leading-tight text-[var(--ci-cream)] sm:max-w-[32ch] sm:text-5xl">
-              Περίμενε να μάθεις αν ήσουν ο πρώτος.
-            </p>
-            <p className="max-w-[46ch] text-pretty font-sans text-base leading-relaxed text-[var(--ci-cream)]/75 sm:text-lg">
-              Η ομάδα μας θα επικοινωνήσει μαζί σου μέσω Instagram.
-            </p>
-          </div>
-
-          <div className="grid w-full gap-3 sm:grid-cols-2 sm:gap-4">
-            {solvedAt && (
-              <div className="flex items-center gap-4 border border-[var(--ci-gold)]/35 bg-[var(--ci-night)]/60 px-5 py-4 text-left">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--ci-gold)]/50 text-[var(--ci-gold)]">
-                  <Clock className="size-5" aria-hidden="true" />
-                </span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="font-sans text-[11px] font-bold uppercase tracking-[0.32em] text-[var(--ci-gold)]">Ολοκλήρωση</span>
-                  <time dateTime={solvedAt} className="font-sans text-[15px] font-bold leading-snug tabular-nums text-[var(--ci-cream)] sm:text-base">
-                    {formatSolvedAt(solvedAt)}
-                  </time>
-                </span>
-              </div>
-            )}
-            <div
-              className={`flex items-center gap-4 border border-[var(--ci-gold)]/35 bg-[var(--ci-night)]/60 px-5 py-4 text-left ${solvedAt ? "" : "sm:col-span-2 sm:mx-auto sm:w-1/2"}`}
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ci-gold)] text-[var(--ci-night)]">
-                <Instagram className="size-5" aria-hidden="true" />
+          {solvedAt && (
+            <div className="flex w-full items-center gap-4 border border-[var(--ci-gold)]/35 bg-[var(--ci-night)]/60 px-5 py-4 text-left sm:w-auto sm:min-w-[22rem]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--ci-gold)]/50 text-[var(--ci-gold)]">
+                <Clock className="size-5" aria-hidden="true" />
               </span>
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.32em] text-[var(--ci-gold)]">Θα σου γράψουμε</span>
-                <span className="truncate font-sans text-[15px] font-bold leading-snug text-[var(--ci-cream)] sm:text-base">
-                  {handle ? `@${handle}` : "Στο Instagram σου"}
-                </span>
+                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.32em] text-[var(--ci-gold)]">Έλυσες τον γρίφο</span>
+                <time dateTime={solvedAt} className="font-sans text-[15px] font-bold leading-snug tabular-nums text-[var(--ci-cream)] sm:text-base">
+                  {formatSolvedAt(solvedAt)}
+                </time>
               </span>
             </div>
-          </div>
+          )}
+
+          {children}
 
           <p className="font-sans text-sm leading-relaxed text-[var(--ci-cream)]/50">Κράτησέ το για τον εαυτό σου.</p>
         </motion.div>

@@ -12,6 +12,12 @@ export type AdminView =
   | "steps"
   | "correct"
   | "crown"
+  | "exp-pending"
+  | "exp-approved"
+  | "exp-rejected-reason"
+  | "exp-rejected-none"
+  | "notice-approved"
+  | "notice-rejected"
   | "wrong"
   | "cooldown"
   | "unset"
@@ -31,11 +37,22 @@ const GROUPS: { title: string; items: { view: AdminView; label: string }[] }[] =
   {
     title: "Απαντήσεις στη λύση",
     items: [
-      { view: "correct", label: "Σωστή (τελικό animation + popup)" },
+      { view: "correct", label: "Σωστή (animation + φόρμα αιτιολόγησης)" },
       { view: "crown", label: "Popup «Το χαμένο στέμμα»" },
       { view: "wrong", label: "Λάθος" },
       { view: "cooldown", label: "Τέλος ελέγχων ώρας" },
       { view: "unset", label: "Μη διαθέσιμος έλεγχος" },
+    ],
+  },
+  {
+    title: "Αιτιολόγηση μετά τη σωστή λύση",
+    items: [
+      { view: "exp-pending", label: "Στάλθηκε · σε έλεγχο" },
+      { view: "exp-approved", label: "Εγκρίθηκε (με σημείωμα)" },
+      { view: "exp-rejected-reason", label: "Απορρίφθηκε με αιτιολόγηση" },
+      { view: "exp-rejected-none", label: "Απορρίφθηκε χωρίς αιτιολόγηση" },
+      { view: "notice-approved", label: "Ειδοποίηση έγκρισης (όλο το site)" },
+      { view: "notice-rejected", label: "Ειδοποίηση απόρριψης (όλο το site)" },
     ],
   },
   {

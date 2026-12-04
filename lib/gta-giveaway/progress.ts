@@ -45,6 +45,15 @@ const STATEMENTS = [
   // The player's own confirmation that they did the Instagram steps, plus their handle so a win can be checked.
   `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "stepsAt" timestamptz`,
   `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "instagram" text`,
+  // After a correct answer the player explains how they solved it; an admin approves or rejects it.
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "explanation" text`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "explanationAt" timestamptz`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "reviewStatus" text`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "reviewReason" text`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "reviewedAt" timestamptz`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "reviewedBy" text`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "reviewSeenAt" timestamptz`,
+  `CREATE INDEX IF NOT EXISTS gta_progress_review_idx ON gta_progress ("reviewStatus", "explanationAt")`,
 ]
 
 let ready: Promise<void> | null = null
@@ -58,7 +67,18 @@ export function ensureGtaStorage() {
   return ready
 }
 
-export type GtaEventKind = "visit" | "poster" | "lantern" | "mark" | "key" | "phrase" | "solved" | "reset" | "steps"
+export type GtaEventKind =
+  | "visit"
+  | "poster"
+  | "lantern"
+  | "mark"
+  | "key"
+  | "phrase"
+  | "solved"
+  | "reset"
+  | "steps"
+  | "explanation"
+  | "review"
 
 async function logEvent(userId: string, kind: GtaEventKind, detail: Record<string, unknown> | null = null) {
   await pool.query(`INSERT INTO gta_event ("userId", kind, detail) VALUES ($1, $2, $3)`, [userId, kind, detail])
@@ -174,6 +194,145 @@ export async function resetGtaProgress(userId: string): Promise<void> {
   await logEvent(userId, "reset")
 }
 
+// ---------------------------------------------------------------- explanation + admin review
+
+export type GtaReviewStatus = "pending" | "approved" | "rejected"
+
+/** The player's own explanation and the admins' decision on it. */
+export interface GtaReview {
+  status: GtaReviewStatus
+  explanation: string
+  submittedAt: string
+  reason: string | null
+  reviewedAt: string | null
+  /** The player has seen the decision (dismissed the notice or read it on the page). */
+  seen: boolean
+}
+
+type ReviewRow = {
+  reviewStatus: string | null
+  explanation: string | null
+  explanationAt: Date | null
+  reviewReason: string | null
+  reviewedAt: Date | null
+  reviewSeenAt: Date | null
+}
+
+function reviewOf(r: ReviewRow | undefined): GtaReview | null {
+  if (!r?.reviewStatus || !r.explanation || !r.explanationAt) return null
+  const status = r.reviewStatus as GtaReviewStatus
+  if (status !== "pending" && status !== "approved" && status !== "rejected") return null
+  return {
+    status,
+    explanation: r.explanation,
+    submittedAt: new Date(r.explanationAt).toISOString(),
+    reason: r.reviewReason,
+    reviewedAt: iso(r.reviewedAt),
+    seen: !!r.reviewSeenAt,
+  }
+}
+
+const REVIEW_COLUMNS = `"reviewStatus", explanation, "explanationAt", "reviewReason", "reviewedAt", "reviewSeenAt"`
+
+export async function getGtaReview(userId: string): Promise<GtaReview | null> {
+  await ensureGtaStorage()
+  const { rows } = await pool.query<ReviewRow>(`SELECT ${REVIEW_COLUMNS} FROM gta_progress WHERE "userId" = $1`, [userId])
+  return reviewOf(rows[0])
+}
+
+/**
+ * Only a player who solved the riddle can send one, and only while nothing is waiting or already approved:
+ * after a rejection they may write it again.
+ */
+export async function submitGtaExplanation(userId: string, text: string): Promise<GtaReview | null> {
+  await ensureGtaStorage()
+  const { rows } = await pool.query<ReviewRow>(
+    `UPDATE gta_progress
+     SET explanation = $2, "explanationAt" = now(), "reviewStatus" = 'pending',
+         "reviewReason" = NULL, "reviewedAt" = NULL, "reviewedBy" = NULL, "reviewSeenAt" = NULL, "updatedAt" = now()
+     WHERE "userId" = $1 AND "solvedAt" IS NOT NULL AND ("reviewStatus" IS NULL OR "reviewStatus" = 'rejected')
+     RETURNING ${REVIEW_COLUMNS}`,
+    [userId, text],
+  )
+  if (!rows.length) return null
+  await logEvent(userId, "explanation", { length: text.length })
+  return reviewOf(rows[0])
+}
+
+/** An admin decides (or changes a decision). The player is told again, with the note if one was written. */
+export async function reviewGtaExplanation(
+  userId: string,
+  decision: "approved" | "rejected",
+  reason: string | null,
+  adminId: string,
+): Promise<boolean> {
+  await ensureGtaStorage()
+  const { rowCount } = await pool.query(
+    `UPDATE gta_progress
+     SET "reviewStatus" = $2, "reviewReason" = $3, "reviewedAt" = now(), "reviewedBy" = $4, "reviewSeenAt" = NULL, "updatedAt" = now()
+     WHERE "userId" = $1 AND "reviewStatus" IS NOT NULL AND explanation IS NOT NULL`,
+    [userId, decision, reason, adminId],
+  )
+  if (rowCount) await logEvent(userId, "review", { result: decision, input: reason ?? undefined })
+  return !!rowCount
+}
+
+export async function markGtaReviewSeen(userId: string): Promise<void> {
+  await ensureGtaStorage()
+  await pool.query(
+    `UPDATE gta_progress SET "reviewSeenAt" = now() WHERE "userId" = $1 AND "reviewStatus" IN ('approved', 'rejected') AND "reviewSeenAt" IS NULL`,
+    [userId],
+  )
+}
+
+export interface GtaSubmission {
+  userId: string
+  name: string
+  email: string
+  instagram: string | null
+  isAdmin: boolean
+  solvedAt: string
+  /** 1 = solved first among everyone who sent an explanation (admins included, flagged). */
+  rank: number
+  review: GtaReview
+  reviewedBy: string | null
+}
+
+/** Everything sent for review: waiting ones first (oldest first), then decided ones in solving order. */
+export async function getGtaSubmissions(): Promise<GtaSubmission[]> {
+  await ensureGtaStorage()
+  const { rows } = await pool.query<
+    ReviewRow & { userId: string; name: string; email: string; role: string; instagram: string | null; solvedAt: Date; reviewer: string | null }
+  >(
+    `SELECT p."userId", u.name, u.email, u.role, p.instagram, p."solvedAt", ${REVIEW_COLUMNS.split(", ").map((c) => `p.${c}`).join(", ")},
+            r.name AS reviewer
+     FROM gta_progress p
+     JOIN "user" u ON u.id = p."userId"
+     LEFT JOIN "user" r ON r.id = p."reviewedBy"
+     WHERE p."reviewStatus" IS NOT NULL AND p.explanation IS NOT NULL AND p."solvedAt" IS NOT NULL
+     ORDER BY p."solvedAt" ASC`,
+  )
+  const list = rows
+    .map((r, i) => {
+      const review = reviewOf(r)
+      if (!review) return null
+      return {
+        userId: r.userId,
+        name: r.name,
+        email: r.email,
+        instagram: r.instagram,
+        isAdmin: r.role === "superadmin" || isBootstrapEmail(r.email),
+        solvedAt: new Date(r.solvedAt).toISOString(),
+        rank: i + 1,
+        review,
+        reviewedBy: r.reviewer,
+      }
+    })
+    .filter((s): s is GtaSubmission => s !== null)
+  const pending = list.filter((s) => s.review.status === "pending").sort((a, b) => a.review.submittedAt.localeCompare(b.review.submittedAt))
+  return [...pending, ...list.filter((s) => s.review.status !== "pending")]
+}
+
 export interface GtaAccountState {
   marks: number[]
   posterSeen: boolean
@@ -182,19 +341,22 @@ export interface GtaAccountState {
   solvedAt: string | null
   stepsConfirmed: boolean
   instagram: string | null
+  review: GtaReview | null
 }
 
 export async function getGtaAccountState(userId: string): Promise<GtaAccountState> {
   await ensureGtaStorage()
-  const { rows } = await pool.query<{
-    marks: number[]
-    posterAt: Date | null
-    keyValue: string | null
-    solvedAt: Date | null
-    stepsAt: Date | null
-    instagram: string | null
-  }>(
-    `SELECT marks, "posterAt", "keyValue", "solvedAt", "stepsAt", instagram FROM gta_progress WHERE "userId" = $1`,
+  const { rows } = await pool.query<
+    ReviewRow & {
+      marks: number[]
+      posterAt: Date | null
+      keyValue: string | null
+      solvedAt: Date | null
+      stepsAt: Date | null
+      instagram: string | null
+    }
+  >(
+    `SELECT marks, "posterAt", "keyValue", "solvedAt", "stepsAt", instagram, ${REVIEW_COLUMNS} FROM gta_progress WHERE "userId" = $1`,
     [userId],
   )
   const r = rows[0]
@@ -206,6 +368,7 @@ export async function getGtaAccountState(userId: string): Promise<GtaAccountStat
     solvedAt: r?.solvedAt ? new Date(r.solvedAt).toISOString() : null,
     stepsConfirmed: !!r?.stepsAt,
     instagram: r?.instagram ?? null,
+    review: reviewOf(r),
   }
 }
 
@@ -252,13 +415,17 @@ export interface GtaSolver {
   email: string
   solvedAt: string
   isAdmin: boolean
+  reviewStatus: GtaReviewStatus | null
 }
 
-/** Everyone who solved it, in order. Admin test runs are listed but never count as the winner. */
+/**
+ * Everyone who solved it, in order. The winner is the first (by solving time) whose explanation an admin approved.
+ * Admin test runs are listed but never count as the winner.
+ */
 export async function getGtaSolvers(): Promise<{ winner: GtaSolver | null; solvers: GtaSolver[] }> {
   await ensureGtaStorage()
-  const { rows } = await pool.query<{ userId: string; name: string; email: string; solvedAt: Date; role: string }>(
-    `SELECT p."userId", u.name, u.email, p."solvedAt", u.role
+  const { rows } = await pool.query<{ userId: string; name: string; email: string; solvedAt: Date; role: string; reviewStatus: string | null }>(
+    `SELECT p."userId", u.name, u.email, p."solvedAt", u.role, p."reviewStatus"
      FROM gta_progress p JOIN "user" u ON u.id = p."userId"
      WHERE p."solvedAt" IS NOT NULL
      ORDER BY p."solvedAt" ASC`,
@@ -269,8 +436,24 @@ export async function getGtaSolvers(): Promise<{ winner: GtaSolver | null; solve
     email: r.email,
     solvedAt: new Date(r.solvedAt).toISOString(),
     isAdmin: r.role === "superadmin" || isBootstrapEmail(r.email),
+    reviewStatus: (r.reviewStatus as GtaReviewStatus | null) ?? null,
   }))
-  return { winner: solvers.find((s) => !s.isAdmin) ?? null, solvers }
+  return { winner: solvers.find((s) => !s.isAdmin && s.reviewStatus === "approved") ?? null, solvers }
+}
+
+/** Cheap read for the admins' site-wide alert: how many explanations wait, and the newest one. */
+export async function getGtaPendingSummary(): Promise<{ count: number; latest: { userId: string; name: string; submittedAt: string } | null }> {
+  await ensureGtaStorage()
+  const { rows } = await pool.query<{ userId: string; name: string; explanationAt: Date; total: number }>(
+    `SELECT p."userId", u.name, p."explanationAt", count(*) OVER ()::int AS total
+     FROM gta_progress p JOIN "user" u ON u.id = p."userId"
+     WHERE p."reviewStatus" = 'pending'
+     ORDER BY p."explanationAt" DESC
+     LIMIT 1`,
+  )
+  const r = rows[0]
+  if (!r) return { count: 0, latest: null }
+  return { count: r.total, latest: { userId: r.userId, name: r.name, submittedAt: new Date(r.explanationAt).toISOString() } }
 }
 
 export interface GtaPlayerRow {
@@ -290,6 +473,7 @@ export interface GtaPlayerRow {
   solvedAt: string | null
   stepsAt: string | null
   instagram: string | null
+  reviewStatus: GtaReviewStatus | null
 }
 
 export interface GtaFunnel {
@@ -303,6 +487,8 @@ export interface GtaFunnel {
   key: number
   triedPhrase: number
   solved: number
+  explained: number
+  approved: number
 }
 
 export interface GtaAnonymous {
@@ -328,7 +514,7 @@ export async function getGtaPlayers(): Promise<GtaPlayerRow[]> {
      phrases AS (SELECT "userId", count(*)::int AS n FROM gta_event WHERE kind = 'phrase' GROUP BY "userId")
      SELECT ids."userId", u.name, u.email, u.role,
             p."firstSeenAt", p."lastSeenAt", p."posterAt", p."lanternAt", coalesce(cardinality(p.marks), 0) AS marks,
-            p."allMarksAt", coalesce(keys.n, 0) AS "keyTries", p."keyAt", coalesce(phrases.n, 0) AS "phraseTries", p."solvedAt", p."stepsAt", p.instagram
+            p."allMarksAt", coalesce(keys.n, 0) AS "keyTries", p."keyAt", coalesce(phrases.n, 0) AS "phraseTries", p."solvedAt", p."stepsAt", p.instagram, p."reviewStatus"
      FROM ids
      JOIN "user" u ON u.id = ids."userId"
      LEFT JOIN gta_progress p ON p."userId" = ids."userId"
@@ -353,6 +539,7 @@ export async function getGtaPlayers(): Promise<GtaPlayerRow[]> {
     solvedAt: iso(r.solvedAt),
     stepsAt: iso(r.stepsAt),
     instagram: r.instagram ?? null,
+    reviewStatus: r.reviewStatus ?? null,
   }))
 }
 
@@ -370,6 +557,8 @@ export function funnelOf(players: GtaPlayerRow[]): GtaFunnel {
     key: count((p) => !!p.keyAt),
     triedPhrase: count((p) => p.phraseTries > 0),
     solved: count((p) => !!p.solvedAt),
+    explained: count((p) => !!p.reviewStatus),
+    approved: count((p) => p.reviewStatus === "approved"),
   }
 }
 

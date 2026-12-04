@@ -15,6 +15,7 @@ import { isHeldByMaintenance } from '@/lib/site-maintenance'
 import { MaintenanceScreen } from '@/components/pythea/maintenance-screen'
 import { ViewAsBanner } from '@/components/landing6/view-as-banner'
 import { GtaWinnerAlert } from '@/components/gta-giveaway/winner-alert'
+import { GtaReviewNotice } from '@/components/gta-giveaway/review-notice'
 import { getViewAsState, VIEW_AS_COOKIE } from '@/lib/view-as'
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, type Locale } from '@/lib/i18n'
 import { SITE, TEASER, SITE_URL, KEYWORDS, BRAND, BRAND_NAME_EN, VERIFICATION } from '@/lib/seo'
@@ -196,8 +197,10 @@ export default async function RootLayout({
                 Exception: the cookie banner is back, because identified
                 analytics only run after the visitor accepts it. */}
             <CookieConsent />
-            {/* Superadmins only: the GTA VI giveaway winner alert. Nobody else polls or sees it. */}
+            {/* Superadmins only: new GTA VI explanations to review. Nobody else polls or sees it. */}
             <GtaWinnerAlert />
+            {/* Signed-in players: the admins' decision on their GTA VI explanation, shown once. */}
+            <GtaReviewNotice />
             {viewAs && <ViewAsBanner name={viewAs.name} email={viewAs.email} />}
           </LanguageProvider>
           <AnalyticsProvider />

@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import useSWR from "swr"
-import { ChevronDown, Eye, Flame, Instagram, KeyRound, Loader2, RotateCcw, ScrollText, Search, Trophy, UserRound } from "lucide-react"
+import { Check, ChevronDown, Eye, Flame, Instagram, KeyRound, Loader2, RotateCcw, ScrollText, Search, Trophy, UserRound, X as XIcon } from "lucide-react"
 import { adminResetGtaPlayer, getGtaAdminData, getGtaTimelineFor, type GtaAdminData } from "@/app/admin/gta-actions"
+import { ReviewChip, Submissions } from "./admin-gta-reviews"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { INK_TOTAL } from "@/lib/carnival-intro/poster"
@@ -50,7 +51,7 @@ function WinnerCard({ data }: { data: GtaAdminData }) {
     return (
       <Card title="ΝΙΚΗΤΗΣ">
         <p className="font-sans text-sm text-muted-foreground">
-          Κανείς δεν έχει λύσει ακόμα τον γρίφο. Μόλις τον λύσει ο πρώτος, η καρτέλα γίνεται πράσινη και όλοι οι admins παίρνουν ειδοποίηση.
+          Δεν υπάρχει ακόμα νικητής. Νικητής είναι ο πρώτος (με τη σειρά που έλυσε τον γρίφο) που η αιτιολόγησή του εγκρίνεται. Κάθε νέα αιτιολόγηση στέλνει ειδοποίηση σε όλους τους admins.
         </p>
         {solvers.length > 0 && (
           <p className="mt-2 font-sans text-xs text-muted-foreground">
@@ -68,7 +69,7 @@ function WinnerCard({ data }: { data: GtaAdminData }) {
           <Trophy className="size-6" aria-hidden="true" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="font-sans text-[11px] font-bold tracking-chip text-emerald-300">ΕΧΟΥΜΕ ΝΙΚΗΤΗ · ΠΡΩΤΗ ΛΥΣΗ</p>
+          <p className="font-sans text-[11px] font-bold tracking-chip text-emerald-300">ΕΧΟΥΜΕ ΝΙΚΗΤΗ · ΠΡΩΤΗ ΕΓΚΕΚΡΙΜΕΝΗ ΛΥΣΗ</p>
           <p className="font-serif text-2xl font-black text-foreground">{winner.name}</p>
           <p className="font-sans text-sm text-foreground/80">{winner.email}</p>
           <WinnerInstagram players={data.players} userId={winner.userId} />
@@ -88,6 +89,7 @@ function WinnerCard({ data }: { data: GtaAdminData }) {
                 <span className="font-bold text-foreground">{s.name}</span>
                 <span className="text-muted-foreground">{s.email}</span>
                 <span className="tabular-nums text-muted-foreground">{when(s.solvedAt)}</span>
+                <ReviewChip status={s.reviewStatus} />
                 {s.isAdmin && <span className="rounded-sm bg-muted px-1.5 font-sans text-[10px] font-bold text-muted-foreground">ADMIN · ΔΟΚΙΜΗ</span>}
               </li>
             ))}
@@ -126,6 +128,8 @@ function Funnel({ data }: { data: GtaAdminData }) {
     { label: "Έγραψαν σωστό κλειδί (δεν το ξέρουν)", value: f.key },
     { label: "Έγραψαν μήνυμα", value: f.triedPhrase },
     { label: "Έλυσαν τον γρίφο", value: f.solved },
+    { label: "Έστειλαν αιτιολόγηση", value: f.explained },
+    { label: "Εγκρίθηκαν", value: f.approved },
   ]
   const max = Math.max(1, f.players)
   return (
@@ -240,6 +244,21 @@ function TimelineRow({ item }: { item: GtaTimelineItem }) {
       text = "ΕΛΥΣΕ ΤΟΝ ΓΡΙΦΟ"
       tone = "font-bold text-emerald-300"
       break
+    case "explanation":
+      icon = <ScrollText className="size-3.5" aria-hidden="true" />
+      text = "Έστειλε αιτιολόγηση για έλεγχο"
+      tone = "font-bold text-brass"
+      break
+    case "review":
+      icon = item.result === "approved" ? <Check className="size-3.5" aria-hidden="true" /> : <XIcon className="size-3.5" aria-hidden="true" />
+      text = (
+        <>
+          {item.result === "approved" ? "Η αιτιολόγηση εγκρίθηκε" : "Η αιτιολόγηση απορρίφθηκε"}
+          {item.input ? <span className="text-muted-foreground"> · «{item.input}»</span> : <span className="text-muted-foreground"> · χωρίς σημείωμα</span>}
+        </>
+      )
+      tone = item.result === "approved" ? "font-bold text-emerald-300" : "text-foreground"
+      break
     case "reset":
       icon = <RotateCcw className="size-3.5" aria-hidden="true" />
       text = "Μηδενισμός από admin"
@@ -268,6 +287,9 @@ function Timeline({ userId }: { userId: string }) {
 }
 
 function stage(p: GtaPlayerRow): { label: string; tone: string } {
+  if (p.reviewStatus === "approved") return { label: "Εγκρίθηκε", tone: "bg-emerald-400/25 text-emerald-200" }
+  if (p.reviewStatus === "pending") return { label: "Αιτιολόγηση σε έλεγχο", tone: "bg-brass/20 text-brass" }
+  if (p.reviewStatus === "rejected") return { label: "Απορρίφθηκε", tone: "bg-destructive/15 text-destructive" }
   if (p.solvedAt) return { label: "Έλυσε", tone: "bg-emerald-400/15 text-emerald-300" }
   if (p.keyAt) return { label: "Σωστό κλειδί", tone: "bg-brass/15 text-brass" }
   if (p.keyTries > 0) return { label: "Ελέγχει λύσεις", tone: "bg-brass/10 text-brass" }
@@ -402,6 +424,7 @@ export function AdminGtaPanel() {
         <Eye className="size-4" aria-hidden="true" />
         Προεπισκόπηση όλων των popup και απαντήσεων (κουμπί «Admin» κάτω αριστερά στη σελίδα)
       </a>
+      <Submissions data={data} onChange={() => mutate()} />
       <WinnerCard data={data} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Funnel data={data} />

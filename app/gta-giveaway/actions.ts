@@ -4,10 +4,14 @@ import { getAdminUser } from "@/lib/admin"
 import { attemptSolve, clearKeyAttempts, currentUserId, getKeyQuota, saveNotes } from "@/lib/carnival-intro/account"
 import { solvedPhrase } from "@/lib/carnival-intro/key"
 import { type KeyQuota, NOTES_LIMIT } from "@/lib/carnival-intro/limits"
-import { GTA_STEPS, INSTAGRAM_HANDLE } from "@/lib/gta-giveaway/config"
+import { EXPLANATION_MAX, EXPLANATION_MIN, GTA_STEPS, INSTAGRAM_HANDLE } from "@/lib/gta-giveaway/config"
 import {
   getGtaPopupState,
+  getGtaReview,
   hasConfirmedSteps,
+  markGtaReviewSeen,
+  submitGtaExplanation,
+  type GtaReview,
   recordFirst,
   recordKeyResult,
   recordMark,
@@ -63,6 +67,33 @@ export async function confirmGtaSteps(instagram: unknown, ticked: unknown): Prom
   if (!GTA_STEPS.every((s) => ids.includes(s.id))) return { ok: false, reason: "steps" }
   await recordSteps(userId, handle.toLowerCase())
   return { ok: true }
+}
+
+export type ExplanationResult = { ok: true; review: GtaReview } | { ok: false; reason: "auth" | "short" | "closed" }
+
+/** After a correct answer: the player explains how they solved it. Admins are alerted and decide. */
+export async function sendGtaExplanation(text: unknown): Promise<ExplanationResult> {
+  const userId = await currentUserId()
+  if (!userId) return { ok: false, reason: "auth" }
+  const clean = typeof text === "string" ? text.replace(/\r\n/g, "\n").trim().slice(0, EXPLANATION_MAX) : ""
+  if (clean.length < EXPLANATION_MIN) return { ok: false, reason: "short" }
+  const review = await submitGtaExplanation(userId, clean)
+  if (!review) return { ok: false, reason: "closed" }
+  return { ok: true, review }
+}
+
+/** The signed-in player's review, for the page and the site-wide notice. Null when signed out or nothing sent. */
+export async function getMyGtaReview(): Promise<GtaReview | null> {
+  const userId = await currentUserId()
+  if (!userId) return null
+  return getGtaReview(userId).catch(() => null)
+}
+
+/** The player has read the decision: the notice stops appearing. */
+export async function ackMyGtaReview(): Promise<void> {
+  const userId = await currentUserId()
+  if (!userId) return
+  await markGtaReviewSeen(userId).catch(() => {})
 }
 
 /** «Ξεκίνα από την αρχή» exists only for superadmins (testing): clears their tries and giveaway progress. */

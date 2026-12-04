@@ -76,6 +76,7 @@ export const EV = {
   carnivalSteps: "carnival.steps", // Instagram steps popup after sign-in; props: { action: "shown" | "open_post" | "open_account" | "tick" | "confirm" | "error" | "dismiss", why?: "type" | "submit" | "return", step?, reason? }
   carnivalPhraseHelp: "carnival.phrase_help", // «?» next to the decrypted-text field; props: { open: boolean }
   carnivalCrownPopup: "carnival.crown_popup", // next-hunt popup/card after solving; props: { action: "shown" | "open" | "later" | "close", trigger: "solve" | "return" | "card" }
+  carnivalExplanation: "carnival.explanation", // explanation after a correct answer; props: { action: "submit" | "error" | "rewrite" | "show_text", length?, reason? } (never the text)
   carnivalAdminPreview: "carnival.admin_preview", // superadmin preview buttons on /gta-giveaway; props: { view }
   carnivalReset: "carnival.reset",
   carnivalScroll: "carnival.scroll", // guards scroll after the key; props: { action: "open" | "close" | "zoom" | "narrate_play" | "narrate_pause" | "narrate_end", from?, at? }
@@ -122,9 +123,10 @@ export const EV = {
   inviteCopy: "team.invite_copy",
   pastCrewView: "team.past_crew_view", // props: { hunt, position }
   // Founder tools
-  adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open", ok? }
+  adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open" | "review_alert" | "review_open" | "approved" | "rejected", ok?, withReason? }
   // /gta-giveaway promotion on the landings (popup + top-bar chip)
   gtaPopup: "gta.popup", // props: { action: "shown" | "open" | "later" | "close", variant: "soon" | "open" | "continue" | "solved" | "closed" }
+  gtaReviewNotice: "gta.review_notice", // site-wide notice of the admins' decision on the explanation; props: { action: "shown" | "open" | "dismiss", status: "approved" | "rejected" }
   gtaChip: "gta.chip", // top-bar «GTA VI Giveaway» chip. props: { solved, where: "topbar" | "nav" | "menu" }
   adminTraffic: "admin.traffic", // admin «Επισκεψιμότητα» tab. props: { action: "range" | "refresh" | "page_open" | "pages_sort" | "pages_device" | "pages_group" | "pages_attention" | "pages_active_only" | "pages_search" | "pages_reset" | "pages_csv", days?, device?, path?, by?, group? } (never the typed search text)
   adminSettings: "admin.settings", // props: { action: "open" }

@@ -399,6 +399,30 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: p.trigger === "card" ? "from the card under the answer" : p.trigger === "return" ? "on a return visit" : "right after solving",
         tone: p.action === "open" ? "key" : "quiet",
       }
+    case "carnival.explanation":
+      return {
+        text:
+          p.action === "submit"
+            ? "Sent the explanation of how they solved the GTA VI riddle"
+            : p.action === "rewrite"
+              ? "Started rewriting a rejected explanation"
+              : p.action === "show_text"
+                ? "Looked at the explanation they sent"
+                : "Could not send the explanation",
+        detail: typeof p.length === "number" ? `${p.length} characters` : str(p.reason) ?? null,
+        tone: p.action === "submit" ? "key" : "quiet",
+      }
+    case "gta.review_notice":
+      return {
+        text:
+          p.action === "open"
+            ? "Opened the giveaway from the review notice"
+            : p.action === "dismiss"
+              ? "Dismissed the review notice"
+              : "Got the review notice for their explanation",
+        detail: p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : null,
+        tone: p.action === "shown" ? "normal" : "quiet",
+      }
     case "carnival.solve_check":
       return {
         text:
