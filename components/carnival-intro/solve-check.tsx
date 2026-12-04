@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion"
-import { Hourglass, KeyRound, Loader2, ScrollText, Send } from "lucide-react"
+import { CircleHelp, Hourglass, KeyRound, Loader2, ScrollText, Send } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useState, useTransition, type FormEvent, type KeyboardEvent } from "react"
 import { checkGtaSolution } from "@/app/gta-giveaway/actions"
@@ -67,6 +67,7 @@ export function SolveCheck({
   const reduce = useReducedMotion()
   const router = useRouter()
   const [notice, setNotice] = useState<SolveNotice>(null)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [quota, setQuota] = useState(initialQuota)
   const [now, setNow] = useState(() => Date.now())
   const [pending, startTransition] = useTransition()
@@ -181,9 +182,52 @@ export function SolveCheck({
           </button>
         </div>
 
-        <label htmlFor="ci-phrase" className="mt-2 font-sans text-xs font-bold uppercase tracking-[0.3em] text-[var(--ci-gold)]">
-          Το μήνυμα
-        </label>
+        <div className="mt-2 flex items-center gap-2">
+          <label htmlFor="ci-phrase" className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-[var(--ci-gold)] sm:tracking-[0.3em]">
+            Γράψε το αποκρυπτογραφημένο κείμενο
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !helpOpen
+              setHelpOpen(next)
+              track(EV.carnivalPhraseHelp, { open: next })
+            }}
+            aria-expanded={helpOpen}
+            aria-controls="ci-phrase-help"
+            aria-label="Τι γράφω εδώ;"
+            data-no-track
+            className={cn(
+              "inline-flex size-7 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]",
+              helpOpen
+                ? "border-[var(--ci-gold)] bg-[var(--ci-gold)] text-[var(--ci-night)]"
+                : "border-[var(--ci-gold)]/40 text-[var(--ci-gold)] hover:border-[var(--ci-gold)]",
+            )}
+          >
+            <CircleHelp className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <AnimatePresence initial={false}>
+          {helpOpen && (
+            <motion.div
+              id="ci-phrase-help"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="flex flex-col gap-2 border border-[var(--ci-gold)]/30 bg-[var(--ci-ash)] px-4 py-3 font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/85">
+                <p className="text-pretty">
+                  Τα γράμματα του μηνύματος πιο πάνω είναι <strong className="font-bold text-[var(--ci-cream)]">κρυπτογραφημένα</strong>.
+                  Εδώ γράφεις τι λένε στην πραγματικότητα: την κανονική φράση, σε απλά ελληνικά, όπως θα τη διάβαζε ο καθένας.
+                </p>
+                <p className="text-pretty text-[var(--ci-cream)]/65">
+                  Όχι τα κρυπτογραφημένα γράμματα όπως τα βλέπεις, αλλά την αποκρυπτογραφημένη μορφή τους.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div className={boxClass}>
           <ScrollText className="pointer-events-none absolute left-4 size-5 text-[var(--ci-gold)]" aria-hidden="true" />
           <input
@@ -198,7 +242,7 @@ export function SolveCheck({
             spellCheck={false}
             enterKeyHint="go"
             disabled={lockedOut}
-            placeholder="Γράψε το μήνυμα που διάβασες"
+            placeholder="Η φράση σε κανονικά ελληνικά"
             aria-invalid={shown === "wrong"}
             aria-describedby="ci-solve-status"
             data-no-track

@@ -74,6 +74,7 @@ export const EV = {
   // Since Dec 4 2026 the key and the message are checked TOGETHER (4 checks per hour); key_check/phrase_check are older rows.
   carnivalSolveCheck: "carnival.solve_check", // props: { result: "correct" | "wrong" | "unset" | "cooldown", attempt, remaining?, keyFilled, phraseFilled } (never the typed text)
   carnivalSteps: "carnival.steps", // Instagram steps popup after sign-in; props: { action: "shown" | "open_post" | "open_account" | "tick" | "confirm" | "error" | "dismiss", why?: "type" | "submit" | "return", step?, reason? }
+  carnivalPhraseHelp: "carnival.phrase_help", // «?» next to the decrypted-text field; props: { open: boolean }
   carnivalCrownPopup: "carnival.crown_popup", // next-hunt popup/card after solving; props: { action: "shown" | "open" | "later" | "close", trigger: "solve" | "return" | "card" }
   carnivalAdminPreview: "carnival.admin_preview", // superadmin preview buttons on /gta-giveaway; props: { view }
   carnivalReset: "carnival.reset",

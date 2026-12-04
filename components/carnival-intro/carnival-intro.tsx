@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { Flame, KeyRound, NotebookPen, RotateCcw } from "lucide-react"
+import { ArrowDown, Flame, KeyRound, NotebookPen, RotateCcw, Target } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { recordGtaStep, resetCarnivalCooldown, saveCarnivalNotes } from "@/app/gta-giveaway/actions"
@@ -480,9 +480,25 @@ export function CarnivalIntro({
             id="ci-message"
             kicker="Το μήνυμα"
             title="Ένα μήνυμα χωρίς νόημα... προς το παρόν."
-            lead={<p>Αυτό είναι όλο κι όλο. Χωρίς το κλειδί δεν λέει τίποτα.</p>}
+            lead={<p>Αυτά τα γράμματα είναι κρυπτογραφημένα. Χωρίς το κλειδί δεν λένε τίποτα.</p>}
           >
             <CipherBoard />
+            <div className="flex w-full max-w-2xl flex-col items-center gap-4 border border-[var(--ci-gold)]/40 bg-[var(--ci-ash)] px-5 py-5 text-center sm:flex-row sm:gap-5 sm:px-6 sm:text-left">
+              <Target className="size-7 shrink-0 text-[var(--ci-gold)]" aria-hidden="true" />
+              <p className="flex-1 text-pretty font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/85 sm:text-base">
+                <strong className="font-bold text-[var(--ci-gold)]">Ο τελικός σου στόχος:</strong> να αποκρυπτογραφήσεις αυτό το μήνυμα και
+                να γράψεις τη φράση που θα βρεις, σε κανονικά ελληνικά, στο τέλος της σελίδας.
+              </p>
+              <button
+                type="button"
+                onClick={goToDecrypt}
+                data-track="carnival-goal-to-answer"
+                className="inline-flex shrink-0 items-center gap-2 font-sans text-sm font-bold text-[var(--ci-gold)] underline decoration-[var(--ci-gold)]/40 underline-offset-4 transition hover:decoration-[var(--ci-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
+              >
+                Πού τη γράφω
+                <ArrowDown className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           </Section>
 
           <Divider />
@@ -524,7 +540,7 @@ export function CarnivalIntro({
                 <p>Αυτό ήταν το μήνυμα της πρόσκλησης.</p>
               ) : (
                 <p>
-                  Γράψε το μήνυμα που διάβασες.{" "}
+                  Γράψε το αποκρυπτογραφημένο μήνυμα, δηλαδή τη φράση που βρήκες σε κανονικά ελληνικά.{" "}
                   <span className="underline decoration-[var(--ci-gold)] decoration-2 underline-offset-4">
                     Έχεις {KEY_LIMIT} ελέγχους την ώρα,
                   </span>{" "}

@@ -380,6 +380,12 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: p.uv ? "UV on" : "UV off",
         tone: "quiet",
       }
+    case "carnival.phrase_help":
+      return {
+        text: p.open ? "Opened the «?» help on the decrypted-text field" : "Closed the «?» help on the decrypted-text field",
+        detail: null,
+        tone: "quiet",
+      }
     case "carnival.crown_popup":
       return {
         text:
