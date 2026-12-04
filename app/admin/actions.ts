@@ -114,6 +114,14 @@ import {
 } from "@/lib/campaigns"
 import { listSources, type SourcesSnapshot } from "@/lib/source-hits"
 import { getTrafficSnapshot, type TrafficSnapshot } from "@/lib/traffic"
+import {
+  getPageDetail,
+  getPagesReport,
+  PAGE_DEVICES,
+  type PageDetail,
+  type PageDevice,
+  type PagesReport,
+} from "@/lib/traffic-pages"
 import { getEditableLeads, type EditableLead } from "@/lib/lead-content"
 import {
   COMPASS_LABELS,
@@ -2751,6 +2759,20 @@ export async function adminGetTraffic(days = 7): Promise<TrafficSnapshot> {
   await requireAdmin()
   const clamped = Math.min(Math.max(Math.round(days), 1), 90)
   return getTrafficSnapshot(clamped)
+}
+
+const pageDevice = (d: string): PageDevice => ((PAGE_DEVICES as readonly string[]).includes(d) ? (d as PageDevice) : "all")
+
+/** «Επισκεψιμότητα» → «Όλες οι σελίδες»: every page with its full numbers. */
+export async function adminGetTrafficPages(days = 7, device = "all"): Promise<PagesReport> {
+  await requireAdmin()
+  return getPagesReport(Math.min(Math.max(Math.round(days), 1), 90), pageDevice(device))
+}
+
+/** Detail drawer for one page (path as shown in the pages report). */
+export async function adminGetTrafficPage(days: number, device: string, path: string): Promise<PageDetail> {
+  await requireAdmin()
+  return getPageDetail(Math.min(Math.max(Math.round(days), 1), 90), pageDevice(device), String(path).slice(0, 300))
 }
 
 export async function adminGetAnalytics(days = 14): Promise<AnalyticsSnapshot> {

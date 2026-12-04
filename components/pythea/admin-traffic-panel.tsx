@@ -27,6 +27,8 @@ import { describeEvent } from "@/components/analytics/format"
 import { track } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
 import type { TrafficSnapshot } from "@/lib/traffic"
+import { DEVICE_NAMES, pageName } from "@/lib/traffic-names"
+import { TrafficPagesExplorer } from "@/components/pythea/admin-traffic-pages"
 
 const RANGES = [
   { days: 1, label: "Σήμερα" },
@@ -43,23 +45,7 @@ const PALETTE = {
   "--tr-sky": "#5AA9FF",
 } as CSSProperties
 
-const PAGE_NAMES: Record<string, string> = {
-  "/": "Αρχική",
-  "/gta-giveaway": "GTA VI giveaway",
-  "/carnival-intro": "GTA VI giveaway (παλιό link)",
-  "/themissingcrown": "Το χαμένο στέμμα",
-  "/themissingcrown/team": "Στέμμα · ομάδα",
-  "/hunts": "Όλα τα κυνήγια",
-  "/profile": "Προφίλ",
-  "/sign-in": "Σύνδεση",
-  "/sign-up": "Εγγραφή",
-  "/login": "Σύνδεση",
-  "/pythea": "Πυθέας (αρχείο)",
-  "/standings": "Κατάταξη",
-  "/admin": "Admin",
-}
 
-const DEVICE_NAMES: Record<string, string> = { mobile: "Κινητό", desktop: "Υπολογιστής", tablet: "Tablet", unknown: "Άγνωστο" }
 const DEVICE_COLORS = ["var(--tr-teal)", "var(--tr-gold)", "var(--tr-coral)", "var(--tr-sky)"]
 const WEEKDAYS = ["Δευ", "Τρι", "Τετ", "Πεμ", "Παρ", "Σαβ", "Κυρ"]
 
@@ -87,7 +73,6 @@ function ago(iso: string, now: number) {
   return `πριν ${Math.floor(h / 24)} ημ.`
 }
 
-const pageName = (path: string) => PAGE_NAMES[path] ?? path
 
 const chartConfig: ChartConfig = {
   visitors: { label: "Επισκέπτες", color: "var(--tr-teal)" },
@@ -327,23 +312,10 @@ function Body({ data, now }: { data: TrafficSnapshot; now: number }) {
         </Panel>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Οι πιο δημοφιλείς σελίδες" hint="Προβολές · άτομα">
-          {data.pages.length === 0 ? (
-            <Empty>Καμία προβολή ακόμα.</Empty>
-          ) : (
-            <Bars
-              color="var(--tr-gold)"
-              items={data.pages.map((p) => ({
-                label: pageName(p.path),
-                sub: p.path !== pageName(p.path) ? p.path : undefined,
-                count: p.views,
-                extra: `${fmt(p.visitors)} άτ.`,
-              }))}
-            />
-          )}
-        </Panel>
-        <Panel title="Από πού ήρθαν" hint="Επισκέψεις ανά πηγή (όσοι δέχτηκαν cookies)">
+      <TrafficPagesExplorer days={data.days} />
+
+      <div className="grid gap-5 lg:grid-cols-5">
+        <Panel title="Από πού ήρθαν" hint="Επισκέψεις ανά πηγή (όσοι δέχτηκαν cookies)" className="lg:col-span-2">
           {data.referrers.length === 0 ? (
             <Empty>Δεν υπάρχουν ακόμα πηγές.</Empty>
           ) : (
@@ -359,9 +331,6 @@ function Body({ data, now }: { data: TrafficSnapshot; now: number }) {
             </div>
           )}
         </Panel>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-5">
         <Panel
           title="GTA VI giveaway · πορεία"
           hint={`${fmt(data.gtaExtra.views)} προβολές σελίδας · ${fmt(data.gtaExtra.checks)} έλεγχοι λύσης`}
@@ -370,7 +339,10 @@ function Body({ data, now }: { data: TrafficSnapshot; now: number }) {
         >
           <Funnel steps={data.gta} />
         </Panel>
-        <Panel title="Τι γίνεται αυτή τη στιγμή" icon={Zap} className="lg:col-span-2">
+      </div>
+
+      <div className="grid gap-5">
+        <Panel title="Τι γίνεται αυτή τη στιγμή" icon={Zap}>
           <Feed items={data.recent} now={now} />
         </Panel>
       </div>

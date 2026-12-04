@@ -9,11 +9,11 @@ import { ONLINE_WINDOW_MIN } from "@/lib/analytics"
 // same tables the tracker writes (analytics_event, visitor, visitor_touch, source_hit),
 // admins are already dropped at ingestion, and days/hours are bucketed in Kalamata time.
 
-const TZ = "Europe/Athens"
+export const TZ = "Europe/Athens"
 /** Event time as Kalamata wall clock ("createdAt" is stored as UTC without a zone). */
-const LOCAL = sql.raw(`(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE '${TZ}')`)
+export const LOCAL = sql.raw(`(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE '${TZ}')`)
 /** One person: the account when signed in, otherwise the consented device. */
-const ACTOR = sql.raw(`coalesce("userId", "anonId")`)
+export const ACTOR = sql.raw(`coalesce("userId", "anonId")`)
 
 export type Count = { label: string; count: number }
 
@@ -63,7 +63,7 @@ const rows = async (q: ReturnType<typeof sql>) => (await db.execute(q)).rows as 
 const ts = (d: Date) => sql`${d.toISOString()}::timestamp`
 
 /** Readable bucket for where a session came from (referrer host + UTM + ?s= link). */
-function referrerBucket(host: string | null, utm: string | null, campaign: string | null): string {
+export function referrerBucket(host: string | null, utm: string | null, campaign: string | null): string {
   const h = (host ?? "").toLowerCase()
   const u = (utm ?? "").toLowerCase()
   const has = (s: string) => h.includes(s) || u.includes(s)
@@ -83,12 +83,25 @@ function referrerBucket(host: string | null, utm: string | null, campaign: strin
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" })
 
 /** UTC instant of Kalamata midnight `back` days before today. */
-function athensMidnight(now: number, back: number): Date {
+export function athensMidnight(now: number, back: number): Date {
   const [y, m, d] = dayKey.format(new Date(now)).split("-").map(Number)
   const guess = Date.UTC(y, m - 1, d - back)
   const wall = new Date(new Date(guess).toLocaleString("en-US", { timeZone: TZ })).getTime()
   const utcWall = new Date(new Date(guess).toLocaleString("en-US", { timeZone: "UTC" })).getTime()
   return new Date(guess - (wall - utcWall))
+}
+
+/** Chart buckets for a period: hours of today when days = 1, otherwise calendar days. */
+export function periodKeys(days: number, now: number): string[] {
+  const keys: string[] = []
+  if (days === 1) {
+    const today = dayKey.format(new Date(now))
+    const hourNow = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(now)))
+    for (let h = 0; h <= hourNow; h++) keys.push(`${today}T${String(h).padStart(2, "0")}`)
+  } else {
+    for (let i = days - 1; i >= 0; i--) keys.push(dayKey.format(new Date(athensMidnight(now, i).getTime() + 12 * 3_600_000)))
+  }
+  return keys
 }
 
 /**
@@ -199,15 +212,7 @@ export async function getTrafficSnapshot(days = 7): Promise<TrafficSnapshot> {
 
   const byDay = new Map(dailyRows.map((r) => [String(r.day), r]))
   const daily: TrafficSnapshot["daily"] = []
-  const keys: string[] = []
-  if (hourly) {
-    const today = dayKey.format(new Date(now))
-    const hourNow = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(now)))
-    for (let h = 0; h <= hourNow; h++) keys.push(`${today}T${String(h).padStart(2, "0")}`)
-  } else {
-    for (let i = days - 1; i >= 0; i--) keys.push(dayKey.format(new Date(athensMidnight(now, i).getTime() + 12 * 3_600_000)))
-  }
-  for (const key of keys) {
+  for (const key of periodKeys(days, now)) {
     const r = byDay.get(key)
     daily.push({ date: key, pageViews: n(r?.pv), visitors: n(r?.vis), signups: n(r?.su) })
   }

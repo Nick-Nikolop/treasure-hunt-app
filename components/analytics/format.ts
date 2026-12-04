@@ -442,8 +442,15 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
       return { text: `Admin GTA VI tab: ${String(p.action ?? "")}`, detail: null, tone: "quiet" }
     case "admin.traffic":
       return {
-        text: p.action === "range" ? `Admin traffic tab: switched to ${String(p.days ?? "?")} days` : "Admin traffic tab: refreshed",
-        detail: null,
+        text:
+          p.action === "range"
+            ? `Admin traffic tab: switched to ${String(p.days ?? "?")} days`
+            : p.action === "refresh"
+              ? "Admin traffic tab: refreshed"
+              : p.action === "page_open"
+                ? `Admin traffic tab: opened page ${String(p.path ?? "")}`
+                : `Admin traffic tab: pages ${String(p.action ?? "").replace(/^pages_/, "")}`,
+        detail: str(p.by) ?? str(p.device) ?? str(p.group) ?? null,
         tone: "quiet",
       }
     case "carnival.dock":
