@@ -38,7 +38,7 @@ const GROUPS: { title: string; items: { view: AdminView; label: string }[] }[] =
     title: "Απαντήσεις στη λύση",
     items: [
       { view: "correct", label: "Σωστή (animation + φόρμα αιτιολόγησης)" },
-      { view: "crown", label: "Popup «Το χαμένο στέμμα»" },
+      { view: "crown", label: "Popup «Το επόμενο κυνήγι»" },
       { view: "wrong", label: "Λάθος" },
       { view: "cooldown", label: "Τέλος ελέγχων ώρας" },
       { view: "unset", label: "Μη διαθέσιμος έλεγχος" },

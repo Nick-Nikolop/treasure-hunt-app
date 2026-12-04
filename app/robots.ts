@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "/journal",
           "/leaderboard",
           "/teams",
-          "/themissingcrown/team",
+          "/next-hunt",
           "/sign-in",
           "/sign-up",
           "/reset-password",

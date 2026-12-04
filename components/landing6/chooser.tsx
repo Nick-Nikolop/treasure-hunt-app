@@ -45,7 +45,7 @@ function CarnivalFace({ hunt }: { hunt: Hunt }) {
         <span aria-hidden="true" className="h-px w-16 bg-[var(--l6-gold)]/70" />
         <span className="text-balance font-sans text-2xl font-black uppercase leading-[1.1] text-[var(--l6-cream)] sm:text-[1.7rem]">{hunt.title}</span>
         <span className="mt-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[var(--l6-gold)]/60 px-4 py-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] sm:px-5 sm:text-xs sm:tracking-[0.22em] text-[var(--l6-gold)] transition-colors duration-300 group-hover:bg-[var(--l6-gold)] group-hover:text-[var(--l6-night)]">
-          Ξεκίνα την αποστολή
+          {hunt.upcoming ? hunt.cta : "Ξεκίνα την αποστολή"}
           <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
         </span>
       </span>

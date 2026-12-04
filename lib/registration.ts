@@ -1,4 +1,5 @@
-import { isCarnivalPath } from "@/lib/carnival-intro/limits"
+import { CARNIVAL_PATH, isCarnivalPath } from "@/lib/carnival-intro/limits"
+import { isNextHuntPath } from "@/lib/next-hunt"
 
 /**
  * Whether new accounts can still be created.
@@ -21,12 +22,15 @@ export const REGISTRATION_OPEN = false
  */
 export const TEAM_CREATION_OPEN = REGISTRATION_OPEN
 
-/** Where new players land while general registration is closed: The Missing Crown team page. */
-export const SIGN_UP_ENTRY = "/themissingcrown/team"
+/**
+ * Where new players land while general registration is closed: the GTA VI giveaway, the one open
+ * activity (the next hunt is held behind «Έρχεται σύντομα» and must not be advertised).
+ */
+export const SIGN_UP_ENTRY = CARNIVAL_PATH
 
 /**
  * True for return paths that may still create an account while REGISTRATION_OPEN is false:
- * anything under /themissingcrown, plus the (currently closed) carnival sample.
+ * the GTA VI giveaway (and its old path) plus the next-hunt pages.
  */
 export function isSignUpEntry(value: unknown): value is string {
   if (typeof value !== "string") return false
@@ -41,5 +45,5 @@ export function isSignUpEntry(value: unknown): value is string {
       return false
     }
   }
-  return path === "/themissingcrown" || /^\/themissingcrown[/?#]/.test(path)
+  return isNextHuntPath(path)
 }

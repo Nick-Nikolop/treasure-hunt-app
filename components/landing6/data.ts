@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react"
 import { LEGAL_ORG } from "@/lib/legal"
+import { NEXT_HUNT_LABEL, NEXT_HUNT_PATH, NEXT_HUNT_PREVIEW_PATH } from "@/lib/next-hunt"
+import { CARNIVAL_PATH } from "@/lib/carnival-intro/limits"
 
 export const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -50,25 +52,25 @@ export const HUNTS: Hunt[] = [
     status: "live",
     upcoming: true,
     statusLabel: "Έρχεται σύντομα",
-    kicker: "The Hunt × Καλαματιανό Καρναβάλι",
-    title: "Το χαμένο στέμμα",
+    // The name and theme stay secret until the reveal (lib/next-hunt.ts): nothing here may hint at them.
+    kicker: "The Hunt · Καλαμάτα",
+    title: NEXT_HUNT_LABEL,
     body: [
-      "Ένα κυνήγι βασισμένο στην ιστορία της Ιζαμπώ, της πριγκίπισσας του Καλαματιανού Καρναβαλιού.",
-      "Ζήσε μια εναλλακτική εκδοχή της ιστορίας της, με την ομάδα σου και σκηνικό όλη την Καλαμάτα.",
+      "Ο φάκελος είναι ακόμα σφραγισμένος. Ετοιμάζουμε ένα νέο κυνήγι, με την ομάδα σου και σκηνικό όλη την Καλαμάτα.",
+      "Ακολούθησέ μας για να μάθεις πρώτος πότε ανοίγει.",
     ],
-    facts: ["Κρυφοί γρίφοι", "3 εβδομάδες", "Έπαθλο 2.000 €*"],
+    facts: ["Κρυφοί γρίφοι", "Ομαδικό κυνήγι", "Έρχεται σύντομα"],
     ledger: [
       { label: "Γρίφοι", value: "?", secret: "Θα μάθεις όταν παίξεις" },
-      { label: "Διάρκεια", value: "3", note: "εβδομάδες" },
-      { label: "Έπαθλο", value: "2.000 €", mark: true },
+      { label: "Ιστορία", value: "?", secret: "Αποκαλύπτεται σύντομα" },
+      { label: "Έπαθλο", value: "?", secret: "Ανακοινώνεται σύντομα" },
     ],
-    summary: "**Κρυφοί γρίφοι** σε **3 εβδομάδες**, για συνολικό έπαθλο **2.000 €**",
-    perk: "Δωρεάν για καρναβαλικές ομάδες",
-    stamp: { word: "Έρχεται σύντομα", top: "The Hunt × Καρναβάλι", bottom: "Καλαμάτα" },
-    image: "/landing/mission-carnival-v2.webp",
-    imageAlt: "Σφραγισμένος φάκελος με κόκκινο βουλοκέρι TH δίπλα σε χρυσή καρναβαλική μάσκα",
-    href: "/themissingcrown",
-    cta: "Μπες στο κυνήγι",
+    summary: "**Κρυφοί γρίφοι** και μια νέα ιστορία που **αποκαλύπτεται σύντομα**",
+    stamp: { word: "Έρχεται σύντομα", top: "The Hunt", bottom: "Καλαμάτα" },
+    image: "/landing/hero-desk.webp",
+    imageAlt: "Παλιός χάρτης της Καλαμάτας πάνω σε ξύλινο γραφείο, με κλειδί, πυξίδα και μεγεθυντικό φακό",
+    href: NEXT_HUNT_PATH,
+    cta: "Δες τι έρχεται",
   },
   {
     id: "pythea",
@@ -148,10 +150,9 @@ export interface BarConfig {
 export const SITE_BAR: BarConfig = {
   kind: "site",
   nav: [
-    // The hunt running now, one click away from every site page.
-    { id: "current-hunt", href: "/themissingcrown", label: "Το χαμένο στέμμα", featured: { tag: "Νέο" } },
+    // The featured spot belongs to the GTA VI giveaway (drawn as its chip by the topbar).
+    { id: "current-hunt", href: CARNIVAL_PATH, label: "GTA VI Giveaway", featured: { tag: "Νέο" } },
     { id: "hunts", href: CHOOSER, label: "Κυνήγια" },
-    { id: "how-to-play", href: "/themissingcrown#how", label: "Πώς παίζω;", signedOut: true },
     { id: "standings", href: "/standings", label: "Κατάταξη", signedIn: true },
     { id: "about", href: `${HUB}#about`, label: "Ποιοι είμαστε" },
     { id: "contact", href: `${HUB}#socials`, label: "Επικοινωνία" },
@@ -159,7 +160,7 @@ export const SITE_BAR: BarConfig = {
   cta: { href: CHOOSER, label: "Παίξε", menuLabel: "Διάλεξε κυνήγι", target: "hunts" },
 }
 
-export const CROWN = "/themissingcrown"
+export const CROWN = NEXT_HUNT_PREVIEW_PATH
 
 const CROWN_NAV: readonly NavLink[] = [
   { id: "treasure", href: `${CROWN}#treasure`, label: "Έπαθλο" },
@@ -178,10 +179,10 @@ export const CROWN_BAR: BarConfig = {
   cta: { href: `${CROWN}/team`, label: "Δήλωσε ομάδα", menuLabel: "Δήλωσε ομάδα", target: "team" },
 }
 
-/** The carnival puzzle page: same hunt links, the gold button leads back to the hunt. */
+/** The GTA VI giveaway page: the site links (no link to the secret next hunt), the gold button leads to every hunt. */
 export const CROWN_INTRO_BAR: BarConfig = {
   kind: "hunt",
-  nav: CROWN_NAV,
+  nav: SITE_BAR.nav,
   back: BACK_TO_HUNTS,
-  cta: { href: CROWN, label: "Το κυνήγι", menuLabel: "Πίσω στο κυνήγι", target: "crown" },
+  cta: { href: CHOOSER, label: "Κυνήγια", menuLabel: "Διάλεξε κυνήγι", target: "hunts" },
 }

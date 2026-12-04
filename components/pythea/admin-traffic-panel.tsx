@@ -29,6 +29,7 @@ import { EV } from "@/lib/analytics-events"
 import type { TrafficSnapshot } from "@/lib/traffic"
 import { DEVICE_NAMES, pageName } from "@/lib/traffic-names"
 import { TrafficPagesExplorer } from "@/components/pythea/admin-traffic-pages"
+import { NameExposureCard } from "@/components/pythea/admin-name-exposure"
 
 const RANGES = [
   { days: 1, label: "Σήμερα" },
@@ -113,6 +114,7 @@ export function AdminTrafficPanel() {
           mutate()
         }}
       />
+      <NameExposureCard />
       {!data ? <Skeleton /> : <Body data={data} now={now} />}
     </div>
   )

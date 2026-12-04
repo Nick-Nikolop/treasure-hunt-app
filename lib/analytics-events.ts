@@ -37,7 +37,7 @@ export const EV = {
   maintenanceShown: "maintenance.shown", // props: { hoursLeft }
   maintenanceCountdown: "maintenance.countdown", // props: { action: "zero" (ran out while watching) | "auto_reload" (reloaded itself into the open site) | "refresh" }
   maintenanceAdmin: "maintenance.admin", // hidden admin sign-in; props: { action: "reveal" | "signed_in" | "denied" | "wrong" | "error" }
-  // /themissingcrown carnival hunt home
+  // Next hunt home (admin preview at /next-hunt/preview until the reveal)
   crownCta: "crown.cta", // scrolls to the "choose how you join" section. props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target: "paths" (older: "carnival-intro") }
   crownPath: "crown.path", // picked a way into the hunt. props: { path: "prologue" | "full" | "carnival", target } (target "too-early" = registration not open, showed the popup)
   crownEarly: "crown.early", // «Είναι ακόμα νωρίς» popup. props: { action: "close" | "instagram" | "film", path }
@@ -75,6 +75,7 @@ export const EV = {
   carnivalSolveCheck: "carnival.solve_check", // props: { result: "correct" | "wrong" | "unset" | "cooldown", attempt, remaining?, keyFilled, phraseFilled } (never the typed text)
   carnivalSteps: "carnival.steps", // Instagram steps popup after sign-in; props: { action: "shown" | "open_post" | "open_account" | "tick" | "confirm" | "error" | "dismiss", why?: "type" | "submit" | "return", step?, reason? }
   carnivalPhraseHelp: "carnival.phrase_help", // «?» next to the decrypted-text field; props: { open: boolean }
+  nextHuntView: "nexthunt.view", // «Έρχεται σύντομα» screen on the secret next-hunt pages; props: { page: "home" | "team" | "join", via: "old-link" | "direct" } or { page, action: "instagram" }
   carnivalCrownPopup: "carnival.crown_popup", // next-hunt popup/card after solving; props: { action: "shown" | "open" | "later" | "close", trigger: "solve" | "return" | "card" }
   carnivalExplanation: "carnival.explanation", // explanation after a correct answer; props: { action: "submit" | "error" | "rewrite" | "show_text", length?, reason? } (never the text)
   carnivalAdminPreview: "carnival.admin_preview", // superadmin preview buttons on /gta-giveaway; props: { view }

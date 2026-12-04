@@ -5,7 +5,7 @@ import { ensureAnalyticsStorage } from "@/lib/analytics-storage"
 import { ensureCrownTeamStorage } from "@/lib/crown-team-storage"
 
 /** Every page that belongs to «Το χαμένο στέμμα», including the carnival prologue. */
-const CROWN_PATH_SQL = `(e.path like '/themissingcrown%' or e.path like '/carnival%' or e.path like '/karnavali%')`
+const CROWN_PATH_SQL = `(e.path like '/themissingcrown%' or e.path like '/next-hunt%' or e.path like '/carnival%' or e.path like '/karnavali%')`
 const NOT_ADMIN_SQL = `(e."userId" is null or e."userId" not in (select id from "user" where role = 'superadmin'))`
 const WHO_SQL = `coalesce('u_' || e."userId", 'a_' || e."anonId")`
 

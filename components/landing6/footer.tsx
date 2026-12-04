@@ -1,13 +1,14 @@
 import Link from "next/link"
 import { BrandMarkImage } from "./brand-mark"
 import { LEGAL_ORG } from "@/lib/legal"
+import { CARNIVAL_PATH } from "@/lib/carnival-intro/limits"
 import { CHOOSER, CONTACT_EMAIL, HUB, SOCIALS } from "./data"
 
 const COLS = [
   {
     title: "Κυνήγια",
     links: [
-      { href: "/themissingcrown", label: "Το χαμένο στέμμα" },
+      { href: CARNIVAL_PATH, label: "GTA VI Giveaway" },
       { href: `${HUB}#pythea`, label: "Το ταξίδι του Πυθέα" },
       { href: CHOOSER, label: "Διάλεξε κυνήγι" },
     ],

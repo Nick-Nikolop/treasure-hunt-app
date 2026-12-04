@@ -8,6 +8,9 @@ export const PAGE_NAMES: Record<string, string> = {
   "/themissingcrown": "Το χαμένο στέμμα",
   "/themissingcrown/team": "Στέμμα · ομάδα",
   "/themissingcrown/team/join/:code": "Στέμμα · πρόσκληση σε ομάδα",
+  "/next-hunt": "Επόμενο κυνήγι (κρυφό)",
+  "/next-hunt/team": "Επόμενο κυνήγι · ομάδα",
+  "/next-hunt/team/join/:code": "Επόμενο κυνήγι · πρόσκληση σε ομάδα",
   "/hunts": "Όλα τα κυνήγια",
   "/profile": "Προφίλ",
   "/sign-in": "Σύνδεση",
@@ -60,7 +63,7 @@ export function pageGroup(path: string): PageGroup {
     return "tools"
   if (/^\/(sign-in|sign-up|login|profile|reset-password|terms)(\/|$)/.test(path)) return "account"
   if (
-    /^\/(gta-giveaway|carnival-intro|themissingcrown|hunts|pythea|carnival|karnavali|hint|q|ping|vote|standings|leaderboard|teams|journal)(\/|$)/.test(
+    /^\/(gta-giveaway|carnival-intro|themissingcrown|next-hunt|hunts|pythea|carnival|karnavali|hint|q|ping|vote|standings|leaderboard|teams|journal)(\/|$)/.test(
       path,
     )
   )

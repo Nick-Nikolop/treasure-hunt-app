@@ -239,13 +239,10 @@ function TitleRule({ delay }: { delay: (n: number) => object }) {
   )
 }
 
-/** Faint paper pattern behind the text: harlequin lattice for the carnival, portolan rhumb lines for the navigator. */
-function paperPattern(hunt: Hunt, flip: boolean) {
+/** Faint paper pattern behind the text: portolan rhumb lines for every hunt (a themed pattern would hint at the secret one). */
+function paperPattern(_hunt: Hunt, flip: boolean) {
   const outer = flip ? "0% 0%" : "100% 0%"
-  const pattern =
-    hunt.id === "carnival"
-      ? "repeating-linear-gradient(60deg, rgba(224,176,74,0.09) 0 1px, transparent 1px 34px), repeating-linear-gradient(-60deg, rgba(224,176,74,0.09) 0 1px, transparent 1px 34px)"
-      : `repeating-conic-gradient(from 0deg at ${flip ? "6% 10%" : "94% 10%"}, rgba(224,176,74,0.11) 0deg 0.3deg, transparent 0.3deg 11.25deg)`
+  const pattern = `repeating-conic-gradient(from 0deg at ${flip ? "6% 10%" : "94% 10%"}, rgba(224,176,74,0.11) 0deg 0.3deg, transparent 0.3deg 11.25deg)`
   const fade = `radial-gradient(ellipse 85% 75% at ${outer}, #000 0%, transparent 100%)`
   return { backgroundImage: pattern, maskImage: fade, WebkitMaskImage: fade }
 }

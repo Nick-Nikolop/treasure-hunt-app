@@ -114,6 +114,7 @@ import {
 } from "@/lib/campaigns"
 import { listSources, type SourcesSnapshot } from "@/lib/source-hits"
 import { getTrafficSnapshot, type TrafficSnapshot } from "@/lib/traffic"
+import { getNameExposure, type ExposureReport } from "@/lib/name-exposure"
 import {
   getPageDetail,
   getPagesReport,
@@ -2759,6 +2760,12 @@ export async function adminGetTraffic(days = 7): Promise<TrafficSnapshot> {
   await requireAdmin()
   const clamped = Math.min(Math.max(Math.round(days), 1), 90)
   return getTrafficSnapshot(clamped)
+}
+
+/** «Επισκεψιμότητα» → how many people may have seen the next hunt's name before it was hidden. */
+export async function adminGetNameExposure(): Promise<ExposureReport> {
+  await requireAdmin()
+  return getNameExposure()
 }
 
 const pageDevice = (d: string): PageDevice => ((PAGE_DEVICES as readonly string[]).includes(d) ? (d as PageDevice) : "all")

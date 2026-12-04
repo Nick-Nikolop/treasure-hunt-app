@@ -23,7 +23,7 @@ export function HuntCard({ crew, maxCrew, index }: { crew: ProfileCrew | null; m
 
   if (!crew) {
     return (
-      <ProfileCard id="profile-team" icon={Users} eyebrow="Το χαμένο στέμμα" title="Η ομάδα σου" index={index}>
+      <ProfileCard id="profile-team" icon={Users} eyebrow="Το επόμενο κυνήγι" title="Η ομάδα σου" index={index}>
         {TEAM_CREATION_OPEN ? (
           <>
             <p className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--l6-cream)]/75">
@@ -53,7 +53,7 @@ export function HuntCard({ crew, maxCrew, index }: { crew: ProfileCrew | null; m
 
   const fill = Math.min(1, crew.members.length / maxCrew)
   return (
-    <ProfileCard id="profile-team" icon={Users} eyebrow="Το χαμένο στέμμα" title="Η ομάδα σου" index={index}>
+    <ProfileCard id="profile-team" icon={Users} eyebrow="Το επόμενο κυνήγι" title="Η ομάδα σου" index={index}>
       <div className="flex flex-col gap-2">
         <p className="break-words font-serif text-3xl font-black leading-tight text-[var(--l6-gold)] sm:text-4xl">{crew.name}</p>
         <p className="font-sans text-sm text-[var(--l6-cream)]/65">{crew.isOwner ? "Ρόλος: αρχηγός ομάδας" : "Ρόλος: μέλος ομάδας"}</p>

@@ -1,8 +1,10 @@
 import { BookOpen, Crown, Drama, Eye, Flag, Hourglass, KeyRound, Lock, MapPinned, Megaphone, MessagesSquare, Trophy, Users, type LucideIcon } from "lucide-react"
 
-export const CROWN = "/themissingcrown"
+import { NEXT_HUNT_PREVIEW_PATH, NEXT_HUNT_TEAM_PATH } from "@/lib/next-hunt"
+
+export const CROWN = NEXT_HUNT_PREVIEW_PATH
 /** The first step of the hunt: the poster cipher. */
-export const START = "/themissingcrown/team"
+export const START = NEXT_HUNT_TEAM_PATH
 
 /** The total cash prize, as it is printed everywhere on the page. */
 export const PRIZE = "2.000 €"

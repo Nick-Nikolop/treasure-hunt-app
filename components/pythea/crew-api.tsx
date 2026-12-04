@@ -16,8 +16,9 @@ import {
   regenerateInvite as crownRegenerateInvite,
   removeMember as crownRemoveMember,
   renameCrew as crownRenameCrew,
-} from "@/app/themissingcrown/team/actions"
+} from "@/app/next-hunt/team/actions"
 import { CROWN_JOIN_PATH, CROWN_TEAM_PATH } from "@/lib/crown-team"
+import { NEXT_HUNT_PATH } from "@/lib/next-hunt"
 
 const pythea = { createCrew, joinCrewByCode, leaveCrew, regenerateInvite, removeMember, renameCrew }
 const crown = {
@@ -45,7 +46,7 @@ const APIS = {
     actions: crown,
     teamPath: CROWN_TEAM_PATH,
     joinPath: CROWN_JOIN_PATH,
-    homePath: "/themissingcrown",
+    homePath: NEXT_HUNT_PATH,
   },
 }
 

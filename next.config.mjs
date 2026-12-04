@@ -12,6 +12,10 @@ const nextConfig = {
       { source: "/landing6/hunts", destination: "/hunts", permanent: true },
       { source: "/carnival-intro", destination: "/gta-giveaway", permanent: true },
       { source: "/carnival-intro/:path*", destination: "/gta-giveaway/:path*", permanent: true },
+      // The next hunt's old public path carried its name. Temporary on purpose (browsers do not cache it),
+      // `via` lets the admin exposure report count people who still arrive through an old link.
+      { source: "/themissingcrown", destination: "/next-hunt?via=old-link", permanent: false },
+      { source: "/themissingcrown/:path*", destination: "/next-hunt/:path*?via=old-link", permanent: false },
     ]
   },
   experimental: {

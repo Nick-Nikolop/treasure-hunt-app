@@ -12,16 +12,22 @@ import { CrewApiProvider } from "@/components/pythea/crew-api"
 import { CROWN_TEAM_PATH } from "@/lib/crown-team"
 import { getMyPastCrews } from "@/lib/past-crews"
 import { PastCrews } from "@/components/landing6/past-crews"
+import { NextHuntComingSoon } from "@/components/next-hunt/coming-soon"
+import { canSeeNextHunt } from "@/lib/next-hunt-access"
+import { NEXT_HUNT_LABEL } from "@/lib/next-hunt"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Η ομάδα σου · Το χαμένο στέμμα",
-  description: "Φτιάξε ή διαχειρίσου την ομάδα σου για Το χαμένο στέμμα.",
+  title: `Η ομάδα σου · ${NEXT_HUNT_LABEL}`,
   robots: { index: false, follow: false },
 }
 
-export default async function CrownTeamPage() {
+export default async function CrownTeamPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!(await canSeeNextHunt())) {
+    const via = (await searchParams).via
+    return <NextHuntComingSoon page="team" via={typeof via === "string" ? via : null} />
+  }
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect(`/sign-in?redirect=${CROWN_TEAM_PATH}`)
 

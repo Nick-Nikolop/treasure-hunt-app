@@ -179,6 +179,15 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
       }
       return { text: texts[String(p.action)] ?? "Used the admin sign-in on the maintenance screen", detail: null, tone: "normal" }
     }
+    case "nexthunt.view": {
+      const page = p.page === "team" ? "team page" : p.page === "join" ? "team invite page" : "page"
+      if (p.action === "instagram") return { text: `Opened Instagram from the sealed next-hunt ${page}`, detail: null, tone: "normal" }
+      return {
+        text: `Hit the «Coming soon» next-hunt ${page}`,
+        detail: p.via === "old-link" ? "through an old link with the hunt's name" : null,
+        tone: p.via === "old-link" ? "key" : "quiet",
+      }
+    }
     case "crown.cta":
       return { text: "Clicked 'Begin the hunt' on The Missing Crown page", detail: str(p.where), tone: "key" }
     case "crown.path":

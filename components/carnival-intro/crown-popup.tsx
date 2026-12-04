@@ -1,14 +1,18 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ArrowRight, Crown, X } from "lucide-react"
+import { ArrowRight, Instagram, Lock, X } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef } from "react"
-import { CROWN, HERO_IMAGE, PRIZE, PRIZE_NOTE } from "@/components/crown/content"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
+import { LEGAL_ORG } from "@/lib/legal"
+import { NEXT_HUNT_LABEL, NEXT_HUNT_PATH } from "@/lib/next-hunt"
 import { EASE } from "./palette"
+
+/** Neutral picture for the sealed next hunt: nothing in it may hint at its theme. */
+const SEALED_IMAGE = "/landing/hero-desk.webp"
 
 /** Remembers that the popup was shown, so it opens once per browser (the card under the reveal stays). */
 export const CROWN_POPUP_STORAGE = "thehunt:gta:crown-popup:v1"
@@ -29,7 +33,7 @@ function markSeen() {
   } catch {}
 }
 
-/** After the riddle is solved: invites the player to the next hunt, «Το χαμένο στέμμα». */
+/** After the riddle is solved: teases the next hunt without its name or theme (it stays secret until the reveal). */
 export function CrownPopup({ trigger, onClose, preview = false }: { trigger: CrownPopupTrigger; onClose: () => void; preview?: boolean }) {
   const primary = useRef<HTMLAnchorElement>(null)
 
@@ -83,7 +87,7 @@ export function CrownPopup({ trigger, onClose, preview = false }: { trigger: Cro
         transition={{ duration: 0.55, ease: EASE }}
       >
         <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden">
-          <Image src={HERO_IMAGE.src} alt={HERO_IMAGE.alt} fill sizes="(min-width: 640px) 448px, 100vw" className="object-cover" priority />
+          <Image src={SEALED_IMAGE} alt="" fill sizes="(min-width: 640px) 448px, 100vw" className="scale-110 object-cover blur-sm grayscale brightness-50" priority />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[var(--ci-ash)] via-[var(--ci-ash)]/10 to-transparent" />
           <button
             type="button"
@@ -97,34 +101,35 @@ export function CrownPopup({ trigger, onClose, preview = false }: { trigger: Cro
 
         <div className="relative -mt-10 flex flex-col items-center gap-5 px-6 pb-6 text-center sm:px-9 sm:pb-8">
           <span className="grid size-14 place-items-center rounded-full border border-[var(--ci-gold)]/50 bg-[var(--ci-night)] text-[var(--ci-gold)]">
-            <Crown className="size-6" aria-hidden="true" />
+            <Lock className="size-6" aria-hidden="true" />
           </span>
 
           <div className="flex flex-col gap-3">
-            <p className="font-sans text-xs font-bold uppercase tracking-[0.34em] text-[var(--ci-gold)]">Το επόμενο κυνήγι</p>
+            <p className="font-sans text-xs font-bold uppercase tracking-[0.34em] text-[var(--ci-gold)]">The Hunt · Έρχεται σύντομα</p>
             <h2 id="ci-crown-title" className="text-balance font-serif text-3xl font-black leading-tight text-[var(--ci-cream)]">
-              Το χαμένο στέμμα
+              {NEXT_HUNT_LABEL}
             </h2>
             <p id="ci-crown-body" className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/75">
-              Έλυσες τον γρίφο. Αυτό ήταν μόνο η αρχή: το στέμμα της Ιζαμπώ χάθηκε και τα ίχνη του είναι κρυμμένα σε όλη την
-              Καλαμάτα. Φτιάξε την ομάδα σου και ψάξ&apos; το μαζί μας, με συνολικό έπαθλο{" "}
-              <strong className="font-bold text-[var(--ci-gold)]">{PRIZE}*</strong>.
+              Έλυσες τον γρίφο. Αυτό ήταν μόνο η αρχή: ετοιμάζουμε ένα νέο κυνήγι σε όλη την Καλαμάτα και ο φάκελός του είναι
+              ακόμα σφραγισμένος. Ακολούθησέ μας για να μάθεις πρώτος πότε ανοίγει.
             </p>
           </div>
 
           <div className="flex w-full flex-col gap-3">
-            <Link
+            <a
               ref={primary}
-              href={CROWN}
+              href={LEGAL_ORG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={(e) => {
                 if (preview) return e.preventDefault()
                 track(EV.carnivalCrownPopup, { action: "open", trigger })
               }}
               className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-[var(--ci-gold)] px-8 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-night)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ci-night)]"
             >
-              Ανακάλυψε το κυνήγι
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+              <Instagram className="size-4" aria-hidden="true" />
+              Ακολούθησέ μας
+            </a>
             <button
               type="button"
               onClick={() => dismiss("later")}
@@ -133,8 +138,6 @@ export function CrownPopup({ trigger, onClose, preview = false }: { trigger: Cro
               Αργότερα
             </button>
           </div>
-
-          <p className="text-pretty font-sans text-xs leading-relaxed text-[var(--ci-cream)]/45">{PRIZE_NOTE}</p>
         </div>
       </motion.div>
     </motion.div>
@@ -145,16 +148,17 @@ export function CrownPopup({ trigger, onClose, preview = false }: { trigger: Cro
 export function CrownCard() {
   return (
     <Link
-      href={CROWN}
+      href={NEXT_HUNT_PATH}
       onClick={() => track(EV.carnivalCrownPopup, { action: "open", trigger: "card" })}
       className="group flex w-full max-w-2xl items-center gap-4 border border-[var(--ci-gold)]/35 bg-[var(--ci-ash)] p-3 pr-5 text-left transition hover:border-[var(--ci-gold)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
     >
-      <span className="relative size-16 shrink-0 overflow-hidden sm:size-20">
-        <Image src={HERO_IMAGE.src} alt="" fill sizes="80px" className="object-cover" />
+      <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden sm:size-20">
+        <Image src={SEALED_IMAGE} alt="" fill sizes="80px" className="object-cover blur-[2px] grayscale brightness-50" />
+        <Lock className="relative size-6 text-[var(--ci-gold)]" aria-hidden="true" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="font-sans text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--ci-gold)]">Το επόμενο κυνήγι</span>
-        <span className="font-serif text-xl font-bold leading-tight text-[var(--ci-cream)]">Το χαμένο στέμμα</span>
+        <span className="font-sans text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--ci-gold)]">Έρχεται σύντομα</span>
+        <span className="font-serif text-xl font-bold leading-tight text-[var(--ci-cream)]">{NEXT_HUNT_LABEL}</span>
       </span>
       <ArrowRight className="size-5 shrink-0 text-[var(--ci-gold)] transition group-hover:translate-x-1" aria-hidden="true" />
     </Link>
