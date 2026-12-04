@@ -286,7 +286,7 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
     <Card
       title={`ΠΑΙΚΤΕΣ ΜΕ ΛΟΓΑΡΙΑΣΜΟ (${data.players.length})`}
       action={
-        <div className="relative w-48 sm:w-64">
+        <div className="relative w-36 shrink-0 sm:w-64">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             value={query}
@@ -317,9 +317,9 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
                   }}
                   aria-expanded={isOpen}
                   data-track="admin-gta-player"
-                  className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+                  className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass sm:gap-x-4"
                 >
-                  <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex min-w-0 flex-1 basis-0 flex-col">
                     <span className="flex items-center gap-2 font-sans text-sm font-bold text-foreground">
                       {isWinner && <Trophy className="size-4 text-emerald-300" aria-label="Νικητής" />}
                       <span className="truncate">{p.name}</span>
@@ -330,14 +330,16 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
                       {p.instagram && <> · @{p.instagram}</>}
                     </span>
                   </span>
-                  <span className={cn("rounded-sm px-2 py-1 font-sans text-xs font-bold", s.tone)}>{s.label}</span>
-                  <span className="w-28 font-sans text-xs tabular-nums text-muted-foreground">
-                    {p.keyTries} έλεγχοι · {p.phraseTries} μηνύματα
+                  <span className="order-3 flex w-full items-center gap-3 sm:order-none sm:w-auto sm:gap-4">
+                    <span className={cn("shrink-0 rounded-sm px-2 py-1 font-sans text-xs font-bold", s.tone)}>{s.label}</span>
+                    <span className="font-sans text-xs tabular-nums text-muted-foreground sm:w-28">
+                      {p.keyTries} έλεγχοι · {p.phraseTries} μηνύματα
+                    </span>
                   </span>
                   <span className="hidden w-40 font-sans text-xs tabular-nums text-muted-foreground md:block">
                     {p.solvedAt ? `Έλυσε ${when(p.solvedAt)}` : `Τελ. ${when(p.lastSeenAt || p.firstSeenAt)}`}
                   </span>
-                  <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", isOpen && "rotate-180")} aria-hidden="true" />
+                  <ChevronDown className={cn("order-2 size-4 shrink-0 text-muted-foreground transition-transform sm:order-none", isOpen && "rotate-180")} aria-hidden="true" />
                 </button>
                 {isOpen && (
                   <div className="mb-3 rounded-sm border border-border bg-background/60 px-3">

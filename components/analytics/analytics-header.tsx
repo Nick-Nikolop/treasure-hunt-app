@@ -44,7 +44,10 @@ export function AnalyticsHeader({
           <p className="max-w-[62ch] text-pretty font-sans text-sm leading-relaxed text-muted-foreground">{description}</p>
         )}
       </div>
-      <nav aria-label="Analytics sections" className="flex gap-1 border-b border-border">
+      <nav
+        aria-label="Analytics sections"
+        className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
         {TABS.map((t) => {
           const isActive = t.href === active
           return (
@@ -53,7 +56,7 @@ export function AnalyticsHeader({
               href={t.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "-mb-px border-b-2 px-4 py-2.5 font-sans text-sm font-bold transition-colors",
+                "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 font-sans text-sm font-bold transition-colors sm:px-4",
                 isActive ? "border-brass text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
@@ -63,9 +66,9 @@ export function AnalyticsHeader({
         })}
         <Link
           href="/admin?tab=traffic"
-          className="-mb-px ml-auto border-b-2 border-transparent px-4 py-2.5 font-sans text-sm font-bold text-[#2DD4BF] transition-colors hover:text-foreground"
+          className="-mb-px ml-auto shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 font-sans text-sm font-bold text-[#2DD4BF] transition-colors hover:text-foreground sm:px-4"
         >
-          Επισκεψιμότητα (ζωντανά)
+          Επισκεψιμότητα
         </Link>
       </nav>
     </header>

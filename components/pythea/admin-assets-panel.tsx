@@ -140,7 +140,7 @@ export function AdminAssetsPanel() {
           Δεν βρέθηκε αρχείο. Δοκίμασε άλλη λέξη.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
           {shown.map((a) => (
             <AssetCard key={a.url} asset={a} />
           ))}
@@ -167,11 +167,11 @@ function AssetCard({ asset: a }: { asset: Asset }) {
   return (
     <li className="flex flex-col overflow-hidden rounded-sm border border-border bg-card/60">
       <Preview asset={a} />
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <p className="break-all font-sans text-sm font-bold leading-snug text-foreground">{a.name}</p>
-        <p className="break-all font-mono text-[11px] leading-relaxed text-muted-foreground">/{a.folder}</p>
-        <p className="font-sans text-[11px] font-bold tracking-chip text-muted-foreground">{meta}</p>
-        <p className="font-sans text-[11px] leading-relaxed text-muted-foreground">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:p-3">
+        <p className="break-all font-sans text-[13px] font-bold leading-snug text-foreground sm:text-sm">{a.name}</p>
+        <p className="hidden break-all font-mono text-[11px] leading-relaxed text-muted-foreground sm:block">/{a.folder}</p>
+        <p className="font-sans text-[11px] font-bold tracking-wide text-muted-foreground sm:tracking-[0.28em]">{meta}</p>
+        <p className="hidden font-sans text-[11px] leading-relaxed text-muted-foreground sm:block">
           {a.usedIn.length ? (
             <>
               Χρήση: <span className="break-all font-mono">{a.usedIn[0].replace(/^components\/|^app\//, "")}</span>
@@ -182,7 +182,7 @@ function AssetCard({ asset: a }: { asset: Asset }) {
           )}
         </p>
       </div>
-      <div className="flex gap-1.5 border-t border-border p-2">
+      <div className="flex gap-1 border-t border-border p-1.5 sm:gap-1.5 sm:p-2">
         <a
           href={a.url}
           download={a.name}
@@ -200,9 +200,9 @@ function AssetCard({ asset: a }: { asset: Asset }) {
             disabled={busy}
             data-no-track
             aria-label={`Λήψη ${a.name} ως PNG`}
-            className="flex min-h-10 items-center justify-center gap-1.5 rounded-sm border border-brass/40 px-2.5 font-sans text-xs font-bold text-brass transition-colors hover:bg-brass/10 disabled:opacity-50"
+            className="flex min-h-10 items-center justify-center gap-1 rounded-sm border border-brass/40 px-2 font-sans text-xs font-bold text-brass transition-colors hover:bg-brass/10 disabled:opacity-50"
           >
-            <ImageDown className="size-4 shrink-0" aria-hidden="true" />
+            <ImageDown className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
             PNG
           </button>
         )}

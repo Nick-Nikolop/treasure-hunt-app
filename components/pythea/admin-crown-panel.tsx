@@ -167,7 +167,30 @@ export function AdminCrownPanel({ data }: { data: CrownAdminData }) {
         {data.people.length === 0 ? (
           <p className="font-sans text-sm text-muted-foreground">Κανείς ακόμα.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-border/60 font-sans text-sm sm:hidden">
+            {data.people.map((p) => (
+              <li key={p.key}>
+                <Link
+                  href={`/analytics/people/${encodeURIComponent(p.key)}`}
+                  target="_blank"
+                  className="flex items-center gap-3 py-2.5"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate ${p.email ? "text-foreground" : "text-muted-foreground"}`}>
+                      {p.email ? p.name || p.email : "Ανώνυμος επισκέπτης"}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {p.source === "direct" ? "Απευθείας" : p.source} · {when(p.lastSeen)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{p.events}</span>
+                  <ArrowUpRight className="size-3.5 shrink-0 text-brass" aria-label="Διαδρομή" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[560px] font-sans text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-[11px] tracking-chip text-muted-foreground">
@@ -207,6 +230,7 @@ export function AdminCrownPanel({ data }: { data: CrownAdminData }) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>

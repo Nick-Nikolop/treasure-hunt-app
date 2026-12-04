@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState, useTransition } from "react"
+import { useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
@@ -395,9 +395,9 @@ export function AdminDashboard({
   )
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 md:py-14">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip px-4 py-6 sm:px-5 md:py-14">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between md:pb-6">
         <div>
           <Link
             href="/"
@@ -406,15 +406,15 @@ export function AdminDashboard({
             <ArrowLeft className="size-3.5" />
             BACK TO SITE
           </Link>
-          <h1 className="mt-3 flex items-center gap-3 font-serif text-3xl font-black text-foreground md:text-4xl">
-            <Shield className="size-7 text-brass" />
+          <h1 className="mt-3 flex items-center gap-2.5 font-serif text-2xl font-black text-foreground sm:text-3xl md:text-4xl">
+            <Shield className="size-6 text-brass sm:size-7" />
             Control room
           </h1>
-          <p className="mt-1 font-sans text-sm text-muted-foreground">
+          <p className="mt-1 hidden font-sans text-sm text-muted-foreground sm:block">
             Το χαμένο στέμμα, όλοι οι χρήστες και το αρχείο του Πυθέα (μόνο προβολή).
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+        <div className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-3">
           <Stat
             label="ONLINE"
             value={presence.onlineNow}
@@ -446,8 +446,11 @@ export function AdminDashboard({
       )}
 
       {/* Tab bar */}
-      <nav aria-label="Analytics" className="mt-6 flex flex-wrap items-center gap-2">
-        <span className="font-sans text-[11px] font-bold tracking-chip text-muted-foreground">ANALYTICS</span>
+      <nav
+        aria-label="Analytics"
+        className="-mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        <span className="shrink-0 font-sans text-[11px] font-bold tracking-chip text-muted-foreground">ANALYTICS</span>
         {[
           { href: "/analytics", label: "Από πού έρχονται (πηγές)", icon: Link2 },
           { href: "/analytics/people", label: "Άνθρωποι & διαδρομές", icon: Users },
@@ -457,7 +460,7 @@ export function AdminDashboard({
             key={l.href}
             href={l.href}
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-full border border-brass/40 px-3 py-1.5 font-sans text-xs font-bold text-brass transition-colors hover:bg-brass hover:text-background"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-brass/40 px-3 py-1.5 font-sans text-xs font-bold text-brass transition-colors hover:bg-brass hover:text-background"
           >
             <l.icon className="size-3.5" aria-hidden="true" />
             {l.label}
@@ -466,7 +469,7 @@ export function AdminDashboard({
       </nav>
 
       {/* Top level: the live hunt, the accounts (shared by every hunt), and the finished Pythea hunt. */}
-      <div className="mt-3 flex flex-wrap gap-1 rounded-sm border border-border p-1">
+      <div className={cn("mt-3", TAB_BAR)}>
         <TabButton
           active={tab === "traffic"}
           onClick={() => setTab("traffic")}
@@ -512,7 +515,7 @@ export function AdminDashboard({
           <Eye className="size-3.5 shrink-0 text-brass" aria-hidden="true" />
           Το κυνήγι του Πυθέα έχει τελειώσει. Εδώ βλέπεις τα πάντα, αλλά δεν αλλάζει τίποτα, για κανέναν admin.
         </p>
-      <div className="mt-2 flex flex-wrap gap-1 rounded-sm border border-border p-1">
+      <div className={cn("mt-2", TAB_BAR)}>
         <TabButton active={tab === "progress"} onClick={() => setTab("progress")} icon={Gauge}>
           Progress
         </TabButton>
@@ -1230,13 +1233,13 @@ function Stat({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-sm border bg-card/50 px-3 py-2 sm:min-w-[4.5rem] sm:px-4",
+        "flex min-w-0 flex-col items-center rounded-sm border bg-card/50 px-1 py-2 sm:min-w-[4.5rem] sm:px-4",
         live && value > 0 ? "border-emerald-500/40" : "border-border",
       )}
     >
       <span
         className={cn(
-          "flex items-center gap-1.5 font-serif text-2xl font-black",
+          "flex items-center gap-1.5 font-serif text-xl font-black sm:text-2xl",
           live && value > 0 ? "text-emerald-300" : "text-brass",
         )}
       >
@@ -1252,13 +1255,17 @@ function Stat({
         {label}
       </span>
       {hint && (
-        <span className="mt-0.5 text-center font-sans text-[9px] leading-snug text-muted-foreground/70">
+        <span className="mt-0.5 hidden text-center font-sans text-[9px] leading-snug text-muted-foreground/70 sm:block">
           {hint}
         </span>
       )}
     </div>
   )
 }
+
+/** One swipeable row on phones (no wrapping into a messy block), wraps from sm up. */
+const TAB_BAR =
+  "flex gap-1 overflow-x-auto rounded-sm border border-border p-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
 
 function TabButton({
   active,
@@ -1273,12 +1280,23 @@ function TabButton({
   children: React.ReactNode
   className?: string
 }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  // On phones the bar is one swipeable row: slide the active tab into view
+  // (horizontal only, so the page itself never jumps).
+  useEffect(() => {
+    const el = ref.current
+    const bar = el?.parentElement
+    if (!active || !el || !bar || bar.scrollWidth <= bar.clientWidth) return
+    const offset = el.getBoundingClientRect().left - bar.getBoundingClientRect().left + bar.scrollLeft
+    bar.scrollTo({ left: offset - (bar.clientWidth - el.offsetWidth) / 2, behavior: "smooth" })
+  }, [active])
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex shrink-0 items-center gap-2 rounded-sm px-3 py-2 font-sans text-sm font-bold tracking-chip transition-colors sm:px-4",
+        "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm px-3 py-2 font-sans text-sm font-bold tracking-wide transition-colors sm:px-4 sm:tracking-[0.28em]",
         active ? "bg-brass text-background" : "text-muted-foreground hover:text-foreground",
         className,
       )}

@@ -610,7 +610,7 @@ export function AdminFinalePanel() {
           type="button"
           onClick={save}
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-sm bg-brass px-5 py-2.5 font-sans text-sm font-bold tracking-chip text-background transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm bg-brass px-4 py-2.5 font-sans text-sm font-bold tracking-wide text-background transition-transform hover:-translate-y-0.5 disabled:opacity-50 sm:px-5 sm:tracking-[0.28em]"
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           Save finale

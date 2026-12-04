@@ -951,7 +951,7 @@ export function AdminProofsPanel({ readOnly = false }: { readOnly?: boolean } = 
                     decision stays readable next to the decision itself instead of
                     being lost the moment it is judged. */}
                 {p.note && p.note.trim().length > 0 && (
-                  <p className="mt-2 ml-7 rounded-sm border border-border bg-background px-3 py-2 font-serif text-sm italic text-muted-foreground">
+                  <p className="mt-2 ml-7 break-words rounded-sm border border-border bg-background px-3 py-2 font-serif text-sm italic text-muted-foreground [overflow-wrap:anywhere]">
                     {"\u201C"}
                     {p.note}
                     {"\u201D"}

@@ -568,9 +568,9 @@ export function AdminGalleryPanel() {
                 ...leads.map((l) => ({ value: String(l.order), label: l.label })),
               ]}
             />
-            <div className="flex items-center gap-1.5">
-              <span className="font-sans text-xs tracking-chip text-muted-foreground">Group</span>
-              <div className="flex overflow-x-auto rounded-sm border border-border p-1">
+            <div className="flex min-w-0 max-w-full items-center gap-1.5">
+              <span className="shrink-0 font-sans text-xs tracking-chip text-muted-foreground">Group</span>
+              <div className="flex min-w-0 overflow-x-auto rounded-sm border border-border p-1 [scrollbar-width:none]">
                 {GROUP_TABS.map((t) => (
                   <button
                     key={t.key}

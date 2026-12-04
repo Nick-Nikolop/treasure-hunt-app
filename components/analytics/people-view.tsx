@@ -55,7 +55,7 @@ function PersonItem({ p }: { p: PersonRow }) {
           <div className="flex min-w-0 flex-col">
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate font-sans text-sm font-bold text-foreground">
-                {p.userId ? p.name || p.email : "Anonymous visitor"}
+                {p.userId ? p.name || p.email || "Account" : "Anonymous visitor"}
               </span>
               {p.isAdmin && (
                 <span className="shrink-0 rounded-sm border border-border px-1.5 font-sans text-[10px] font-bold text-muted-foreground">ADMIN</span>
@@ -191,23 +191,24 @@ export function PeopleView({ snapshot }: { snapshot: PeopleSnapshot }) {
             <table className="w-full font-sans text-sm">
               <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2 font-bold">Page</th>
-                  <th className="px-3 py-2 font-bold">Clicked</th>
+                  <th className="hidden px-3 py-2 font-bold sm:table-cell">Page</th>
+                  <th className="w-full px-3 py-2 font-bold sm:w-auto">Clicked</th>
                   <th className="px-3 py-2 text-right font-bold">Clicks</th>
-                  <th className="px-3 py-2 text-right font-bold">Anonymous</th>
+                  <th className="hidden px-3 py-2 text-right font-bold sm:table-cell">Anonymous</th>
                   <th className="px-3 py-2 text-right font-bold">Last</th>
                 </tr>
               </thead>
               <tbody>
                 {snapshot.clicks.map((c) => (
                   <tr key={`${c.path}|${c.label}|${c.href ?? ""}`} className="border-t border-border">
-                    <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{c.path}</td>
-                    <td className="px-3 py-2 text-foreground">
-                      <span className="font-bold">{c.label || "—"}</span>
-                      {c.href && <span className="ml-2 font-mono text-xs text-muted-foreground">{`→ ${c.href}`}</span>}
+                    <td className="hidden px-3 py-2 font-mono text-xs text-muted-foreground sm:table-cell">{c.path}</td>
+                    <td className="max-w-0 px-3 py-2 text-foreground sm:max-w-none">
+                      <span className="line-clamp-2 break-words font-bold sm:line-clamp-none">{c.label || "—"}</span>
+                      <span className="block truncate font-mono text-[11px] text-muted-foreground sm:hidden">{c.path}</span>
+                      {c.href && <span className="ml-2 hidden font-mono text-xs text-muted-foreground sm:inline">{`→ ${c.href}`}</span>}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-foreground">{c.clicks}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{c.anonymous}</td>
+                    <td className="hidden px-3 py-2 text-right tabular-nums text-muted-foreground sm:table-cell">{c.anonymous}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-right text-xs tabular-nums text-muted-foreground">
                       {relative(c.lastAt)}
                     </td>
