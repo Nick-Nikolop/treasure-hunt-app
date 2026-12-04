@@ -135,6 +135,8 @@ export function Topbar({
           <nav aria-label="Κύρια πλοήγηση" className="hidden items-center gap-1 xl:flex">
             {nav.map((l) => {
               const current = isCurrent(l, pathname)
+              // For now the GTA VI giveaway takes the featured spot; the crown moves to the round icon on the right.
+              if (l.featured && !onGiveaway) return <GiveawayChip key={l.href} variant="nav" />
               if (l.featured) {
                 return (
                   <Link
@@ -172,14 +174,21 @@ export function Topbar({
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {tools}
-            {!onGiveaway && <GiveawayChip />}
+            {!onGiveaway && (
+              <span className="contents xl:hidden">
+                <GiveawayChip />
+              </span>
+            )}
             {featured && !isCurrent(featured, pathname) && (
               <Link
                 href={featured.href}
                 aria-label={featured.label}
                 title={featured.label}
                 onClick={() => onNav(featured.id, "topbar")}
-                className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/15 text-[var(--l6-gold)] transition hover:bg-[var(--l6-gold)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)] xl:hidden"
+                className={cn(
+                  "relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/15 text-[var(--l6-gold)] transition hover:bg-[var(--l6-gold)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]",
+                  onGiveaway && "xl:hidden",
+                )}
               >
                 <Crown className="size-[18px]" aria-hidden="true" />
                 <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex size-3">
@@ -231,6 +240,13 @@ export function Topbar({
             <nav aria-label="Μενού κινητού" className="flex flex-col gap-2">
               {nav.map((l, i) => {
                 const current = isCurrent(l, pathname)
+                if (l.featured && !onGiveaway) {
+                  return (
+                    <motion.div key={l.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.06, duration: 0.6, ease: EASE }}>
+                      <GiveawayChip variant="menu" className="mb-2" />
+                    </motion.div>
+                  )
+                }
                 if (l.featured) {
                   return (
                     <motion.div key={l.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.06, duration: 0.6, ease: EASE }}>
@@ -280,7 +296,16 @@ export function Topbar({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35, duration: 0.6, ease: EASE }}
             >
-              {!onGiveaway && <GiveawayChip variant="menu" />}
+              {!onGiveaway && featured && (
+                <Link
+                  href={featured.href}
+                  onClick={() => onNav(featured.id, "menu")}
+                  className="flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--l6-gold)] bg-[var(--l6-gold)]/10 font-sans text-sm font-bold text-[var(--l6-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+                >
+                  <Crown className="size-4" aria-hidden="true" />
+                  {featured.label}
+                </Link>
+              )}
               {back && (
                 <Link
                   href={back.href}
