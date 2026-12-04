@@ -2,7 +2,7 @@ import "server-only"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { pool } from "@/lib/db"
-import { verifyKey, type KeyVerdict } from "./key"
+import { verifySolution, type KeyVerdict } from "./key"
 import { KEY_LIMIT, KEY_WINDOW_MS, NOTES_LIMIT, type KeyQuota } from "./limits"
 
 // Created at runtime so production (its own database) gets the tables on first use.
@@ -41,20 +41,27 @@ export async function currentUserId(): Promise<string | null> {
 type Queryable = Pick<typeof pool, "query">
 
 async function quotaFor(db: Queryable, userId: string): Promise<KeyQuota> {
+  // A day of history is plenty: any gap of an hour or more always starts a fresh window.
   const { rows } = await db.query<{ createdAt: Date }>(
     `SELECT "createdAt" FROM carnival_key_attempt
-     WHERE "userId" = $1 AND "createdAt" > now() - ($2::bigint * interval '1 millisecond')
+     WHERE "userId" = $1 AND "createdAt" > now() - interval '1 day'
      ORDER BY "createdAt" ASC`,
-    [userId, KEY_WINDOW_MS],
+    [userId],
   )
-  const used = rows.length
-  const remaining = Math.max(0, KEY_LIMIT - used)
-  // Rolling window: a slot comes back when the attempt that filled it turns four hours old.
-  const freeing = remaining === 0 ? rows[used - KEY_LIMIT] : rows[0]
-  return {
-    remaining,
-    nextAt: freeing ? new Date(new Date(freeing.createdAt).getTime() + KEY_WINDOW_MS).toISOString() : null,
+  // Fixed window from the first check: first at 13:35 → all checks come back together at 14:35.
+  let start: number | null = null
+  let used = 0
+  for (const r of rows) {
+    const t = new Date(r.createdAt).getTime()
+    if (start === null || t >= start + KEY_WINDOW_MS) {
+      start = t
+      used = 1
+    } else {
+      used += 1
+    }
   }
+  if (start === null || Date.now() >= start + KEY_WINDOW_MS) return { remaining: KEY_LIMIT, nextAt: null }
+  return { remaining: Math.max(0, KEY_LIMIT - used), nextAt: new Date(start + KEY_WINDOW_MS).toISOString() }
 }
 
 export async function getKeyQuota(userId: string): Promise<KeyQuota> {
@@ -62,12 +69,21 @@ export async function getKeyQuota(userId: string): Promise<KeyQuota> {
   return quotaFor(pool, userId)
 }
 
-export type KeyAttempt = { verdict: KeyVerdict | "cooldown"; quota: KeyQuota }
+export type SolveAttempt = {
+  verdict: "correct" | "wrong" | "unset" | "cooldown"
+  quota: KeyQuota
+  /** Admin timeline only, never returned to the player. */
+  key?: KeyVerdict
+  phraseOk?: boolean
+}
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Checks a key against the account's allowance. The per-user lock stops parallel requests from slipping past the limit. */
-export async function attemptKey(userId: string, input: string): Promise<KeyAttempt> {
+/**
+ * One check of the full answer (key + message) against the account's hourly allowance. Each check stores one row,
+ * whatever was filled in. The per-user lock stops parallel requests from slipping past the limit.
+ */
+export async function attemptSolve(userId: string, key: string, phrase: string): Promise<SolveAttempt> {
   await ensureStorage()
   const client = await pool.connect()
   try {
@@ -79,18 +95,18 @@ export async function attemptKey(userId: string, input: string): Promise<KeyAtte
       return { verdict: "cooldown", quota: before }
     }
     await pause(450)
-    const verdict = verifyKey(input)
-    if (verdict !== "unset") {
+    const result = verifySolution(key, phrase)
+    if (result.verdict !== "unset") {
       // The typed key is kept for the giveaway's admin timeline (admins only, never sent to analytics).
       await client.query(`INSERT INTO carnival_key_attempt ("userId", "result", "input") VALUES ($1, $2, $3)`, [
         userId,
-        verdict,
-        input.slice(0, 64),
+        result.key,
+        key.slice(0, 64),
       ])
     }
     const quota = await quotaFor(client, userId)
     await client.query("COMMIT")
-    return { verdict, quota }
+    return { verdict: result.verdict, quota, key: result.key, phraseOk: result.phraseOk }
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {})
     throw err

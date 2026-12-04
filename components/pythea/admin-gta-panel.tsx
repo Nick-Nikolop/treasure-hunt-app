@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import useSWR from "swr"
-import { ChevronDown, Flame, KeyRound, Loader2, RotateCcw, ScrollText, Search, Trophy, UserRound } from "lucide-react"
+import { ChevronDown, Eye, Flame, Instagram, KeyRound, Loader2, RotateCcw, ScrollText, Search, Trophy, UserRound } from "lucide-react"
 import { adminResetGtaPlayer, getGtaAdminData, getGtaTimelineFor, type GtaAdminData } from "@/app/admin/gta-actions"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
@@ -71,6 +71,7 @@ function WinnerCard({ data }: { data: GtaAdminData }) {
           <p className="font-sans text-[11px] font-bold tracking-chip text-emerald-300">ΕΧΟΥΜΕ ΝΙΚΗΤΗ · ΠΡΩΤΗ ΛΥΣΗ</p>
           <p className="font-serif text-2xl font-black text-foreground">{winner.name}</p>
           <p className="font-sans text-sm text-foreground/80">{winner.email}</p>
+          <WinnerInstagram players={data.players} userId={winner.userId} />
           <p className="font-sans text-sm tabular-nums text-emerald-200">Έλυσε τον γρίφο στις {when(winner.solvedAt)}</p>
           <p className="mt-1 font-sans text-xs text-muted-foreground">
             Έλεγξε με το χέρι ότι έχει κάνει και τα βήματα στο Instagram πριν τον ανακοινώσεις.
@@ -97,6 +98,21 @@ function WinnerCard({ data }: { data: GtaAdminData }) {
   )
 }
 
+function WinnerInstagram({ players, userId }: { players: GtaPlayerRow[]; userId: string }) {
+  const handle = players.find((p) => p.userId === userId)?.instagram
+  if (!handle) return <p className="font-sans text-sm text-destructive">Δεν έδωσε username στο Instagram.</p>
+  return (
+    <a
+      href={`https://www.instagram.com/${handle}/`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 font-sans text-sm font-bold text-emerald-200 underline-offset-4 hover:underline"
+    >
+      <Instagram className="size-4" aria-hidden="true" />@{handle}
+    </a>
+  )
+}
+
 function Funnel({ data }: { data: GtaAdminData }) {
   const f = data.funnel
   const steps = [
@@ -105,9 +121,10 @@ function Funnel({ data }: { data: GtaAdminData }) {
     { label: "Άναψαν το φανάρι", value: f.lantern },
     { label: "Βρήκαν τουλάχιστον 1 σημάδι", value: f.anyMark },
     { label: `Βρήκαν και τα ${INK_TOTAL} σημάδια`, value: f.allMarks },
-    { label: "Δοκίμασαν κλειδί", value: f.triedKey },
-    { label: "Βρήκαν το κλειδί", value: f.key },
-    { label: "Δοκίμασαν την τελική φράση", value: f.triedPhrase },
+    { label: "Επιβεβαίωσαν τα βήματα στο Instagram", value: f.steps },
+    { label: "Έκαναν έλεγχο λύσης", value: f.triedKey },
+    { label: "Έγραψαν σωστό κλειδί (δεν το ξέρουν)", value: f.key },
+    { label: "Έγραψαν μήνυμα", value: f.triedPhrase },
     { label: "Έλυσαν τον γρίφο", value: f.solved },
   ]
   const max = Math.max(1, f.players)
@@ -149,11 +166,11 @@ function Anonymous({ data }: { data: GtaAdminData }) {
             <dd className="text-right tabular-nums text-foreground">{a.lanternUses}</dd>
             <dt className="text-muted-foreground">Σημάδια που βρέθηκαν</dt>
             <dd className="text-right tabular-nums text-foreground">{a.marks}</dd>
-            <dt className="text-muted-foreground">Ζητήθηκε σύνδεση για κλειδί</dt>
+            <dt className="text-muted-foreground">Ζητήθηκε σύνδεση για τη λύση</dt>
             <dd className="text-right tabular-nums text-foreground">{a.signInPrompts}</dd>
           </dl>
           <p className="font-sans text-xs leading-relaxed text-muted-foreground">
-            Μόνο μετρήσεις. Όσοι δεν δέχτηκαν cookies δεν αναγνωρίζονται, και κλειδί μπορεί να δοκιμάσει μόνο όποιος έχει λογαριασμό.
+            Μόνο μετρήσεις. Όσοι δεν δέχτηκαν cookies δεν αναγνωρίζονται, και λύση μπορεί να ελέγξει μόνο όποιος έχει λογαριασμό.
           </p>
         </div>
       )}
@@ -191,16 +208,29 @@ function TimelineRow({ item }: { item: GtaTimelineItem }) {
       text = `Βρήκε το σημάδι #${(item.mark ?? 0) + 1} (${item.count ?? "?"}/${INK_TOTAL})`
       tone = "text-foreground"
       break
+    case "steps":
+      icon = <Instagram className="size-3.5" aria-hidden="true" />
+      text = (
+        <>
+          Επιβεβαίωσε τα βήματα στο Instagram ·{" "}
+          <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">@{item.input ?? "?"}</code>
+        </>
+      )
+      tone = "text-foreground"
+      break
     case "key":
     case "phrase":
       icon = <KeyRound className="size-3.5" aria-hidden="true" />
       text = (
         <>
-          {item.kind === "key" ? "Κλειδί" : "Τελική φράση"}:{" "}
+          {item.kind === "key" ? "Κλειδί" : "Μήνυμα"}:{" "}
           <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">{item.input ?? "(δεν κρατήθηκε)"}</code>{" "}
           <span className={item.result === "correct" ? "font-bold text-emerald-300" : "text-muted-foreground"}>
             · {RESULT_LABEL[item.result ?? ""] ?? item.result}
           </span>
+          {item.kind === "phrase" && item.keyResult && (
+            <span className="text-muted-foreground"> · κλειδί μαζί: {RESULT_LABEL[item.keyResult] ?? item.keyResult}</span>
+          )}
         </>
       )
       tone = "text-foreground"
@@ -239,8 +269,9 @@ function Timeline({ userId }: { userId: string }) {
 
 function stage(p: GtaPlayerRow): { label: string; tone: string } {
   if (p.solvedAt) return { label: "Έλυσε", tone: "bg-emerald-400/15 text-emerald-300" }
-  if (p.keyAt) return { label: "Έχει το κλειδί", tone: "bg-brass/15 text-brass" }
-  if (p.keyTries > 0) return { label: "Δοκιμάζει κλειδιά", tone: "bg-brass/10 text-brass" }
+  if (p.keyAt) return { label: "Σωστό κλειδί", tone: "bg-brass/15 text-brass" }
+  if (p.keyTries > 0) return { label: "Ελέγχει λύσεις", tone: "bg-brass/10 text-brass" }
+  if (p.stepsAt) return { label: "Βήματα IG ✓", tone: "bg-muted text-foreground" }
   if (p.marks > 0) return { label: `${p.marks}/${INK_TOTAL} σημάδια`, tone: "bg-muted text-foreground" }
   if (p.posterAt) return { label: "Άνοιξε την πρόσκληση", tone: "bg-muted text-muted-foreground" }
   return { label: "Μόνο επίσκεψη", tone: "bg-muted text-muted-foreground" }
@@ -294,11 +325,14 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
                       <span className="truncate">{p.name}</span>
                       {p.isAdmin && <span className="rounded-sm bg-muted px-1.5 text-[10px] text-muted-foreground">ADMIN</span>}
                     </span>
-                    <span className="truncate font-sans text-xs text-muted-foreground">{p.email}</span>
+                    <span className="truncate font-sans text-xs text-muted-foreground">
+                      {p.email}
+                      {p.instagram && <> · @{p.instagram}</>}
+                    </span>
                   </span>
                   <span className={cn("rounded-sm px-2 py-1 font-sans text-xs font-bold", s.tone)}>{s.label}</span>
                   <span className="w-28 font-sans text-xs tabular-nums text-muted-foreground">
-                    {p.keyTries} κλειδιά · {p.phraseTries} φράσεις
+                    {p.keyTries} έλεγχοι · {p.phraseTries} μηνύματα
                   </span>
                   <span className="hidden w-40 font-sans text-xs tabular-nums text-muted-foreground md:block">
                     {p.solvedAt ? `Έλυσε ${when(p.solvedAt)}` : `Τελ. ${when(p.lastSeenAt || p.firstSeenAt)}`}
@@ -310,7 +344,9 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-border py-2 font-sans text-xs md:grid-cols-4">
                       <div><dt className="text-muted-foreground">Πρώτη επίσκεψη</dt><dd className="tabular-nums text-foreground">{when(p.firstSeenAt || null)}</dd></div>
                       <div><dt className="text-muted-foreground">Όλα τα σημάδια</dt><dd className="tabular-nums text-foreground">{when(p.allMarksAt)}</dd></div>
-                      <div><dt className="text-muted-foreground">Βρήκε το κλειδί</dt><dd className="tabular-nums text-foreground">{when(p.keyAt)}</dd></div>
+                      <div><dt className="text-muted-foreground">Βήματα Instagram</dt><dd className="tabular-nums text-foreground">{when(p.stepsAt)}</dd></div>
+                      <div><dt className="text-muted-foreground">Instagram</dt><dd className="text-foreground">{p.instagram ? `@${p.instagram}` : "—"}</dd></div>
+                      <div><dt className="text-muted-foreground">Σωστό κλειδί</dt><dd className="tabular-nums text-foreground">{when(p.keyAt)}</dd></div>
                       <div><dt className="text-muted-foreground">Έλυσε</dt><dd className="tabular-nums text-foreground">{when(p.solvedAt)}</dd></div>
                     </dl>
                     <Timeline userId={p.userId} />
@@ -355,6 +391,15 @@ export function AdminGtaPanel() {
 
   return (
     <div className="flex flex-col gap-4">
+      <a
+        href="/gta-giveaway"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 self-start rounded-sm border border-border px-3 py-2 font-sans text-sm font-bold text-foreground transition hover:border-brass hover:text-brass"
+      >
+        <Eye className="size-4" aria-hidden="true" />
+        Προεπισκόπηση όλων των popup και απαντήσεων (κουμπί «Admin» κάτω αριστερά στη σελίδα)
+      </a>
       <WinnerCard data={data} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Funnel data={data} />
@@ -362,7 +407,7 @@ export function AdminGtaPanel() {
       </div>
       <Players data={data} onReset={onReset} />
       <p className="font-sans text-[11px] text-muted-foreground">
-        Ανανεώνεται κάθε 20 δευτερόλεπτα · τελευταία {when(data.takenAt)}. Τα κλειδιά που γράφονται κρατιούνται από τις 3 Δεκεμβρίου και μετά.
+        Ανανεώνεται κάθε 20 δευτερόλεπτα · τελευταία {when(data.takenAt)}. Από τις 4 Δεκεμβρίου κλειδί και μήνυμα ελέγχονται μαζί (4 έλεγχοι την ώρα): κάθε έλεγχος γράφει μια γραμμή «Κλειδί» και μια «Μήνυμα».
       </p>
     </div>
   )

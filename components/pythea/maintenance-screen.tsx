@@ -305,6 +305,12 @@ export function MaintenanceScreen() {
   useEffect(() => {
     if (left === 0 && previousLeft.current !== null && previousLeft.current > 0) {
       track(EV.maintenanceCountdown, { action: "zero" })
+      // Maintenance ends by itself at the countdown target: reload into the open site. The small random delay
+      // keeps everyone who watched the countdown from hitting the server in the same second.
+      window.setTimeout(() => {
+        track(EV.maintenanceCountdown, { action: "auto_reload" })
+        window.location.reload()
+      }, 1500 + Math.random() * 3500)
     }
     previousLeft.current = left
   }, [left])

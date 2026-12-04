@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { user } from "@/lib/db/schema"
+import { REOPENING } from "@/lib/reopening"
 
 /**
  * Journal maintenance switch.
@@ -28,6 +29,18 @@ export const JOURNAL_MAINTENANCE = false
  * Flip to `false` to reopen the site.
  */
 export const SITE_MAINTENANCE = true
+
+/**
+ * When set, the site-wide maintenance ends BY ITSELF at this moment (the countdown target), with no deploy.
+ * Set to `null` to keep it on until `SITE_MAINTENANCE` is flipped by hand.
+ */
+export const SITE_MAINTENANCE_ENDS_AT: number | null = REOPENING.at
+
+/** True while the site-wide maintenance applies right now. Checked per request, so it switches off on time. */
+export function isSiteMaintenanceOn(now = Date.now()): boolean {
+  if (!SITE_MAINTENANCE) return false
+  return SITE_MAINTENANCE_ENDS_AT === null || now < SITE_MAINTENANCE_ENDS_AT
+}
 
 /**
  * These two allow-lists were ONE list until 07-31, which made the two very

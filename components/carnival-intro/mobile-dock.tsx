@@ -1,14 +1,14 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { Check, KeyRound, Maximize2, NotebookPen, ScrollText } from "lucide-react"
+import { Check, KeyRound, Maximize2, NotebookPen } from "lucide-react"
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { EASE } from "./palette"
 
 export type DockStep = 1 | 2 | 3 | 4
 
-const STEPS = ["Πρόσκληση", "Κλειδί", "Μήνυμα"] as const
+const STEPS = ["Πρόσκληση", "Λύση"] as const
 
 /**
  * Phone-only action bar: shows where the player is in the hunt and offers the one next move.
@@ -47,10 +47,8 @@ export function MobileDock({
     step === 1
       ? { label: "Άνοιξε την πρόσκληση", short: "Άνοιξε", icon: Maximize2, onClick: onPoster }
       : step === 2
-        ? { label: "Έχω κλειδί", short: "Έχω κλειδί", icon: KeyRound, onClick: onKey }
-        : step === 3
-          ? { label: "Διάβασέ το", short: "Διάβασέ το", icon: ScrollText, onClick: onDecrypt }
-          : { label: "Το μήνυμα", short: "Το μήνυμα", icon: Check, onClick: onDecrypt }
+        ? { label: "Έχω τη λύση", short: "Λύση", icon: KeyRound, onClick: onKey }
+        : { label: "Το μήνυμα", short: "Το μήνυμα", icon: Check, onClick: onDecrypt }
   const Icon = primary.icon
   const done = Math.min(step - 1, STEPS.length)
 
@@ -72,7 +70,7 @@ export function MobileDock({
                   {step > STEPS.length ? "Τέλος" : STEPS[step - 1]}
                 </span>
                 {step <= STEPS.length && (
-                  <span className="text-[11px] font-bold tabular-nums text-[var(--ci-gold)]">{step}/3</span>
+                  <span className="text-[11px] font-bold tabular-nums text-[var(--ci-gold)]">{step}/{STEPS.length}</span>
                 )}
               </p>
               <ol className="flex gap-1" aria-hidden="true">

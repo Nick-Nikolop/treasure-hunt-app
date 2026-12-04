@@ -13,9 +13,9 @@ import { buzz } from "./haptics"
 import { Notebook } from "./notebook"
 import { EASE, PALETTE } from "./palette"
 
-export const POSTER_SRC = "/carnival/invitation.webp"
-/** Width / height of the invitation scan (1638 × 2047). */
-export const POSTER_ASPECT = 1638 / 2047
+export const POSTER_SRC = "/carnival/invitation-v2.webp"
+/** Width / height of the invitation scan (1122 × 1402, v2). */
+export const POSTER_ASPECT = 1122 / 1402
 const PAD = 28
 const Z_MIN = 1
 const Z_MAX = 6
@@ -25,7 +25,7 @@ const HEAT_SECONDS = 1.3
 const REVEAL = 0.8
 /** Low-res grid of how much the flame has toasted the paper; it slowly goes golden-brown where you linger. */
 const TOAST_W = 40
-const TOAST_H = Math.round(TOAST_W / (1638 / 2047))
+const TOAST_H = Math.round(TOAST_W / POSTER_ASPECT)
 const TOAST_RATE = 0.05
 const TOAST_MAX = 0.28
 /** Lantern glyph size, and where its flame sits inside it so the light centres on the flame. */

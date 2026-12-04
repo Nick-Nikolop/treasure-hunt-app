@@ -13,6 +13,22 @@ export const WINNER_SEEN_STORAGE = "thehunt:gta-winner-seen"
  */
 export const WINNER_ANNOUNCED = false
 
+/** The giveaway post players must like and repost, and the account they must follow. */
+export const GTA_POST_URL = "https://www.instagram.com/reel/DgVUROgis-r/"
+export const GTA_ACCOUNT = "thehuntkalamata"
+export const GTA_ACCOUNT_URL = `https://www.instagram.com/${GTA_ACCOUNT}/`
+
+/** What every player confirms before their answer can be checked. Same wording as the Instagram post, without emojis. */
+export const GTA_STEPS = [
+  { id: "follow", text: `Κάνε follow το @${GTA_ACCOUNT}.` },
+  { id: "like", text: "Κάνε like στο post." },
+  { id: "repost", text: "Κάνε repost." },
+  { id: "tag", text: "Κάνε tag 2 φίλους σου σε σχόλιο." },
+] as const
+
+/** Instagram usernames: letters, numbers, dot and underscore, up to 30. */
+export const INSTAGRAM_HANDLE = /^[A-Za-z0-9._]{1,30}$/
+
 export const GTA_COPY = {
   title: "Είσαι έναν γρίφο μακριά από το GTA VI",
   prize: "Ο πρώτος που θα λύσει τον γρίφο της πρόσκλησης παίρνει το GTA VI ή 80 ευρώ.",

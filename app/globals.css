@@ -962,7 +962,7 @@ body {
   .ci-ember { display: none; }
 }
 
-/* GTA VI giveaway chip on phones: Vice City sunset, a light sweep and a soft pulsing glow. */
+/* GTA VI giveaway chip: Vice City sunset face, one clean diagonal shine and a soft ring that breathes outwards. */
 .gta-chip {
   --gta-pink: #ff3d8b;
   --gta-orange: #ff7a3d;
@@ -970,29 +970,42 @@ body {
   --gta-ink: #1a0712;
   background: linear-gradient(100deg, var(--gta-pink), var(--gta-orange) 55%, var(--gta-sun));
   color: var(--gta-ink);
-  animation: gta-chip-glow 2.4s ease-in-out infinite;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px -8px rgb(255 61 139 / 0.9);
+  isolation: isolate;
 }
+/* the shine: a narrow band, no tiling, parked off the face between passes */
 .gta-chip::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
-  background-size: 250% 100%;
-  animation: gta-chip-sweep 3.2s ease-in-out infinite;
+  background: linear-gradient(105deg, transparent 15%, rgb(255 255 255 / 0.6) 50%, transparent 85%) no-repeat;
+  background-size: 35% 100%;
+  background-position: -80% 0;
+  animation: gta-chip-shine 4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   pointer-events: none;
 }
-@keyframes gta-chip-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(255 61 139 / 0.55), 0 4px 14px -4px rgb(255 122 61 / 0.7); }
-  50% { box-shadow: 0 0 0 5px rgb(255 61 139 / 0), 0 4px 20px -2px rgb(255 61 139 / 0.85); }
+/* the ring: starts at zero spread (invisible), grows and fades, so the loop never snaps */
+.gta-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  animation: gta-chip-ring 2.6s ease-out infinite;
+  pointer-events: none;
 }
-@keyframes gta-chip-sweep {
-  0%, 55% { background-position: 150% 0; }
-  100% { background-position: -100% 0; }
+@keyframes gta-chip-shine {
+  0%, 62% { background-position: -80% 0; }
+  100% { background-position: 180% 0; }
+}
+@keyframes gta-chip-ring {
+  0% { box-shadow: 0 0 0 0 rgb(255 61 139 / 0.55); }
+  75%, 100% { box-shadow: 0 0 0 7px rgb(255 61 139 / 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gta-chip { animation: none; box-shadow: 0 4px 14px -4px rgb(255 61 139 / 0.7); }
-  .gta-chip::after { display: none; }
+  .gta-chip::after, .gta-chip::before { animation: none; display: none; }
 }
 
 /* office: chrome that appears once an inspection has arrived */

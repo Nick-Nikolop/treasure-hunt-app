@@ -11,12 +11,21 @@ import { EASE } from "./palette"
 
 const RETURN_TO = encodeURIComponent(`${CARNIVAL_PATH}#ci-lock`)
 
-/** Shown when a signed-out player tries a key: checking needs an account. */
-export function AuthGate({ step, onClose }: { step: "key" | "phrase"; onClose: () => void }) {
+/** Set when the player leaves for sign-in/up from here, so the Instagram steps popup opens when they come back. */
+export const AFTER_AUTH_STORAGE = "thehunt:gta:after-auth"
+
+function markLeaving() {
+  try {
+    window.sessionStorage.setItem(AFTER_AUTH_STORAGE, String(Date.now()))
+  } catch {}
+}
+
+/** Shown when a signed-out player starts writing an answer (or checks one): checking needs an account. */
+export function AuthGate({ step, onClose, preview = false }: { step: "type" | "submit"; onClose: () => void; preview?: boolean }) {
   const primary = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
-    track(EV.carnivalKeyGate, { action: "shown", step })
+    if (!preview) track(EV.carnivalKeyGate, { action: "shown", step })
     primary.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") dismiss()
@@ -31,7 +40,7 @@ export function AuthGate({ step, onClose }: { step: "key" | "phrase"; onClose: (
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const dismiss = () => {
-    track(EV.carnivalKeyGate, { action: "dismiss", step })
+    if (!preview) track(EV.carnivalKeyGate, { action: "dismiss", step })
     onClose()
   }
 
@@ -81,10 +90,10 @@ export function AuthGate({ step, onClose }: { step: "key" | "phrase"; onClose: (
 
         <div className="relative flex flex-col gap-3">
           <h2 id="ci-gate-title" className="text-balance font-serif text-2xl font-bold leading-tight text-[var(--ci-cream)] sm:text-3xl">
-            Πιστεύεις ότι βρήκες το κλειδί;
+            Πιστεύεις ότι βρήκες τη λύση;
           </h2>
           <p id="ci-gate-body" className="text-pretty font-sans text-[15px] leading-relaxed text-[var(--ci-cream)]/75">
-            Κάνε εγγραφή ή σύνδεση για να το ελέγξεις και να λύσεις τον υπόλοιπο γρίφο. Ό,τι έχεις κάνει ως τώρα σε περιμένει εδώ.
+            Κάνε εγγραφή ή σύνδεση για να ελέγξεις τη λύση σου. Ό,τι έχεις γράψει ως τώρα σε περιμένει εδώ.
           </p>
         </div>
 
@@ -92,7 +101,11 @@ export function AuthGate({ step, onClose }: { step: "key" | "phrase"; onClose: (
           <Link
             ref={primary}
             href={`/sign-up?redirect=${RETURN_TO}`}
-            onClick={() => track(EV.carnivalKeyGate, { action: "sign_up", step })}
+            onClick={(e) => {
+              if (preview) return e.preventDefault()
+              markLeaving()
+              track(EV.carnivalKeyGate, { action: "sign_up", step })
+            }}
             className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-[var(--ci-gold)] px-8 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-night)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ci-night)]"
           >
             <UserPlus className="size-4" aria-hidden="true" />
@@ -100,7 +113,11 @@ export function AuthGate({ step, onClose }: { step: "key" | "phrase"; onClose: (
           </Link>
           <Link
             href={`/sign-in?redirect=${RETURN_TO}`}
-            onClick={() => track(EV.carnivalKeyGate, { action: "sign_in", step })}
+            onClick={(e) => {
+              if (preview) return e.preventDefault()
+              markLeaving()
+              track(EV.carnivalKeyGate, { action: "sign_in", step })
+            }}
             className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full border border-[var(--ci-cream)]/20 px-8 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--ci-cream)] transition hover:border-[var(--ci-gold)]/60 hover:text-[var(--ci-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ci-gold)]"
           >
             <LogIn className="size-4" aria-hidden="true" />

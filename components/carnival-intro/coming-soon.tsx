@@ -9,7 +9,7 @@ export function CarnivalComingSoon() {
       <main className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-col items-center justify-center gap-10 px-5 py-16 sm:px-8 lg:flex-row lg:gap-16">
         <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--l6-gold)]/25 lg:max-w-md">
           <Image
-            src="/carnival/invitation.webp"
+            src="/carnival/invitation-v2.webp"
             alt="Μια παλιά πρόσκληση σε περγαμηνή, θολή πίσω από ένα σημάδι «Έρχεται σύντομα»"
             fill
             priority

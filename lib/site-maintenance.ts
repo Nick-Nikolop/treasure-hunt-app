@@ -2,7 +2,7 @@ import "server-only"
 
 import { headers } from "next/headers"
 import { getAdminUser } from "@/lib/admin"
-import { SITE_MAINTENANCE } from "@/lib/maintenance"
+import { isSiteMaintenanceOn } from "@/lib/maintenance"
 
 // The film frame pages are recorded by scripts/render-film.mjs without a session. They already 404 in
 // production, so keeping them reachable everywhere else does not open anything on the live site.
@@ -19,7 +19,7 @@ function isDevFramePage(pathname: string | null): boolean {
  * `getAdminUser`); every other visitor, signed in or not, is held at the screen.
  */
 export async function isHeldByMaintenance(): Promise<boolean> {
-  if (!SITE_MAINTENANCE) return false
+  if (!isSiteMaintenanceOn()) return false
   if (isDevFramePage((await headers()).get("x-pathname"))) return false
   return (await getAdminUser()) === null
 }

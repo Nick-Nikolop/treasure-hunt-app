@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import { snoozeGtaPopupForAccount } from "@/app/gta-giveaway/actions"
 import { COOKIE_DECIDED_EVENT, hasCookieDecision } from "@/components/pythea/cookie-consent"
 import { EV } from "@/lib/analytics-events"
@@ -78,7 +78,6 @@ const CONTENT: Record<Exclude<GiveawayVariant, "solved">, { title: string; body:
 /** Landing popup for the GTA VI giveaway. Closing it hides it for 3 days; ignoring it brings it back next visit. */
 export function GiveawayPopup() {
   const pathname = usePathname()
-  const reduce = useReducedMotion()
   const { ready, variant, signedIn, accountHiddenUntil } = useGiveaway()
   const [open, setOpen] = useState(false)
   const decided = useRef(false)
@@ -129,106 +128,140 @@ export function GiveawayPopup() {
   }
 
   if (variant === "solved") return null
-  const c = CONTENT[variant]
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
-          className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <button
-            type="button"
-            aria-label="Κλείσιμο"
-            data-no-track
-            tabIndex={-1}
-            onClick={() => dismiss("close")}
-            className="absolute inset-0 bg-[var(--l6-night)]/80 backdrop-blur-sm"
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gta-popup-title"
-            aria-describedby="gta-popup-body"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 48 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 48 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden border-t border-[var(--l6-gold)]/40 bg-[var(--l6-ash)] text-[var(--l6-cream)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] sm:max-w-3xl sm:flex-row sm:border"
-          >
-            <div className="relative h-44 shrink-0 overflow-hidden sm:h-auto sm:w-[42%]">
-              <img
-                src={COVER_SRC}
-                fetchPriority="high"
-                alt="Το εξώφυλλο του Grand Theft Auto VI"
-                className="absolute inset-0 size-full object-cover object-[50%_45%]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[var(--l6-ash)] via-transparent to-transparent sm:bg-gradient-to-l"
-              />
-            </div>
-
-            <div className="flex flex-col gap-5 overflow-y-auto p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <span className="rounded-full bg-[var(--l6-gold)] px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--l6-night)]">
-                  {GTA_COPY.chip}
-                </span>
-                <button
-                  ref={closeRef}
-                  type="button"
-                  onClick={() => dismiss("close")}
-                  aria-label="Κλείσιμο"
-                  data-track="gta-popup-close"
-                  className="-m-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--l6-cream)]/70 transition hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
-                >
-                  <X className="size-5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <h2 id="gta-popup-title" className="text-balance font-serif text-3xl font-black leading-[1.1] text-[var(--l6-cream)] sm:text-4xl">
-                  {c.title}
-                </h2>
-                <p id="gta-popup-body" className="text-pretty font-sans text-base leading-relaxed text-[var(--l6-cream)]/75">
-                  {c.body}
-                </p>
-              </div>
-
-              {variant === "soon" && <Countdown />}
-
-              <div className="mt-auto flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
-                {c.cta && (
-                  <Link
-                    href={CARNIVAL_PATH}
-                    onClick={() => {
-                      track(EV.gtaPopup, { action: "open", variant })
-                      setOpen(false)
-                    }}
-                    data-track="gta-popup-open"
-                    className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--l6-night)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-cream)]"
-                  >
-                    {c.cta}
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={() => dismiss("later")}
-                  data-track="gta-popup-later"
-                  className="inline-flex h-12 items-center justify-center rounded-full px-6 font-sans text-sm font-bold text-[var(--l6-cream)]/70 transition hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
-                >
-                  {variant === "closed" ? "Εντάξει" : "Αργότερα"}
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
+        <PopupDialog
+          variant={variant}
+          closeRef={closeRef}
+          onDismiss={dismiss}
+          onOpen={() => {
+            track(EV.gtaPopup, { action: "open", variant })
+            setOpen(false)
+          }}
+        />
       )}
     </AnimatePresence>
   )
+}
+
+function PopupDialog({
+  variant,
+  closeRef,
+  onDismiss: dismiss,
+  onOpen,
+}: {
+  variant: Exclude<GiveawayVariant, "solved">
+  closeRef?: RefObject<HTMLButtonElement | null>
+  onDismiss: (action: "close" | "later") => void
+  onOpen: () => void
+}) {
+  const reduce = useReducedMotion()
+  const c = CONTENT[variant]
+  return (
+    <motion.div
+      className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <button
+        type="button"
+        aria-label="Κλείσιμο"
+        data-no-track
+        tabIndex={-1}
+        onClick={() => dismiss("close")}
+        className="absolute inset-0 bg-[var(--l6-night)]/80 backdrop-blur-sm"
+      />
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gta-popup-title"
+        aria-describedby="gta-popup-body"
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 48 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 48 }}
+        transition={{ duration: 0.5, ease: EASE }}
+        className="relative flex max-h-[92svh] w-full flex-col overflow-hidden border-t border-[var(--l6-gold)]/40 bg-[var(--l6-ash)] text-[var(--l6-cream)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] sm:max-w-3xl sm:flex-row sm:border"
+      >
+        <div className="relative h-44 shrink-0 overflow-hidden sm:h-auto sm:w-[42%]">
+          <img
+            src={COVER_SRC}
+            fetchPriority="high"
+            alt="Το εξώφυλλο του Grand Theft Auto VI"
+            className="absolute inset-0 size-full object-cover object-[50%_45%]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[var(--l6-ash)] via-transparent to-transparent sm:bg-gradient-to-l"
+          />
+        </div>
+
+        <div className="flex flex-col gap-5 overflow-y-auto p-6 sm:p-8">
+          <div className="flex items-start justify-between gap-4">
+            <span className="rounded-full bg-[var(--l6-gold)] px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--l6-night)]">
+              {GTA_COPY.chip}
+            </span>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={() => dismiss("close")}
+              aria-label="Κλείσιμο"
+              data-track="gta-popup-close"
+              className="-m-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--l6-cream)]/70 transition hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h2 id="gta-popup-title" className="text-balance font-serif text-3xl font-black leading-[1.1] text-[var(--l6-cream)] sm:text-4xl">
+              {c.title}
+            </h2>
+            <p id="gta-popup-body" className="text-pretty font-sans text-base leading-relaxed text-[var(--l6-cream)]/75">
+              {c.body}
+            </p>
+          </div>
+
+          {variant === "soon" && <Countdown />}
+
+          <div className="mt-auto flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+            {c.cta && (
+              <Link
+                href={CARNIVAL_PATH}
+                onClick={onOpen}
+                data-track="gta-popup-open"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--l6-gold)] px-6 font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--l6-night)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-cream)]"
+              >
+                {c.cta}
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => dismiss("later")}
+              data-track="gta-popup-later"
+              className="inline-flex h-12 items-center justify-center rounded-full px-6 font-sans text-sm font-bold text-[var(--l6-cream)]/70 transition hover:text-[var(--l6-cream)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l6-gold)]"
+            >
+              {variant === "closed" ? "Εντάξει" : "Αργότερα"}
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/** Superadmin preview of every landing popup variant, from the giveaway page. Tracks and snoozes nothing. */
+export function GiveawayPopupPreview({ variant, onClose }: { variant: Exclude<GiveawayVariant, "solved">; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+  return <PopupDialog variant={variant} closeRef={closeRef} onDismiss={onClose} onOpen={onClose} />
 }

@@ -3,16 +3,19 @@ import { CarnivalIntro, type CarnivalAccount } from "@/components/carnival-intro
 import { CarnivalComingSoon } from "@/components/carnival-intro/coming-soon"
 import { getAdminUser } from "@/lib/admin"
 import { currentUserId, getKeyQuota, getNotes } from "@/lib/carnival-intro/account"
+import { solvedPhrase } from "@/lib/carnival-intro/key"
+import { GTA_COPY } from "@/lib/gta-giveaway/config"
 import { getGtaAccountState, recordVisit } from "@/lib/gta-giveaway/progress"
+import { REOPENING } from "@/lib/reopening"
 
-/** The carnival sample is closed to players for now; admins still see it so it can be tested. */
-const SAMPLE_OPEN = false
+/** The giveaway opens to players at the countdown target (same moment maintenance ends); admins see it earlier. */
+const isOpen = () => Date.now() >= REOPENING.at
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: { absolute: "Μια γεύση από όσα έρχονται | The Hunt" },
-  description: "Ένα μικρό δείγμα του The Hunt ετοιμάζεται. Έρχεται σύντομα.",
+  title: { absolute: "GTA VI Giveaway | The Hunt" },
+  description: GTA_COPY.prize,
   robots: { index: false, follow: false },
 }
 
@@ -29,12 +32,13 @@ async function loadAccount(): Promise<CarnivalAccount | null> {
     getGtaAccountState(userId).catch(() => null),
     recordVisit(userId).catch((err) => console.error("[gta] visit record failed:", (err as Error)?.message)),
   ])
-  const phrase = progress?.solved ? (process.env.CARNIVAL_INTRO_PHRASE ?? "").trim().toLocaleUpperCase("el-GR") : undefined
+  const phrase = progress?.solved ? solvedPhrase() : undefined
   return { quota, notes, progress: progress ? { ...progress, phrase } : null }
 }
 
 export default async function CarnivalIntroPage() {
   const admin = await getAdminUser().catch(() => null)
-  if (!SAMPLE_OPEN && !admin) return <CarnivalComingSoon />
-  return <CarnivalIntro account={await loadAccount()} isAdmin={!!admin} />
+  if (!isOpen() && !admin) return <CarnivalComingSoon />
+  // Admins get the real message so they can preview the final animation exactly as a winner sees it.
+  return <CarnivalIntro account={await loadAccount()} isAdmin={!!admin} adminPhrase={admin ? solvedPhrase() : undefined} />
 }

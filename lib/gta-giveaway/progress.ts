@@ -2,6 +2,7 @@ import "server-only"
 import { pool } from "@/lib/db"
 import { INK_TOTAL } from "@/lib/carnival-intro/poster"
 import { REOPENING } from "@/lib/reopening"
+import { isBootstrapEmail } from "@/lib/admin"
 import { POPUP_SNOOZE_MS } from "./config"
 
 /**
@@ -41,6 +42,9 @@ const STATEMENTS = [
     "createdAt" timestamptz NOT NULL DEFAULT now()
   )`,
   `ALTER TABLE "carnival_key_attempt" ADD COLUMN IF NOT EXISTS "input" text`,
+  // The player's own confirmation that they did the Instagram steps, plus their handle so a win can be checked.
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "stepsAt" timestamptz`,
+  `ALTER TABLE "gta_progress" ADD COLUMN IF NOT EXISTS "instagram" text`,
 ]
 
 let ready: Promise<void> | null = null
@@ -54,7 +58,7 @@ export function ensureGtaStorage() {
   return ready
 }
 
-export type GtaEventKind = "visit" | "poster" | "lantern" | "mark" | "key" | "phrase" | "solved" | "reset"
+export type GtaEventKind = "visit" | "poster" | "lantern" | "mark" | "key" | "phrase" | "solved" | "reset" | "steps"
 
 async function logEvent(userId: string, kind: GtaEventKind, detail: Record<string, unknown> | null = null) {
   await pool.query(`INSERT INTO gta_event ("userId", kind, detail) VALUES ($1, $2, $3)`, [userId, kind, detail])
@@ -121,16 +125,45 @@ export async function recordKeyResult(userId: string, verdict: string, input: st
   if (rowCount) await logEvent(userId, "key", { result: "correct" })
 }
 
-export async function recordPhraseAttempt(userId: string, input: string, verdict: string): Promise<void> {
+/**
+ * Called after a full answer check. The message is logged on its own line of the admin timeline (with the key's
+ * result next to it); a correct pair marks the account solved. Returns the solve time (first one wins) when solved.
+ */
+export async function recordPhraseAttempt(
+  userId: string,
+  input: string,
+  phraseOk: boolean,
+  solved: boolean,
+  keyResult: string | undefined,
+): Promise<string | null> {
   await ensureGtaStorage()
   await touch(userId)
-  await logEvent(userId, "phrase", { input: input.slice(0, 120), result: verdict })
-  if (verdict !== "correct") return
+  if (input.trim()) await logEvent(userId, "phrase", { input: input.slice(0, 120), result: phraseOk ? "correct" : "wrong", key: keyResult ?? null })
+  if (!solved) return null
   const { rowCount } = await pool.query(
     `UPDATE gta_progress SET "solvedAt" = now(), "updatedAt" = now() WHERE "userId" = $1 AND "solvedAt" IS NULL`,
     [userId],
   )
   if (rowCount) await logEvent(userId, "solved")
+  const { rows } = await pool.query<{ solvedAt: Date | null }>(`SELECT "solvedAt" FROM gta_progress WHERE "userId" = $1`, [userId])
+  return rows[0]?.solvedAt ? new Date(rows[0].solvedAt).toISOString() : new Date().toISOString()
+}
+
+/** The player confirmed the Instagram steps. Kept on every confirm so a changed handle is visible to admins. */
+export async function recordSteps(userId: string, instagram: string): Promise<void> {
+  await ensureGtaStorage()
+  await pool.query(
+    `INSERT INTO gta_progress ("userId", "stepsAt", instagram) VALUES ($1, now(), $2)
+     ON CONFLICT ("userId") DO UPDATE SET "stepsAt" = coalesce(gta_progress."stepsAt", now()), instagram = EXCLUDED.instagram, "updatedAt" = now()`,
+    [userId, instagram],
+  )
+  await logEvent(userId, "steps", { input: instagram })
+}
+
+export async function hasConfirmedSteps(userId: string): Promise<boolean> {
+  await ensureGtaStorage()
+  const { rows } = await pool.query(`SELECT 1 FROM gta_progress WHERE "userId" = $1 AND "stepsAt" IS NOT NULL`, [userId])
+  return rows.length > 0
 }
 
 /** Admin-only (testing): wipes the account's progress, key tries and timeline, leaving one «reset» line. */
@@ -146,12 +179,22 @@ export interface GtaAccountState {
   posterSeen: boolean
   keyValue: string | null
   solved: boolean
+  solvedAt: string | null
+  stepsConfirmed: boolean
+  instagram: string | null
 }
 
 export async function getGtaAccountState(userId: string): Promise<GtaAccountState> {
   await ensureGtaStorage()
-  const { rows } = await pool.query<{ marks: number[]; posterAt: Date | null; keyValue: string | null; solvedAt: Date | null }>(
-    `SELECT marks, "posterAt", "keyValue", "solvedAt" FROM gta_progress WHERE "userId" = $1`,
+  const { rows } = await pool.query<{
+    marks: number[]
+    posterAt: Date | null
+    keyValue: string | null
+    solvedAt: Date | null
+    stepsAt: Date | null
+    instagram: string | null
+  }>(
+    `SELECT marks, "posterAt", "keyValue", "solvedAt", "stepsAt", instagram FROM gta_progress WHERE "userId" = $1`,
     [userId],
   )
   const r = rows[0]
@@ -160,6 +203,9 @@ export async function getGtaAccountState(userId: string): Promise<GtaAccountStat
     posterSeen: !!r?.posterAt,
     keyValue: r?.keyValue ?? null,
     solved: !!r?.solvedAt,
+    solvedAt: r?.solvedAt ? new Date(r.solvedAt).toISOString() : null,
+    stepsConfirmed: !!r?.stepsAt,
+    instagram: r?.instagram ?? null,
   }
 }
 
@@ -222,7 +268,7 @@ export async function getGtaSolvers(): Promise<{ winner: GtaSolver | null; solve
     name: r.name,
     email: r.email,
     solvedAt: new Date(r.solvedAt).toISOString(),
-    isAdmin: r.role === "superadmin",
+    isAdmin: r.role === "superadmin" || isBootstrapEmail(r.email),
   }))
   return { winner: solvers.find((s) => !s.isAdmin) ?? null, solvers }
 }
@@ -242,6 +288,8 @@ export interface GtaPlayerRow {
   keyAt: string | null
   phraseTries: number
   solvedAt: string | null
+  stepsAt: string | null
+  instagram: string | null
 }
 
 export interface GtaFunnel {
@@ -250,6 +298,7 @@ export interface GtaFunnel {
   lantern: number
   anyMark: number
   allMarks: number
+  steps: number
   triedKey: number
   key: number
   triedPhrase: number
@@ -279,7 +328,7 @@ export async function getGtaPlayers(): Promise<GtaPlayerRow[]> {
      phrases AS (SELECT "userId", count(*)::int AS n FROM gta_event WHERE kind = 'phrase' GROUP BY "userId")
      SELECT ids."userId", u.name, u.email, u.role,
             p."firstSeenAt", p."lastSeenAt", p."posterAt", p."lanternAt", coalesce(cardinality(p.marks), 0) AS marks,
-            p."allMarksAt", coalesce(keys.n, 0) AS "keyTries", p."keyAt", coalesce(phrases.n, 0) AS "phraseTries", p."solvedAt"
+            p."allMarksAt", coalesce(keys.n, 0) AS "keyTries", p."keyAt", coalesce(phrases.n, 0) AS "phraseTries", p."solvedAt", p."stepsAt", p.instagram
      FROM ids
      JOIN "user" u ON u.id = ids."userId"
      LEFT JOIN gta_progress p ON p."userId" = ids."userId"
@@ -291,7 +340,7 @@ export async function getGtaPlayers(): Promise<GtaPlayerRow[]> {
     userId: r.userId,
     name: r.name,
     email: r.email,
-    isAdmin: r.role === "superadmin",
+    isAdmin: r.role === "superadmin" || isBootstrapEmail(r.email),
     firstSeenAt: iso(r.firstSeenAt) ?? "",
     lastSeenAt: iso(r.lastSeenAt) ?? "",
     posterAt: iso(r.posterAt),
@@ -302,6 +351,8 @@ export async function getGtaPlayers(): Promise<GtaPlayerRow[]> {
     keyAt: iso(r.keyAt),
     phraseTries: Number(r.phraseTries),
     solvedAt: iso(r.solvedAt),
+    stepsAt: iso(r.stepsAt),
+    instagram: r.instagram ?? null,
   }))
 }
 
@@ -314,6 +365,7 @@ export function funnelOf(players: GtaPlayerRow[]): GtaFunnel {
     lantern: count((p) => !!p.lanternAt),
     anyMark: count((p) => p.marks > 0),
     allMarks: count((p) => p.marks >= INK_TOTAL),
+    steps: count((p) => !!p.stepsAt),
     triedKey: count((p) => p.keyTries > 0),
     key: count((p) => !!p.keyAt),
     triedPhrase: count((p) => p.phraseTries > 0),
@@ -357,6 +409,8 @@ export interface GtaTimelineItem {
   result?: string
   mark?: number
   count?: number
+  /** On «phrase» lines: how the key typed with it did. */
+  keyResult?: string
 }
 
 /** One account's full giveaway history, oldest first: steps, every key and every phrase typed. */
@@ -382,6 +436,7 @@ export async function getGtaTimeline(userId: string): Promise<GtaTimelineItem[]>
       result: typeof e.detail?.result === "string" ? e.detail.result : undefined,
       mark: typeof e.detail?.mark === "number" ? e.detail.mark : undefined,
       count: typeof e.detail?.count === "number" ? e.detail.count : undefined,
+      keyResult: typeof e.detail?.key === "string" ? e.detail.key : undefined,
     })),
     ...keys.rows.map((k) => ({
       at: new Date(k.createdAt).toISOString(),

@@ -35,7 +35,7 @@ export const EV = {
   landing6Nav: "landing6.nav", // top bar link; props: { bar: "site" | "hunt", where: "topbar" | "menu", target: nav id | "all-hunts" | "sign-in" | "team" }
   // Site-wide maintenance screen with the countdown (never the typed email or password)
   maintenanceShown: "maintenance.shown", // props: { hoursLeft }
-  maintenanceCountdown: "maintenance.countdown", // props: { action: "zero" (ran out while watching) | "refresh" }
+  maintenanceCountdown: "maintenance.countdown", // props: { action: "zero" (ran out while watching) | "auto_reload" (reloaded itself into the open site) | "refresh" }
   maintenanceAdmin: "maintenance.admin", // hidden admin sign-in; props: { action: "reveal" | "signed_in" | "denied" | "wrong" | "error" }
   // /themissingcrown carnival hunt home
   crownCta: "crown.cta", // scrolls to the "choose how you join" section. props: { where: "hero" | "treasure" | "steps" | "experience" | "crew" | "faq" (older: "story" | "band" | "teams"), target: "paths" (older: "carnival-intro") }
@@ -69,8 +69,12 @@ export const EV = {
   carnivalWorksheet: "carnival.worksheet", // props: { filled, total } (never the letters)
   carnivalKeyCheck: "carnival.key_check", // props: { result: "correct" | "close" | "wrong" | "unset" | "cooldown", attempt, remaining }
   carnivalResetPrompt: "carnival.reset_prompt", // "start over" confirm popup; props: { action: "shown" | "cancel" }
-  carnivalKeyGate: "carnival.key_gate", // signed-out sign-in popup; props: { action: "shown" | "sign_up" | "sign_in" | "dismiss", step: "key" | "phrase" }
+  carnivalKeyGate: "carnival.key_gate", // signed-out sign-in popup; props: { action: "shown" | "sign_up" | "sign_in" | "dismiss", step: "type" | "submit" (older rows: "key" | "phrase") }
   carnivalPhraseCheck: "carnival.phrase_check", // props: { result: "correct" | "wrong" | "locked" | "unset" | "auth", attempt, filled }
+  // Since Dec 4 2026 the key and the message are checked TOGETHER (4 checks per hour); key_check/phrase_check are older rows.
+  carnivalSolveCheck: "carnival.solve_check", // props: { result: "correct" | "wrong" | "unset" | "cooldown", attempt, remaining?, keyFilled, phraseFilled } (never the typed text)
+  carnivalSteps: "carnival.steps", // Instagram steps popup after sign-in; props: { action: "shown" | "open_post" | "open_account" | "tick" | "confirm" | "error" | "dismiss", why?: "type" | "submit" | "return", step?, reason? }
+  carnivalAdminPreview: "carnival.admin_preview", // superadmin preview buttons on /gta-giveaway; props: { view }
   carnivalReset: "carnival.reset",
   carnivalScroll: "carnival.scroll", // guards scroll after the key; props: { action: "open" | "close" | "zoom" | "narrate_play" | "narrate_pause" | "narrate_end", from?, at? }
   carnivalTip: "carnival.tip", // poster viewer tip box; props: { action: "open" | "close", uv }

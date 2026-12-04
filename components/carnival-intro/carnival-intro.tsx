@@ -12,66 +12,65 @@ import { QuestButton, QuestRule } from "@/components/landing6/quest-button"
 import { Topbar } from "@/components/landing6/topbar"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
-import { KEY_LIMIT, type KeyQuota } from "@/lib/carnival-intro/limits"
-import { CIPHER_LETTERS, INK_TOTAL } from "@/lib/carnival-intro/poster"
-import { AuthGate } from "./auth-gate"
+import { AUTH_PROMPT_CHARS, KEY_LIMIT, type KeyQuota } from "@/lib/carnival-intro/limits"
+import { INK_TOTAL } from "@/lib/carnival-intro/poster"
+import { GiveawayPopupPreview } from "@/components/gta-giveaway/giveaway-popup"
+import { AdminPreview, type AdminView } from "./admin-preview"
+import { AFTER_AUTH_STORAGE, AuthGate } from "./auth-gate"
 import { ResetConfirm } from "./reset-confirm"
 import { CipherBoard } from "./cipher-board"
+import { GuardScroll } from "./guard-scroll"
 import { buzz } from "./haptics"
-import { KeyCheck, type KeyState } from "./key-check"
 import { MobileDock, type DockStep } from "./mobile-dock"
 import { Notebook, NOTES_MAX } from "./notebook"
 import { EASE, PALETTE } from "./palette"
 import { PosterStand } from "./poster-stand"
-import { PhraseCheck, type PhraseState } from "./phrase-check"
+import { PhraseReveal } from "./phrase-reveal"
 import { PosterViewer } from "./poster-viewer"
+import { KeyField, SolveCheck, type SolveNotice } from "./solve-check"
+import { StepsGate, type StepsWhy } from "./steps-gate"
 
+/** Same key since v4 so the landing popup (use-giveaway) keeps reading `key.attempts` and `phrase.solved`. */
 const STORAGE_KEY = "thehunt:carnival-intro:v4"
 
 interface Saved {
   found: number[]
-  key: KeyState
+  /** `attempts` = answer checks made on this device. */
+  key: { attempts: number }
   notes: string
-  guesses: string[]
-  phrase: PhraseState
+  /** What is typed in the two answer fields, kept so signing in never loses it. */
+  answerKey: string
+  answerPhrase: string
+  phrase: { solved: boolean; text?: string; solvedAt?: string }
 }
 
-const blankGuesses = () => Array.from({ length: CIPHER_LETTERS }, () => "")
 const EMPTY: Saved = {
   found: [],
-  key: { attempts: 0, tried: [], solved: false },
+  key: { attempts: 0 },
   notes: "",
-  guesses: blankGuesses(),
-  phrase: { attempts: 0, solved: false },
+  answerKey: "",
+  answerPhrase: "",
+  phrase: { solved: false },
 }
 
 function load(): Saved {
   try {
     const p = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Saved> | null
-    if (!p) return { ...EMPTY, guesses: blankGuesses() }
+    if (!p) return { ...EMPTY }
     const found = Array.isArray(p.found) ? p.found.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < INK_TOTAL) : []
-    const k = p.key
-    const g = Array.isArray(p.guesses) ? p.guesses : []
-    const keyValue = typeof k?.value === "string" ? k.value.slice(0, 64) : ""
     const ph = p.phrase
+    const text = typeof ph?.text === "string" ? ph.text.slice(0, 160) : undefined
     return {
       found: [...new Set(found)],
-      key: {
-        attempts: typeof k?.attempts === "number" ? k.attempts : 0,
-        tried: Array.isArray(k?.tried) ? k.tried.filter((t): t is string => typeof t === "string").slice(0, 8) : [],
-        solved: k?.solved === true && !!keyValue,
-        value: keyValue || undefined,
-      },
+      key: { attempts: typeof p.key?.attempts === "number" ? p.key.attempts : 0 },
       notes: typeof p.notes === "string" ? p.notes.slice(0, NOTES_MAX) : "",
-      guesses: Array.from({ length: CIPHER_LETTERS }, (_, i) => (typeof g[i] === "string" ? g[i].slice(0, 1) : "")),
-      phrase: {
-        attempts: typeof ph?.attempts === "number" ? ph.attempts : 0,
-        solved: ph?.solved === true && k?.solved === true && !!keyValue,
-        text: typeof ph?.text === "string" ? ph.text.slice(0, 120) : undefined,
-      },
+      answerKey: typeof p.answerKey === "string" ? p.answerKey.slice(0, 64) : "",
+      answerPhrase: typeof p.answerPhrase === "string" ? p.answerPhrase.slice(0, 160) : "",
+      // Only an answer the server confirmed (it sends the text back) counts as solved.
+      phrase: { solved: ph?.solved === true && !!text, text, solvedAt: typeof ph?.solvedAt === "string" ? ph.solvedAt : undefined },
     }
   } catch {
-    return { ...EMPTY, guesses: blankGuesses() }
+    return { ...EMPTY }
   }
 }
 
@@ -136,7 +135,15 @@ export interface CarnivalAccount {
   quota: KeyQuota
   notes: string
   /** Server-side giveaway progress, so it follows the account across devices. */
-  progress: { marks: number[]; posterSeen: boolean; keyValue: string | null; solved: boolean; phrase?: string } | null
+  progress: {
+    marks: number[]
+    posterSeen: boolean
+    solved: boolean
+    solvedAt: string | null
+    stepsConfirmed: boolean
+    instagram?: string | null
+    phrase?: string
+  } | null
 }
 
 /** Folds the account's saved progress into the device copy; local marks found before signing in are sent up. */
@@ -145,14 +152,32 @@ function mergeAccount(local: Saved, progress: NonNullable<CarnivalAccount["progr
   for (const mark of local.found) {
     if (!progress.marks.includes(mark)) recordGtaStep("mark", mark).catch(() => {})
   }
-  if (progress.keyValue) merged.key = { ...local.key, solved: true, value: progress.keyValue }
-  if (progress.solved && progress.keyValue) merged.phrase = { ...local.phrase, solved: true, text: progress.phrase || local.phrase.text }
+  merged.phrase =
+    progress.solved && progress.phrase
+      ? { solved: true, text: progress.phrase, solvedAt: progress.solvedAt ?? undefined }
+      : { solved: false }
   return merged
 }
 
-export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalAccount | null; isAdmin?: boolean }) {
+export function CarnivalIntro({
+  account,
+  isAdmin = false,
+  adminPhrase,
+}: {
+  account: CarnivalAccount | null
+  isAdmin?: boolean
+  /** Superadmins only: the real message, for the «correct answer» preview. */
+  adminPhrase?: string
+}) {
   const [saved, setSaved] = useState<Saved | null>(null)
-  const [gate, setGate] = useState<"key" | "phrase" | null>(null)
+  const [gate, setGate] = useState<"type" | "submit" | null>(null)
+  const [stepsGate, setStepsGate] = useState<StepsWhy | null>(null)
+  const [stepsConfirmed, setStepsConfirmed] = useState(!!account?.progress?.stepsConfirmed)
+  const authPrompted = useRef(false)
+  const stepsPrompted = useRef(false)
+  const [adminView, setAdminView] = useState<AdminView | null>(null)
+  const [adminNotice, setAdminNotice] = useState<SolveNotice>(null)
+  const [adminSolvedAt, setAdminSolvedAt] = useState<string | null>(null)
   const syncedNotes = useRef<string | null>(null)
   const router = useRouter()
   const [resetOpen, setResetOpen] = useState(false)
@@ -161,16 +186,63 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
   const [posterSeen, setPosterSeen] = useState(false)
   const [pastHero, setPastHero] = useState(false)
   const ctaRef = useRef<HTMLDivElement>(null)
-  const keySolved = saved?.key.solved === true
-  const wasSolved = useRef<boolean | null>(null)
+  const solved = saved?.phrase.solved === true
+  const [justSolved, setJustSolved] = useState(false)
+  const [solveNotice, setSolveNotice] = useState<SolveNotice>(null)
+  const instagram = account?.progress?.instagram ?? null
 
+  // Back from sign-in / sign-up that this page sent them to: ask for the Instagram steps right away.
   useEffect(() => {
-    if (!saved) return
-    if (wasSolved.current === false && keySolved) {
-      window.setTimeout(() => document.getElementById("ci-decrypt")?.scrollIntoView({ behavior: "smooth", block: "start" }), 1400)
+    if (!account || stepsConfirmed) return
+    try {
+      if (window.sessionStorage.getItem(AFTER_AUTH_STORAGE)) {
+        window.sessionStorage.removeItem(AFTER_AUTH_STORAGE)
+        stepsPrompted.current = true
+        window.setTimeout(() => setStepsGate("return"), 600)
+      }
+    } catch {}
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const needAuth = (why: "type" | "submit") => {
+    if (why === "type" && authPrompted.current) return
+    authPrompted.current = true
+    setGate(why)
+  }
+
+  const needSteps = (why: "type" | "submit") => {
+    if (why === "type" && stepsPrompted.current) return
+    stepsPrompted.current = true
+    setStepsGate(why)
+  }
+
+  const onSolved = ({ phrase, solvedAt }: { phrase: string; solvedAt: string }) => {
+    // The reveal scrolls itself into view once it has its final height.
+    setJustSolved(true)
+    setSaved((s) => (s ? { ...s, phrase: { solved: true, text: phrase, solvedAt } } : s))
+  }
+
+  const typeKey = (answerKey: string) => {
+    setSaved((s) => (s ? { ...s, answerKey } : s))
+    if (answerKey.trim().length >= AUTH_PROMPT_CHARS) {
+      if (!account) needAuth("type")
+      else if (!stepsConfirmed) needSteps("type")
     }
-    wasSolved.current = keySolved
-  }, [saved, keySolved])
+  }
+
+  const showAdmin = (view: AdminView) => {
+    setAdminNotice(null)
+    setAdminSolvedAt(null)
+    if (view === "wrong" || view === "cooldown" || view === "unset") {
+      setAdminNotice(view)
+      document.getElementById("ci-lock")?.scrollIntoView({ behavior: "smooth", block: "center" })
+      return
+    }
+    if (view === "correct") {
+      setAdminSolvedAt(new Date().toISOString())
+      return
+    }
+    setAdminView(view)
+  }
 
   useEffect(() => {
     let local = load()
@@ -218,15 +290,7 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
     return () => io.disconnect()
   }, [saved])
 
-  const step: DockStep = !saved
-    ? 1
-    : saved.phrase.solved
-      ? 4
-      : keySolved
-        ? 3
-        : saved.found.length > 0 || posterSeen
-          ? 2
-          : 1
+  const step: DockStep = !saved ? 1 : saved.phrase.solved ? 4 : saved.found.length > 0 || posterSeen ? 2 : 1
 
   const openPoster = () => {
     setPosterSeen(true)
@@ -242,11 +306,11 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
   }
 
   const goToKey = () => {
-    document.getElementById("ci-lock")?.scrollIntoView({ behavior: "smooth", block: "center" })
+    document.getElementById("ci-key-step")?.scrollIntoView({ behavior: "smooth", block: "center" })
     window.setTimeout(() => document.getElementById("ci-key")?.focus({ preventScroll: true }), 700)
   }
 
-  const goToDecrypt = () => document.getElementById("ci-decrypt")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  const goToDecrypt = () => document.getElementById("ci-lock")?.scrollIntoView({ behavior: "smooth", block: "start" })
 
   const onFound = (index: number) => {
     setSaved((s) => {
@@ -265,7 +329,9 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
 
   const reset = () => {
     setResetOpen(false)
-    setSaved({ ...EMPTY, guesses: blankGuesses() })
+    setSaved({ ...EMPTY })
+    setAdminSolvedAt(null)
+    setAdminNotice(null)
     if (!account) {
       track(EV.carnivalReset, { cooldownReset: false })
       return
@@ -379,7 +445,7 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
                     }}
                   >
                     <KeyRound className="size-4 text-[var(--ci-gold)] group-hover:text-[var(--ci-night)]" aria-hidden="true" />
-                    Έχω κλειδί
+                    Έχω τη λύση
                   </QuestButton>
                   </div>
                   <QuestRule flip />
@@ -394,65 +460,82 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
             title="Ένα μήνυμα χωρίς νόημα... προς το παρόν."
             lead={<p>Αυτό είναι όλο κι όλο. Χωρίς το κλειδί δεν λέει τίποτα.</p>}
           >
-            <CipherBoard guesses={[]} onGuesses={() => {}} locked />
+            <CipherBoard />
+          </Section>
+
+          <Divider />
+
+          <Section
+            id="ci-key-step"
+            kicker="Το κλειδί"
+            title="Βρήκες το κλειδί;"
+            lead={<p>Γράψ&apos; το εδώ. Θα το χρειαστείς για όσα ακολουθούν.</p>}
+          >
+            <div className="w-full max-w-2xl">
+              {saved && <KeyField value={saved.answerKey} onChange={typeKey} wrong={(adminNotice ?? solveNotice) === "wrong"} solved={solved} />}
+            </div>
+          </Section>
+
+          <Divider />
+
+          <Section
+            id="ci-scroll"
+            kicker="Ο πάπυρος"
+            title="Ένας σφραγισμένος πάπυρος"
+            lead={<p>Κάποιος τον άφησε εδώ, δεμένο και σφραγισμένο.</p>}
+          >
+            <div className="w-full max-w-2xl">
+              <GuardScroll />
+            </div>
           </Section>
 
           <Divider />
 
           <Section
             id="ci-lock"
-            kicker="Η κλειδαριά"
-            title="Βρήκες το κλειδί;"
-            lead={<p>Γράψε το και δες αν ταιριάζει.{" "}
-              <span className="underline decoration-[var(--ci-gold)] decoration-2 underline-offset-4">
-                Έχεις {KEY_LIMIT} δοκιμές κάθε 4 ώρες,
-              </span>{" "}
-              οπότε σκέψου καλά πριν γράψεις.</p>}
+            kicker="Η λύση"
+            title={solved || adminSolvedAt ? "Το βρήκες." : "Βρήκες τη λύση;"}
+            lead={
+              solved || adminSolvedAt ? (
+                <p>Αυτό ήταν το μήνυμα της πρόσκλησης.</p>
+              ) : (
+                <p>
+                  Γράψε το μήνυμα που διάβασες.{" "}
+                  <span className="underline decoration-[var(--ci-gold)] decoration-2 underline-offset-4">
+                    Έχεις {KEY_LIMIT} ελέγχους την ώρα,
+                  </span>{" "}
+                  οπότε σκέψου καλά πριν πατήσεις. Η ώρα μετράει από τον πρώτο σου έλεγχο: αν τον κάνεις στις 13:35, στις
+                  14:35 επιστρέφουν και οι {KEY_LIMIT} μαζί.
+                </p>
+              )
+            }
           >
-            <div className="w-full max-w-2xl">
-              {saved && (
-                <KeyCheck
-                  state={saved.key}
-                  onChange={(key) => setSaved((s) => (s ? { ...s, key } : s))}
-                  quota={account?.quota ?? null}
-                  onAuthNeeded={() => setGate("key")}
-                />
-              )}
-            </div>
-          </Section>
-
-          {saved && keySolved && saved.key.value && (
-            <>
-              <Divider />
-              <Section
-                id="ci-decrypt"
-                kicker="Η αποκρυπτογράφηση"
-                title={saved.phrase.solved ? "Το διάβασες." : "Τι λέει τελικά;"}
-                lead={
-                  saved.phrase.solved ? (
-                    <p>Αυτό ήταν το μήνυμα της πρόσκλησης.</p>
-                  ) : (
-                    <p>Γράψε κάτω από κάθε γράμμα αυτό που βρήκες.</p>
-                  )
-                }
-              >
-                {!saved.phrase.solved && (
-                  <CipherBoard guesses={saved.guesses} onGuesses={(guesses) => setSaved((s) => (s ? { ...s, guesses } : s))} />
+            {adminSolvedAt ? (
+              <PhraseReveal key={adminSolvedAt} text={adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"} solvedAt={adminSolvedAt} instagram={instagram} autoScroll />
+            ) : saved?.phrase.solved && saved.phrase.text ? (
+              <PhraseReveal text={saved.phrase.text} solvedAt={saved.phrase.solvedAt} instagram={instagram} autoScroll={justSolved} />
+            ) : (
+              <div className="w-full max-w-2xl">
+                {saved && (
+                  <SolveCheck
+                    keyValue={saved.answerKey}
+                    phraseValue={saved.answerPhrase}
+                    onEditKey={goToKey}
+                    onNotice={setSolveNotice}
+                    onPhraseChange={(answerPhrase) => setSaved((s) => (s ? { ...s, answerPhrase } : s))}
+                    attempts={saved.key.attempts}
+                    onAttempt={(attempts) => setSaved((s) => (s ? { ...s, key: { attempts } } : s))}
+                    quota={account?.quota ?? null}
+                    stepsConfirmed={stepsConfirmed}
+                    onNeedAuth={needAuth}
+                    onNeedSteps={needSteps}
+                    onSolved={onSolved}
+                    forcedNotice={adminNotice}
+                  />
                 )}
-                <PhraseCheck
-                  guesses={saved.guesses}
-                  keyValue={saved.key.value}
-                  state={saved.phrase}
-                  onChange={(phrase) => setSaved((s) => (s ? { ...s, phrase } : s))}
-                  onLocked={() => {
-                    setSaved((s) => (s ? { ...s, key: { ...s.key, solved: false, value: undefined } } : s))
-                    document.getElementById("ci-lock")?.scrollIntoView({ behavior: "smooth", block: "center" })
-                  }}
-                  onAuthNeeded={() => setGate("phrase")}
-                />
-              </Section>
-            </>
-          )}
+              </div>
+            )}
+          </Section>
         </main>
 
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-5 pb-10 sm:flex-row sm:px-8">
@@ -503,6 +586,35 @@ export function CarnivalIntro({ account, isAdmin = false }: { account: CarnivalA
       <AnimatePresence>{notesOpen && saved && !viewer && <Notebook value={saved.notes} onChange={setNotes} synced={!!account} onClose={() => setNotesOpen(false)} />}</AnimatePresence>
 
       <AnimatePresence>{gate && <AuthGate step={gate} onClose={() => setGate(null)} />}</AnimatePresence>
+      <AnimatePresence>
+        {stepsGate && (
+          <StepsGate
+            why={stepsGate}
+            onClose={() => setStepsGate(null)}
+            onDone={() => {
+              setStepsConfirmed(true)
+              setStepsGate(null)
+              window.setTimeout(() => document.getElementById("ci-lock")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300)
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      {isAdmin && (
+        <>
+          <AdminPreview onView={showAdmin} onReset={() => setResetOpen(true)} />
+          <AnimatePresence>
+            {adminView === "auth" && <AuthGate preview step="type" onClose={() => setAdminView(null)} />}
+            {adminView === "steps" && <StepsGate preview why="type" onClose={() => setAdminView(null)} onDone={() => setAdminView(null)} />}
+          </AnimatePresence>
+          {adminView?.startsWith("popup-") && (
+            <GiveawayPopupPreview
+              variant={adminView.slice("popup-".length) as "soon" | "open" | "continue" | "closed"}
+              onClose={() => setAdminView(null)}
+            />
+          )}
+        </>
+      )}
       <AnimatePresence>{resetOpen && <ResetConfirm onConfirm={reset} onClose={() => setResetOpen(false)} />}</AnimatePresence>
     </div>
   )

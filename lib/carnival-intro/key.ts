@@ -31,13 +31,24 @@ export function verifyKey(input: string): KeyVerdict {
   return same(sorted(guess), sorted(secret)) ? "close" : "wrong"
 }
 
-/** "locked" = the phrase was sent without a valid key (someone skipping the lock). */
-export type PhraseVerdict = "correct" | "wrong" | "locked" | "unset"
+/** The decrypted message exactly as it should be shown once solved (never sent before that). */
+export function solvedPhrase(): string {
+  return (process.env.CARNIVAL_INTRO_PHRASE ?? "").trim().toLocaleUpperCase("el-GR")
+}
 
-export function verifyPhrase(key: string, phrase: string): { verdict: PhraseVerdict; phrase?: string } {
-  const secret = (process.env.CARNIVAL_INTRO_PHRASE ?? "").trim()
-  if (!secret || !normalizeKey(secret)) return { verdict: "unset" }
-  if (verifyKey(key) !== "correct") return { verdict: "locked" }
-  if (!same(normalizeKey(phrase), normalizeKey(secret))) return { verdict: "wrong" }
-  return { verdict: "correct", phrase: secret.toLocaleUpperCase("el-GR") }
+export interface SolutionVerdict {
+  /** "unset" = the key or the message is missing from the server env. */
+  verdict: "correct" | "wrong" | "unset"
+  /** Admin timeline only. Players are never told which half was wrong. */
+  key: KeyVerdict
+  phraseOk: boolean
+}
+
+/** Both halves are checked together: the answer counts only when the key AND the message are right. */
+export function verifySolution(key: string, phrase: string): SolutionVerdict {
+  const secretPhrase = normalizeKey(process.env.CARNIVAL_INTRO_PHRASE ?? "")
+  const keyVerdict = verifyKey(key)
+  if (!secretPhrase || keyVerdict === "unset") return { verdict: "unset", key: keyVerdict, phraseOk: false }
+  const phraseOk = !!normalizeKey(phrase) && same(normalizeKey(phrase), secretPhrase)
+  return { verdict: keyVerdict === "correct" && phraseOk ? "correct" : "wrong", key: keyVerdict, phraseOk }
 }
