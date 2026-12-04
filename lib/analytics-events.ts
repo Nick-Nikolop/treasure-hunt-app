@@ -124,7 +124,8 @@ export const EV = {
   adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open", ok? }
   // /gta-giveaway promotion on the landings (popup + top-bar chip)
   gtaPopup: "gta.popup", // props: { action: "shown" | "open" | "later" | "close", variant: "soon" | "open" | "continue" | "solved" | "closed" }
-  gtaChip: "gta.chip", // top-bar «GTA VI Giveaway» chip. props: { solved, where: "topbar" | "menu" }
+  gtaChip: "gta.chip", // top-bar «GTA VI Giveaway» chip. props: { solved, where: "topbar" | "nav" | "menu" }
+  adminTraffic: "admin.traffic", // admin «Επισκεψιμότητα» tab. props: { action: "range" | "refresh", days }
   adminSettings: "admin.settings", // props: { action: "open" }
   adminViewAs: "admin.view_as", // props: { action: "start" | "stop", ok? }
   // Leaderboard

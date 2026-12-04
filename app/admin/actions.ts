@@ -113,6 +113,7 @@ import {
   type CampaignStats,
 } from "@/lib/campaigns"
 import { listSources, type SourcesSnapshot } from "@/lib/source-hits"
+import { getTrafficSnapshot, type TrafficSnapshot } from "@/lib/traffic"
 import { getEditableLeads, type EditableLead } from "@/lib/lead-content"
 import {
   COMPASS_LABELS,
@@ -2745,6 +2746,13 @@ export async function adminGetCampaignStats(id: string): Promise<CampaignStats> 
  * (with login/registration timing) and the scan-outcome breakdown. Superadmin
  * only. `days` is the lookback window.
  */
+/** «Επισκεψιμότητα» tab: whole-site traffic overview (refreshed by the tab every minute). */
+export async function adminGetTraffic(days = 7): Promise<TrafficSnapshot> {
+  await requireAdmin()
+  const clamped = Math.min(Math.max(Math.round(days), 1), 90)
+  return getTrafficSnapshot(clamped)
+}
+
 export async function adminGetAnalytics(days = 14): Promise<AnalyticsSnapshot> {
   await requireAdmin()
   const clamped = Math.min(Math.max(Math.round(days), 1), 90)

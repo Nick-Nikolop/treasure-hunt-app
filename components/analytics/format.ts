@@ -440,6 +440,12 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
       }
     case "admin.gta":
       return { text: `Admin GTA VI tab: ${String(p.action ?? "")}`, detail: null, tone: "quiet" }
+    case "admin.traffic":
+      return {
+        text: p.action === "range" ? `Admin traffic tab: switched to ${String(p.days ?? "?")} days` : "Admin traffic tab: refreshed",
+        detail: null,
+        tone: "quiet",
+      }
     case "carnival.dock":
       return {
         text:

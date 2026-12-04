@@ -51,6 +51,7 @@ import { AdminSourcesPanel } from "@/components/pythea/admin-sources-panel"
 import { AdminLeadsPanel } from "@/components/pythea/admin-leads-panel"
 import { AdminActivityPanel } from "@/components/pythea/admin-activity-panel"
 import { AdminAnalyticsPanel } from "@/components/pythea/admin-analytics-panel"
+import { AdminTrafficPanel } from "@/components/pythea/admin-traffic-panel"
 import { AdminActivityChart } from "@/components/pythea/admin-activity-chart"
 import { AdminPhasePanel } from "@/components/pythea/admin-phase-panel"
 import { AdminLocationPanel } from "@/components/pythea/admin-location-panel"
@@ -87,6 +88,7 @@ import type { ActivityPage } from "@/lib/activity"
 
 type Tab =
   | "crown"
+  | "traffic"
   | "gta"
   | "films"
   | "assets"
@@ -199,9 +201,9 @@ export function AdminDashboard({
 
   // Progress opens first: it is the "where is everyone" view admins want mid-hunt.
   // The live hunt («Το χαμένο στέμμα») opens first; the Pythea tabs are the archive of the finished one.
-  const [tab, setTab] = useState<Tab>(initialTab === "gta" ? "gta" : "crown")
+  const [tab, setTab] = useState<Tab>(initialTab === "gta" ? "gta" : initialTab === "traffic" ? "traffic" : "crown")
   const { winner: gtaWinner } = useGtaWinner()
-  const inPythea = tab !== "crown" && tab !== "gta" && tab !== "users" && tab !== "films" && tab !== "assets"
+  const inPythea = tab !== "crown" && tab !== "traffic" && tab !== "gta" && tab !== "users" && tab !== "films" && tab !== "assets"
   // Accounts are global, crews are per hunt: each user row names both crews.
   const crownTeamOf = useMemo(() => {
     const map = new Map<string, string>()
@@ -465,6 +467,18 @@ export function AdminDashboard({
 
       {/* Top level: the live hunt, the accounts (shared by every hunt), and the finished Pythea hunt. */}
       <div className="mt-3 flex flex-wrap gap-1 rounded-sm border border-border p-1">
+        <TabButton
+          active={tab === "traffic"}
+          onClick={() => setTab("traffic")}
+          icon={Activity}
+          className={
+            tab === "traffic"
+              ? "bg-[linear-gradient(90deg,#2DD4BF,#F7B538,#FF6B5B)] text-background"
+              : "bg-[#2DD4BF]/10 text-[#2DD4BF] ring-1 ring-[#2DD4BF]/40 hover:text-[#2DD4BF]"
+          }
+        >
+          Επισκεψιμότητα
+        </TabButton>
         <TabButton active={tab === "crown"} onClick={() => setTab("crown")} icon={Crown}>
           Χαμένο στέμμα
         </TabButton>
@@ -717,6 +731,8 @@ export function AdminDashboard({
           ) : (
             <p className="font-sans text-sm text-destructive">Τα στοιχεία του κυνηγιού δεν φόρτωσαν. Κάνε ανανέωση.</p>
           )
+        ) : tab === "traffic" ? (
+          <AdminTrafficPanel />
         ) : tab === "gta" ? (
           <AdminGtaPanel />
         ) : tab === "films" ? (

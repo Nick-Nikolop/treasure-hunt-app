@@ -61,6 +61,12 @@ export function AnalyticsHeader({
             </Link>
           )
         })}
+        <Link
+          href="/admin?tab=traffic"
+          className="-mb-px ml-auto border-b-2 border-transparent px-4 py-2.5 font-sans text-sm font-bold text-[#2DD4BF] transition-colors hover:text-foreground"
+        >
+          Επισκεψιμότητα (ζωντανά)
+        </Link>
       </nav>
     </header>
   )
