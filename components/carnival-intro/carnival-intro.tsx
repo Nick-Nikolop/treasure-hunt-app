@@ -74,7 +74,7 @@ function load(): Saved {
   }
 }
 
-function Section({ id, kicker, title, lead, children }: { id: string; kicker: string; title: string; lead: ReactNode; children: ReactNode }) {
+function Section({ id, kicker, title, lead, children, rose = true }: { id: string; kicker: string; title: string; lead: ReactNode; children: ReactNode; rose?: boolean }) {
   return (
     <motion.section
       id={id}
@@ -86,7 +86,7 @@ function Section({ id, kicker, title, lead, children }: { id: string; kicker: st
       transition={{ duration: 0.9, ease: EASE }}
     >
       <header className="flex max-w-[60ch] flex-col items-center gap-4">
-        <RoseDivider className="mb-2" />
+        {rose && <RoseDivider className="mb-2" />}
         <p className="font-sans text-xs font-bold uppercase tracking-[0.4em] text-[var(--ci-gold)]">{kicker}</p>
         <h2 id={`${id}-title`} className="text-balance font-serif text-[1.875rem] font-black leading-[1.15] text-[var(--ci-cream)] sm:text-4xl lg:text-5xl">
           {title}
@@ -480,6 +480,7 @@ export function CarnivalIntro({
 
           <Section
             id="ci-scroll"
+            rose={false}
             kicker="Ο πάπυρος"
             title="Ένας σφραγισμένος πάπυρος"
             lead={<p>Κάποιος τον άφησε εδώ, δεμένο και σφραγισμένο.</p>}
@@ -493,6 +494,7 @@ export function CarnivalIntro({
 
           <Section
             id="ci-lock"
+            rose={false}
             kicker="Η λύση"
             title={solved || adminSolvedAt ? "Το βρήκες." : "Βρήκες τη λύση;"}
             lead={
