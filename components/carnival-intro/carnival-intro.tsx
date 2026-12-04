@@ -19,6 +19,7 @@ import { AdminPreview, type AdminView } from "./admin-preview"
 import { AFTER_AUTH_STORAGE, AuthGate } from "./auth-gate"
 import { ResetConfirm } from "./reset-confirm"
 import { CipherBoard } from "./cipher-board"
+import { CrownCard, CrownPopup, crownPopupSeen, type CrownPopupTrigger } from "./crown-popup"
 import { GuardScroll } from "./guard-scroll"
 import { buzz } from "./haptics"
 import { MobileDock, type DockStep } from "./mobile-dock"
@@ -190,6 +191,23 @@ export function CarnivalIntro({
   const [justSolved, setJustSolved] = useState(false)
   const [solveNotice, setSolveNotice] = useState<SolveNotice>(null)
   const instagram = account?.progress?.instagram ?? null
+  const [crownPopup, setCrownPopup] = useState<{ trigger: CrownPopupTrigger; preview: boolean } | null>(null)
+
+  // The next-hunt popup opens once, after the solved message has finished flipping (or soon after a return visit).
+  const solvedText = saved?.phrase.solved ? (saved.phrase.text ?? "") : null
+  useEffect(() => {
+    if (solvedText === null || crownPopupSeen()) return
+    const delay = justSolved ? Math.min(9000, 2400 + solvedText.length * 90) : 1800
+    const id = window.setTimeout(() => setCrownPopup({ trigger: justSolved ? "solve" : "return", preview: false }), delay)
+    return () => window.clearTimeout(id)
+  }, [solvedText === null, justSolved]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!adminSolvedAt) return
+    const text = adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"
+    const id = window.setTimeout(() => setCrownPopup({ trigger: "solve", preview: true }), Math.min(9000, 2400 + text.length * 90))
+    return () => window.clearTimeout(id)
+  }, [adminSolvedAt, adminPhrase])
 
   // Back from sign-in / sign-up that this page sent them to: ask for the Instagram steps right away.
   useEffect(() => {
@@ -239,6 +257,10 @@ export function CarnivalIntro({
     }
     if (view === "correct") {
       setAdminSolvedAt(new Date().toISOString())
+      return
+    }
+    if (view === "crown") {
+      setCrownPopup({ trigger: "solve", preview: true })
       return
     }
     setAdminView(view)
@@ -467,8 +489,8 @@ export function CarnivalIntro({
 
           <Section
             id="ci-key-step"
-            kicker="Το κλειδί"
-            title="Βρήκες το κλειδί;"
+            kicker="Το πρώτο κλειδί"
+            title="Βρήκες το πρώτο κλειδί;"
             lead={<p>Γράψ&apos; το εδώ. Θα το χρειαστείς για όσα ακολουθούν.</p>}
           >
             <div className="w-full max-w-2xl">
@@ -513,9 +535,15 @@ export function CarnivalIntro({
             }
           >
             {adminSolvedAt ? (
-              <PhraseReveal key={adminSolvedAt} text={adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"} solvedAt={adminSolvedAt} instagram={instagram} autoScroll />
+              <>
+                <PhraseReveal key={adminSolvedAt} text={adminPhrase || "ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΜΗΝΥΜΑΤΟΣ"} solvedAt={adminSolvedAt} instagram={instagram} autoScroll />
+                <CrownCard />
+              </>
             ) : saved?.phrase.solved && saved.phrase.text ? (
-              <PhraseReveal text={saved.phrase.text} solvedAt={saved.phrase.solvedAt} instagram={instagram} autoScroll={justSolved} />
+              <>
+                <PhraseReveal text={saved.phrase.text} solvedAt={saved.phrase.solvedAt} instagram={instagram} autoScroll={justSolved} />
+                <CrownCard />
+              </>
             ) : (
               <div className="w-full max-w-2xl">
                 {saved && (
@@ -617,6 +645,9 @@ export function CarnivalIntro({
           )}
         </>
       )}
+      <AnimatePresence>
+        {crownPopup && <CrownPopup trigger={crownPopup.trigger} preview={crownPopup.preview} onClose={() => setCrownPopup(null)} />}
+      </AnimatePresence>
       <AnimatePresence>{resetOpen && <ResetConfirm onConfirm={reset} onClose={() => setResetOpen(false)} />}</AnimatePresence>
     </div>
   )

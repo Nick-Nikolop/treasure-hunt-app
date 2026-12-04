@@ -11,6 +11,7 @@ export type AdminView =
   | "auth"
   | "steps"
   | "correct"
+  | "crown"
   | "wrong"
   | "cooldown"
   | "unset"
@@ -30,7 +31,8 @@ const GROUPS: { title: string; items: { view: AdminView; label: string }[] }[] =
   {
     title: "Απαντήσεις στη λύση",
     items: [
-      { view: "correct", label: "Σωστή (τελικό animation)" },
+      { view: "correct", label: "Σωστή (τελικό animation + popup)" },
+      { view: "crown", label: "Popup «Το χαμένο στέμμα»" },
       { view: "wrong", label: "Λάθος" },
       { view: "cooldown", label: "Τέλος ελέγχων ώρας" },
       { view: "unset", label: "Μη διαθέσιμος έλεγχος" },

@@ -164,11 +164,11 @@ export function SolveCheck({
             <KeyRound className="size-4 shrink-0 text-[var(--ci-gold)]" aria-hidden="true" />
             {keyValue.trim() ? (
               <span className="min-w-0 truncate font-sans text-sm text-[var(--ci-cream)]/70">
-                Το κλειδί σου:{" "}
+                Το πρώτο κλειδί σου:{" "}
                 <strong className="font-serif text-base font-bold uppercase tracking-[0.14em] text-[var(--ci-cream)]">{keyValue.trim()}</strong>
               </span>
             ) : (
-              <span className="font-sans text-sm text-[var(--ci-cream)]/60">Δεν έχεις γράψει ακόμα το κλειδί.</span>
+              <span className="font-sans text-sm text-[var(--ci-cream)]/60">Δεν έχεις γράψει ακόμα το πρώτο κλειδί.</span>
             )}
           </span>
           <button
@@ -268,7 +268,7 @@ export function KeyField({
   return (
     <div className="flex w-full flex-col gap-3 text-left">
       <label htmlFor="ci-key" className="font-sans text-xs font-bold uppercase tracking-[0.3em] text-[var(--ci-gold)]">
-        Το κλειδί
+        Το πρώτο κλειδί
       </label>
       <div
         className={cn(
@@ -291,7 +291,7 @@ export function KeyField({
           spellCheck={false}
           enterKeyHint="done"
           disabled={solved}
-          placeholder="Γράψε το κλειδί"
+          placeholder="Γράψε το πρώτο κλειδί"
           aria-invalid={wrong}
           aria-describedby="ci-key-hint"
           data-no-track
@@ -299,7 +299,7 @@ export function KeyField({
         />
       </div>
       <p id="ci-key-hint" className="text-pretty font-sans text-sm leading-relaxed text-[var(--ci-cream)]/55">
-        {solved ? "Το κλειδί ήταν σωστό." : "Μένει εδώ. Θα το ελέγξεις μαζί με το μήνυμα, στο τέλος της σελίδας."}
+        {solved ? "Το πρώτο κλειδί ήταν σωστό." : "Μένει εδώ. Θα το ελέγξεις μαζί με το μήνυμα, στο τέλος της σελίδας."}
       </p>
     </div>
   )

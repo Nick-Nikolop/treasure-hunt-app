@@ -380,6 +380,45 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: p.uv ? "UV on" : "UV off",
         tone: "quiet",
       }
+    case "carnival.crown_popup":
+      return {
+        text:
+          p.action === "open"
+            ? "Opened «Το χαμένο στέμμα» after solving the GTA riddle"
+            : p.action === "later"
+              ? "Chose «later» on the next-hunt popup"
+              : p.action === "close"
+                ? "Closed the next-hunt popup"
+                : "Saw the next-hunt popup («Το χαμένο στέμμα»)",
+        detail: p.trigger === "card" ? "from the card under the answer" : p.trigger === "return" ? "on a return visit" : "right after solving",
+        tone: p.action === "open" ? "key" : "quiet",
+      }
+    case "carnival.solve_check":
+      return {
+        text:
+          p.result === "correct"
+            ? "Solved the GTA VI riddle"
+            : p.result === "wrong"
+              ? "Checked a wrong GTA VI answer"
+              : p.result === "cooldown"
+                ? "Hit the hourly check limit"
+                : "Tried a check while it was unavailable",
+        detail: `attempt ${String(p.attempt ?? "?")}${typeof p.remaining === "number" ? ` · ${p.remaining} left` : ""}`,
+        tone: p.result === "correct" ? "key" : "normal",
+      }
+    case "carnival.steps":
+      return {
+        text:
+          p.action === "confirm"
+            ? "Confirmed the Instagram steps"
+            : p.action === "dismiss"
+              ? "Closed the Instagram steps popup"
+              : p.action === "shown"
+                ? "Was asked for the Instagram steps"
+                : `Instagram steps: ${String(p.action ?? "")}`,
+        detail: str(p.why) ?? null,
+        tone: p.action === "confirm" ? "normal" : "quiet",
+      }
     case "gta.popup":
       return {
         text:
