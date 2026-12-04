@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { recordSourceHit, type SourceClientInfo } from "@/lib/source-hits"
 import { hasAnalyticsConsentCookie } from "@/lib/consent-server"
+import { adminDevices, isAdminUser, rememberAdminDevices } from "@/lib/analytics-admins"
 
 export const dynamic = "force-dynamic"
 
@@ -22,6 +23,14 @@ export async function POST(req: NextRequest) {
   } catch {
     userId = null
   }
+
+  // Admins never count as a source arrival.
+  const anonId = typeof body.anonId === "string" ? body.anonId : null
+  if (await isAdminUser(userId)) {
+    await rememberAdminDevices([anonId])
+    return NextResponse.json({ ok: true })
+  }
+  if ((await adminDevices([anonId])).size > 0) return NextResponse.json({ ok: true })
 
   const h = req.headers
   const consent = hasAnalyticsConsentCookie(req)

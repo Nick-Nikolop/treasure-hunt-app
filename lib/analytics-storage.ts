@@ -253,6 +253,18 @@ const STATEMENTS: string[] = [
   "CREATE INDEX IF NOT EXISTS \"cookie_consent_userId_idx\" ON cookie_consent USING btree (\"userId\")",
   "CREATE INDEX IF NOT EXISTS \"cookie_consent_anonId_idx\" ON cookie_consent USING btree (\"anonId\")",
   "CREATE INDEX IF NOT EXISTS \"cookie_consent_createdAt_idx\" ON cookie_consent USING btree (\"createdAt\")",
+  // Admin exclusion (lib/analytics-admins.ts): admin devices + archive of rows moved out of analytics.
+  `CREATE TABLE IF NOT EXISTS "analytics_admin_device" (
+    "anonId" text NOT NULL,
+    "createdAt" timestamp without time zone NOT NULL DEFAULT now(),
+    PRIMARY KEY ("anonId")
+  )`,
+  `CREATE TABLE IF NOT EXISTS "analytics_admin_archive" (
+    "tbl" text NOT NULL,
+    "row" jsonb NOT NULL,
+    "archivedAt" timestamp without time zone NOT NULL DEFAULT now()
+  )`,
+  "CREATE INDEX IF NOT EXISTS analytics_event_anonid_idx ON analytics_event USING btree (\"anonId\")",
 ]
 
 let ensured: Promise<void> | null = null

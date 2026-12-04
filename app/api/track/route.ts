@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { recordEvents, type IncomingEvent } from "@/lib/analytics"
 import { hasAnalyticsConsentCookie, isServiceEvent } from "@/lib/consent-server"
+import { adminDevices, isAdminUser, purgeAdminAnalytics, rememberAdminDevices } from "@/lib/analytics-admins"
 
 // Analytics ingestion. The client batches events and POSTs them here (via
 // fetch keepalive or navigator.sendBeacon). We resolve the signed-in user from
@@ -28,6 +29,16 @@ export async function POST(req: NextRequest) {
   } catch {
     userId = null
   }
+
+  // Admins are never counted: drop their events and remember the device for their signed-out visits.
+  purgeAdminAnalytics()
+  if (await isAdminUser(userId)) {
+    await rememberAdminDevices(events.map((e) => e?.anonId))
+    return NextResponse.json({ ok: true, written: 0 })
+  }
+  const adminDevice = await adminDevices(events.map((e) => e?.anonId))
+  if (adminDevice.size > 0) events = events.filter((e) => !(typeof e?.anonId === "string" && adminDevice.has(e.anonId)))
+  if (events.length === 0) return NextResponse.json({ ok: true, written: 0 })
 
   const userAgent = req.headers.get("user-agent")
   if (hasAnalyticsConsentCookie(req)) {

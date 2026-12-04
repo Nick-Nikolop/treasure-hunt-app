@@ -17,6 +17,7 @@ import { visitor, visitorTouch } from "@/lib/db/schema"
 import { isNull, sql } from "drizzle-orm"
 import { randomUUID } from "node:crypto"
 import { ensureAnalyticsStorage } from "@/lib/analytics-storage"
+import { isAdminUser, rememberAdminDevices } from "@/lib/analytics-admins"
 
 /** First-party cookie mirroring the analytics anonId, so server auth hooks can read it. */
 export const ANON_COOKIE = "pythea_aid"
@@ -125,6 +126,10 @@ export async function linkVisitor(
   await ensureAnalyticsStorage().catch(() => {})
   const id = str(anonId, 64)
   if (!id || !userId) return
+  if (await isAdminUser(userId)) {
+    await rememberAdminDevices([id])
+    return
+  }
   const now = new Date()
   try {
     await db
