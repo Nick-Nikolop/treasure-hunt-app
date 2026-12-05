@@ -18,6 +18,9 @@ export type HitKind =
   | "probe" // the page itself saw a remote-controlled / headless browser
   | "decoy_used" // typed a fake answer from the trap into the real check
   | "ref_pasted" // pasted a hidden reference code into a form
+  | "copy_opened" // a saved / copied / mirrored copy of a page was opened away from the live site
+  | "inspect" // saved the page, opened view-source / DevTools, copied a big block
+  | "scrape" // many full pages fast from one network, or a script posing as a browser
 
 export type Severity = "info" | "watch" | "high" | "critical"
 
@@ -71,15 +74,50 @@ async function isAdminId(userId: string | null) {
   return rows[0]?.role === "superadmin"
 }
 
+/**
+ * The owner's own traffic is never logged (user asked): anything mentioning «webmasteerras», i.e. his Vercel
+ * preview deployments (and the bots Vercel sends to them), his v0 previews and his webmasteerras@gmail.com account.
+ */
+const SELF_MARK = "webmasteerras"
+
+function mentionsSelf(...values: (string | null | undefined)[]) {
+  return values.some((v) => !!v && v.toLowerCase().includes(SELF_MARK))
+}
+
+async function isSelfId(...ids: (string | null | undefined)[]) {
+  const list = ids.filter((v): v is string => !!v)
+  if (!list.length) return false
+  const { rows } = await pool.query(`SELECT 1 FROM "user" WHERE id = ANY($1::text[]) AND lower(email) LIKE $2 LIMIT 1`, [list, `%${SELF_MARK}%`])
+  return rows.length > 0
+}
+
+let selfPurged = false
+
+/** Once per process: drop rows logged before the exclusion existed. */
+async function purgeSelfHits() {
+  if (selfPurged) return
+  selfPurged = true
+  await pool.query(
+    `DELETE FROM ai_tracker_hit h
+      WHERE lower(coalesce(h.referrer, '')) LIKE $1
+         OR lower(coalesce(h.signals::text, '')) LIKE $1
+         OR EXISTS (SELECT 1 FROM "user" u WHERE u.id IN (h."userId", h."refUserId") AND lower(u.email) LIKE $1)`,
+    [`%${SELF_MARK}%`],
+  )
+}
+
 /** Log one hit. Never throws: detection must not break a page. Returns the new row id (null when skipped). */
 export async function recordAiHit(input: HitInput): Promise<string | null> {
   try {
     await ensureAnalyticsStorage()
+    await purgeSelfHits().catch(() => {})
     const h = input.headers
+    if (mentionsSelf(h.get("referer"), h.get("origin"), h.get("x-forwarded-host"), h.get("host"), ...(input.signals ?? []))) return null
     const ua = h.get("user-agent")
     const agent: AgentMatch | null = classifyAgent(ua)
     const userId = input.userId !== undefined ? input.userId : await sessionUserId(h)
     const ref = readRef(input.ref)
+    if (await isSelfId(userId, ref?.userId)) return null
     const network = networkId(ipOf(h))
     const path = clip(input.path, 300)
 
@@ -87,8 +125,8 @@ export async function recordAiHit(input: HitInput): Promise<string | null> {
       const { rows } = await pool.query(
         `SELECT 1 FROM ai_tracker_hit
           WHERE kind = $1 AND coalesce(agent, '') = $2 AND coalesce("userId", network, '') = $3 AND coalesce(path, '') = $4
-            AND "createdAt" > now() - interval '30 minutes' LIMIT 1`,
-        [input.kind, agent?.name ?? "", userId ?? network ?? "", path ?? ""],
+            AND coalesce(target, '') = $5 AND "createdAt" > now() - interval '30 minutes' LIMIT 1`,
+        [input.kind, agent?.name ?? "", userId ?? network ?? "", path ?? "", clip(input.target, 80) ?? ""],
       )
       if (rows.length) return null
     }
@@ -258,6 +296,7 @@ export type AiTrackerAlert = {
 /** Founder-only site-wide alert: what's new since the last time it was dismissed (max 7 days back). */
 export async function getAiTrackerAlert(since: string | null): Promise<AiTrackerAlert> {
   await ensureAnalyticsStorage()
+  await purgeSelfHits().catch(() => {})
   const sinceDate = since && !Number.isNaN(Date.parse(since)) ? new Date(since) : null
   const { rows } = await pool.query(
     `SELECT ${ISO} AS at, h.kind, h.severity, h.agent, coalesce(u.name, u.email, r.name, r.email) AS who,
@@ -283,6 +322,7 @@ export async function getAiTrackerAlert(since: string | null): Promise<AiTracker
 
 export async function getAiTrackerSnapshot(days: number, includeAdmins: boolean): Promise<AiTrackerSnapshot> {
   await ensureAnalyticsStorage()
+  await purgeSelfHits().catch(() => {})
   const where = `h."createdAt" > now() - make_interval(days => $1::int) ${includeAdmins ? "" : `AND NOT h."isAdmin"`}`
 
   const [totals, kinds, agents, accounts, feed] = await Promise.all([

@@ -5,7 +5,10 @@ import useSWR from "swr"
 import {
   Bot,
   ChevronDown,
+  Code2,
+  Copy,
   Cpu,
+  Radar,
   FileWarning,
   Fingerprint,
   Globe2,
@@ -53,9 +56,12 @@ const KIND: Record<HitKind, { label: string; icon: typeof Bot }> = {
   probe: { label: "Αυτοματοποιημένος browser", icon: Cpu },
   agent_visit: { label: "Επίσκεψη AI / bot", icon: Bot },
   llms: { label: "Διάβασε το llms.txt", icon: ScanEye },
+  copy_opened: { label: "Άνοιξε αντίγραφο της σελίδας", icon: Copy },
+  inspect: { label: "Αποθήκευση / Inspect", icon: Code2 },
+  scrape: { label: "Scraping", icon: Radar },
 }
 
-const KIND_ORDER: HitKind[] = ["decoy_used", "ref_pasted", "trap", "probe", "agent_visit", "llms"]
+const KIND_ORDER: HitKind[] = ["decoy_used", "ref_pasted", "copy_opened", "trap", "scrape", "inspect", "probe", "agent_visit", "llms"]
 
 const TARGET: Record<string, string> = {
   answers: "ψεύτικο αρχείο λύσεων",
@@ -68,6 +74,17 @@ const TARGET: Record<string, string> = {
   assistant: "AI βοηθός, για κάποιον τώρα",
   automation: "script ή αυτοματισμός",
   "llms.txt": "llms.txt",
+  file: "αποθηκευμένο αρχείο στον υπολογιστή",
+  mirror: "αντίγραφο σε άλλο site",
+  save_page: "αποθήκευσε τη σελίδα (Ctrl+S)",
+  view_source: "άνοιξε τον κώδικα (Ctrl+U)",
+  devtools_key: "άνοιξε τα DevTools",
+  devtools_open: "DevTools μάλλον ανοιχτά",
+  big_copy: "αντέγραψε μεγάλο κομμάτι κειμένου",
+  select_all: "επέλεξε όλη τη σελίδα",
+  print_page: "εκτύπωση / PDF",
+  fast_crawl: "πολλές σελίδες σε ένα λεπτό",
+  spoofed_browser: "script που παριστάνει browser",
 }
 
 const AGENT_TYPE: Record<string, string> = {
@@ -85,6 +102,23 @@ const SIGNAL: Record<string, string> = {
   phantom: "PhantomJS",
   no_languages: "χωρίς γλώσσες",
   zero_size_window: "παράθυρο 0×0",
+  no_browser_headers: "λείπουν headers browser",
+  save_page: "Ctrl+S",
+  view_source: "view-source",
+  devtools_key: "DevTools (πλήκτρο)",
+  devtools_open: "DevTools ανοιχτά (μέγεθος)",
+  big_copy: "μεγάλη αντιγραφή",
+  select_all: "Ctrl+A",
+  print_page: "Ctrl+P",
+}
+
+function signalLabel(s: string) {
+  if (SIGNAL[s]) return SIGNAL[s]
+  const [k, v] = s.split(":")
+  if (k === "host") return `σε ${v}`
+  if (k === "docs_per_min") return `${v} φορτώσεις/λεπτό`
+  if (k === "pages_per_min") return `${v} σελίδες/λεπτό`
+  return s
 }
 
 const nf = new Intl.NumberFormat("el-GR")
@@ -477,7 +511,7 @@ function HitCard({ hit, linked, now }: { hit: AiHitRow; linked: AiHitRow | null;
           {host(hit.referrer) && <Tag>από {host(hit.referrer)}</Tag>}
           {hit.signals.map((s) => (
             <Tag key={s} tone="warn">
-              {SIGNAL[s] ?? s}
+              {signalLabel(s)}
             </Tag>
           ))}
         </div>

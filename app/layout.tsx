@@ -9,6 +9,8 @@ import { recordAiHit } from '@/lib/ai-tracker/store'
 import { AiBait } from '@/components/ai-tracker/bait'
 import { AiProbe } from '@/components/ai-tracker/probe'
 import { AiTrackerFounderAlert } from '@/components/ai-tracker/founder-alert'
+import { InspectWatch } from '@/components/ai-tracker/inspect-watch'
+import { detectScrape } from '@/lib/ai-tracker/scrape'
 import { ThemeProvider } from '@/components/theme-provider'
 import { LanguageProvider } from '@/components/pythea/language-provider'
 import { LiteModeProvider } from '@/components/pythea/lite-mode-provider'
@@ -177,6 +179,26 @@ export default async function RootLayout({
       }),
     )
   }
+  const scrape = detectScrape(reqHeaders, reqHeaders.get('x-pathname'))
+  if (scrape) {
+    const snapshot = new Headers(reqHeaders)
+    after(() =>
+      recordAiHit({
+        kind: 'scrape',
+        severity: scrape.severity,
+        target: scrape.reason,
+        // No path on purpose: one row per crawler per 30 minutes, not one per page it pulls.
+        path: null,
+        method: 'GET',
+        headers: snapshot,
+        userId: viewerId,
+        signals: scrape.signals,
+        dedupe: true,
+      }),
+    )
+  }
+  const siteHost = reqHeaders.get('x-forwarded-host') ?? reqHeaders.get('host') ?? 'www.thehunt.gr'
+  const siteOrigin = `${/^(localhost|127\.0\.0\.1)(:|$)/.test(siteHost) ? 'http' : 'https'}://${siteHost}`
   const phaseValue = {
     phase: phaseCtx.phase,
     isSuperadmin: phaseCtx.isSuperadmin,
@@ -236,8 +258,9 @@ export default async function RootLayout({
           <BehaviorTracker />
           <SourceTracker />
           <AiProbe />
+          <InspectWatch />
         </ThemeProvider>
-        <AiBait userId={viewerId} />
+        <AiBait userId={viewerId} origin={siteOrigin} />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

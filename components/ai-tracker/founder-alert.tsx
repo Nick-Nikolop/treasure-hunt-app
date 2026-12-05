@@ -22,6 +22,9 @@ const KIND_TEXT: Record<HitKind, string> = {
   probe: "τηλεχειριζόμενος browser",
   agent_visit: "επίσκεψη AI / bot",
   llms: "διάβασε το llms.txt",
+  copy_opened: "άνοιξε αντίγραφο της σελίδας εκτός site",
+  inspect: "αποθήκευση σελίδας / Inspect",
+  scrape: "scraping του site",
 }
 
 const SEV: Record<Severity, { label: string; color: string }> = {
