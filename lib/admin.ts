@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cache } from "react"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { user } from "@/lib/db/schema"
@@ -12,11 +13,8 @@ import { headers } from "next/headers"
  * superadmin exists without a manual SQL step. Everyone else must be promoted
  * by an existing superadmin from the dashboard.
  */
-export const BOOTSTRAP_SUPERADMIN_EMAIL = "nick_nikol@hotmail.gr"
-
-export function isBootstrapEmail(email: string | null | undefined): boolean {
-  return !!email && email.toLowerCase() === BOOTSTRAP_SUPERADMIN_EMAIL
-}
+export { BOOTSTRAP_SUPERADMIN_EMAIL, isBootstrapEmail } from "@/lib/founder"
+import { isBootstrapEmail } from "@/lib/founder"
 
 /**
  * The assistant's own superadmin ("AI EYE"), provisioned by
@@ -42,8 +40,11 @@ export type AdminUser = {
  * there is no session or the user is not a superadmin. The bootstrap email is
  * auto-promoted on the fly so the first admin can always get in.
  */
+/** The request's session, read once per render (root layout, admin check and AI-tracker bait share it). */
+export const getRequestSession = cache(async () => auth.api.getSession({ headers: await headers() }))
+
 export async function getAdminUser(): Promise<AdminUser | null> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getRequestSession()
   if (!session?.user) return null
 
   const rows = await db

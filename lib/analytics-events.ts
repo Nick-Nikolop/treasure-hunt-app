@@ -130,6 +130,7 @@ export const EV = {
   gtaReviewNotice: "gta.review_notice", // site-wide notice of the admins' decision on the explanation; props: { action: "shown" | "open" | "dismiss", status: "approved" | "rejected" }
   gtaChip: "gta.chip", // top-bar «GTA VI Giveaway» chip. props: { solved, where: "topbar" | "nav" | "menu" }
   adminTraffic: "admin.traffic", // admin «Επισκεψιμότητα» tab. props: { action: "range" | "refresh" | "page_open" | "pages_sort" | "pages_device" | "pages_group" | "pages_attention" | "pages_active_only" | "pages_search" | "pages_reset" | "pages_csv", days?, device?, path?, by?, group? } (never the typed search text)
+  adminAiTracker: "admin.ai_tracker", // admin «AI Tracker» tab. props: { action: "range" | "refresh" | "admins" | "account" | "kind" | "clear" | "expand" | "alert" | "alert_open" | "alert_dismiss" (founder-only site-wide notification), days?, count?, severity?, on?, kind? } (never ids or emails)
   adminSettings: "admin.settings", // props: { action: "open" }
   adminViewAs: "admin.view_as", // props: { action: "start" | "stop", ok? }
   // Leaderboard

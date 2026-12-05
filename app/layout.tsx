@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from 'next'
 import { Alegreya, Alegreya_Sans } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { after } from 'next/server'
+import { getRequestSession } from '@/lib/admin'
+import { classifyAgent } from '@/lib/ai-tracker/agents'
+import { recordAiHit } from '@/lib/ai-tracker/store'
+import { AiBait } from '@/components/ai-tracker/bait'
+import { AiProbe } from '@/components/ai-tracker/probe'
+import { AiTrackerFounderAlert } from '@/components/ai-tracker/founder-alert'
 import { ThemeProvider } from '@/components/theme-provider'
 import { LanguageProvider } from '@/components/pythea/language-provider'
 import { LiteModeProvider } from '@/components/pythea/lite-mode-provider'
@@ -150,6 +157,26 @@ export default async function RootLayout({
   const phaseCtx = await getPhaseContext()
   const heldByMaintenance = await isHeldByMaintenance()
   const viewAs = store.get(VIEW_AS_COOKIE) ? await getViewAsState() : null
+
+  // AI Tracker: whose page this is (for the hidden bait) and, when a known AI / script opens it, a quiet log.
+  const reqHeaders = await headers()
+  const viewerId = (await getRequestSession().catch(() => null))?.user?.id ?? null
+  const agent = classifyAgent(reqHeaders.get('user-agent'))
+  if (agent) {
+    const snapshot = new Headers(reqHeaders)
+    after(() =>
+      recordAiHit({
+        kind: 'agent_visit',
+        severity: agent.type === 'crawler' ? 'info' : 'watch',
+        target: agent.type,
+        path: snapshot.get('x-pathname'),
+        method: 'GET',
+        headers: snapshot,
+        userId: viewerId,
+        dedupe: true,
+      }),
+    )
+  }
   const phaseValue = {
     phase: phaseCtx.phase,
     isSuperadmin: phaseCtx.isSuperadmin,
@@ -201,12 +228,16 @@ export default async function RootLayout({
             <GtaWinnerAlert />
             {/* Signed-in players: the admins' decision on their GTA VI explanation, shown once. */}
             <GtaReviewNotice />
+            {/* Founder only (nick_nikol@hotmail.gr): new suspicious AI Tracker hits. Other admins never poll. */}
+            <AiTrackerFounderAlert />
             {viewAs && <ViewAsBanner name={viewAs.name} email={viewAs.email} />}
           </LanguageProvider>
           <AnalyticsProvider />
           <BehaviorTracker />
           <SourceTracker />
+          <AiProbe />
         </ThemeProvider>
+        <AiBait userId={viewerId} />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

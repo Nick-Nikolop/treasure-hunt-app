@@ -1,5 +1,8 @@
 "use server"
 
+import { headers } from "next/headers"
+import { after } from "next/server"
+import { checkDecoyInText, checkDecoyUse, checkPastedRefs } from "@/lib/ai-tracker/store"
 import { getAdminUser } from "@/lib/admin"
 import { attemptSolve, clearKeyAttempts, currentUserId, getKeyQuota, saveNotes } from "@/lib/carnival-intro/account"
 import { solvedPhrase } from "@/lib/carnival-intro/key"
@@ -42,6 +45,10 @@ export async function checkGtaSolution(key: unknown, phrase: unknown): Promise<S
   const p = typeof phrase === "string" ? phrase.slice(0, 160) : ""
   if (!k.trim() && !p.trim()) return { verdict: "wrong", quota: await getKeyQuota(userId) }
 
+  // AI Tracker: quietly notes when the typed answer is a fake one from the trap. Never changes the result.
+  const reqHeaders = new Headers(await headers())
+  after(() => checkDecoyUse(userId, reqHeaders, k, p, "check"))
+
   const result = await attemptSolve(userId, k, p)
   if (result.verdict === "cooldown" || result.verdict === "unset") return { verdict: result.verdict, quota: result.quota }
 
@@ -77,6 +84,12 @@ export async function sendGtaExplanation(text: unknown): Promise<ExplanationResu
   if (!userId) return { ok: false, reason: "auth" }
   const clean = typeof text === "string" ? text.replace(/\r\n/g, "\n").trim().slice(0, EXPLANATION_MAX) : ""
   if (clean.length < EXPLANATION_MIN) return { ok: false, reason: "short" }
+
+  const reqHeaders = new Headers(await headers())
+  after(async () => {
+    await checkPastedRefs(userId, reqHeaders, clean, "explanation")
+    await checkDecoyInText(userId, reqHeaders, clean, "explanation")
+  })
   const review = await submitGtaExplanation(userId, clean)
   if (!review) return { ok: false, reason: "closed" }
   return { ok: true, review }

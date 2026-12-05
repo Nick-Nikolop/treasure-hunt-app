@@ -265,6 +265,37 @@ const STATEMENTS: string[] = [
     "archivedAt" timestamp without time zone NOT NULL DEFAULT now()
   )`,
   "CREATE INDEX IF NOT EXISTS analytics_event_anonid_idx ON analytics_event USING btree (\"anonId\")",
+  // AI Tracker (lib/ai-tracker/store.ts): quiet security log of AI agents, scrapers and trap hits.
+  `CREATE TABLE IF NOT EXISTS "ai_tracker_hit" (
+    "id" text NOT NULL,
+    "kind" text NOT NULL,
+    "target" text,
+    "severity" text NOT NULL DEFAULT 'info'::text,
+    "path" text,
+    "method" text,
+    "userAgent" text,
+    "agent" text,
+    "vendor" text,
+    "agentType" text,
+    "userId" text,
+    "refUserId" text,
+    "refDay" text,
+    "isAdmin" boolean NOT NULL DEFAULT false,
+    "network" text,
+    "country" text,
+    "city" text,
+    "referrer" text,
+    "signals" jsonb,
+    "decoyKey" text,
+    "decoyPhrase" text,
+    "linkedHitId" text,
+    "createdAt" timestamp without time zone NOT NULL DEFAULT now(),
+    PRIMARY KEY (id)
+  )`,
+  "ALTER TABLE \"ai_tracker_hit\" ADD COLUMN IF NOT EXISTS \"linkedHitId\" text",
+  "CREATE INDEX IF NOT EXISTS ai_tracker_hit_createdat_idx ON ai_tracker_hit USING btree (\"createdAt\")",
+  "CREATE INDEX IF NOT EXISTS ai_tracker_hit_userid_idx ON ai_tracker_hit USING btree (\"userId\")",
+  "CREATE INDEX IF NOT EXISTS ai_tracker_hit_decoykey_idx ON ai_tracker_hit USING btree (\"decoyKey\")",
 ]
 
 let ensured: Promise<void> | null = null

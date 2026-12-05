@@ -38,6 +38,7 @@ import {
   Archive,
   Eye,
   Gamepad2,
+  ShieldAlert,
 } from "lucide-react"
 import { AdminProofsPanel } from "@/components/pythea/admin-proofs-panel"
 import { AdminGalleryPanel } from "@/components/pythea/admin-gallery-panel"
@@ -52,6 +53,7 @@ import { AdminLeadsPanel } from "@/components/pythea/admin-leads-panel"
 import { AdminActivityPanel } from "@/components/pythea/admin-activity-panel"
 import { AdminAnalyticsPanel } from "@/components/pythea/admin-analytics-panel"
 import { AdminTrafficPanel } from "@/components/pythea/admin-traffic-panel"
+import { AdminAiTrackerPanel } from "@/components/pythea/admin-ai-tracker-panel"
 import { AdminActivityChart } from "@/components/pythea/admin-activity-chart"
 import { AdminPhasePanel } from "@/components/pythea/admin-phase-panel"
 import { AdminLocationPanel } from "@/components/pythea/admin-location-panel"
@@ -89,6 +91,7 @@ import type { ActivityPage } from "@/lib/activity"
 type Tab =
   | "crown"
   | "traffic"
+  | "ai"
   | "gta"
   | "films"
   | "assets"
@@ -201,9 +204,11 @@ export function AdminDashboard({
 
   // Progress opens first: it is the "where is everyone" view admins want mid-hunt.
   // The live hunt («Το χαμένο στέμμα») opens first; the Pythea tabs are the archive of the finished one.
-  const [tab, setTab] = useState<Tab>(initialTab === "gta" ? "gta" : initialTab === "traffic" ? "traffic" : "crown")
+  const [tab, setTab] = useState<Tab>(
+    initialTab === "gta" ? "gta" : initialTab === "traffic" ? "traffic" : initialTab === "ai" ? "ai" : "crown",
+  )
   const { winner: gtaWinner, pending: gtaPending } = useGtaWinner()
-  const inPythea = tab !== "crown" && tab !== "traffic" && tab !== "gta" && tab !== "users" && tab !== "films" && tab !== "assets"
+  const inPythea = tab !== "crown" && tab !== "traffic" && tab !== "ai" && tab !== "gta" && tab !== "users" && tab !== "films" && tab !== "assets"
   // Accounts are global, crews are per hunt: each user row names both crews.
   const crownTeamOf = useMemo(() => {
     const map = new Map<string, string>()
@@ -482,6 +487,14 @@ export function AdminDashboard({
         >
           Επισκεψιμότητα
         </TabButton>
+        <TabButton
+          active={tab === "ai"}
+          onClick={() => setTab("ai")}
+          icon={ShieldAlert}
+          className={tab === "ai" ? "bg-[#FF4D5E] text-background" : "bg-[#FF4D5E]/10 text-[#FF4D5E] ring-1 ring-[#FF4D5E]/40 hover:text-[#FF4D5E]"}
+        >
+          AI Tracker
+        </TabButton>
         <TabButton active={tab === "crown"} onClick={() => setTab("crown")} icon={Crown}>
           Χαμένο στέμμα
         </TabButton>
@@ -739,6 +752,8 @@ export function AdminDashboard({
           )
         ) : tab === "traffic" ? (
           <AdminTrafficPanel />
+        ) : tab === "ai" ? (
+          <AdminAiTrackerPanel />
         ) : tab === "gta" ? (
           <AdminGtaPanel />
         ) : tab === "films" ? (

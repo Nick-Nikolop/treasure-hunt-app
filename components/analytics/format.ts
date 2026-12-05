@@ -492,6 +492,12 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: str(p.by) ?? str(p.device) ?? str(p.group) ?? null,
         tone: "quiet",
       }
+    case "admin.ai_tracker":
+      return {
+        text: `Admin AI Tracker tab: ${String(p.action ?? "")}`,
+        detail: p.days != null ? `${String(p.days)} days` : str(p.kind) ?? null,
+        tone: "quiet",
+      }
     case "carnival.dock":
       return {
         text:

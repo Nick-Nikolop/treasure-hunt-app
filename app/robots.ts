@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SITE_URL } from "@/lib/seo"
+import { TRAP_PATHS } from "@/lib/ai-tracker/traps"
 
 // Public marketing page is indexable; auth + in-app + API routes are kept out
 // of the index. The sitemap is advertised for faster discovery.
@@ -25,6 +26,8 @@ export default function robots(): MetadataRoute.Robots {
           "/sign-up",
           "/reset-password",
           "/api/",
+          // AI Tracker traps: listed so polite crawlers stay away; whatever ignores this is worth knowing about.
+          ...TRAP_PATHS,
         ],
       },
     ],

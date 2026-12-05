@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T16:41:13.816Z",
+ "generatedAt": "2026-12-05T13:49:44.131Z",
  "assets": [
   {
    "url": "/announce/hands-map.webp",
@@ -333,6 +333,50 @@
    "keywords": "brand λογότυπο th mark σήμα webp components films carnival announce scene tsx components landing6 pythea maintenance screen tsx"
   },
   {
+   "url": "/carnival/guard-sheet.webp",
+   "name": "guard-sheet.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 179886,
+   "width": 1122,
+   "height": 1402,
+   "thumb": "/downloads/asset-thumbs/248d4731872250b6.webp",
+   "usedIn": [
+    "components/carnival-intro/guard-scroll.tsx"
+   ],
+   "keywords": "carnival καρναβάλι guard φρουρός sheet webp components intro scroll tsx"
+  },
+  {
+   "url": "/carnival/invitation-v2.webp",
+   "name": "invitation-v2.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 386492,
+   "width": 1122,
+   "height": 1402,
+   "thumb": "/downloads/asset-thumbs/8b100b7b9887fbc8.webp",
+   "usedIn": [
+    "components/carnival-intro/coming-soon.tsx",
+    "components/carnival-intro/poster-viewer.tsx"
+   ],
+   "keywords": "carnival καρναβάλι invitation v2 webp components intro coming soon tsx components poster viewer tsx"
+  },
+  {
+   "url": "/carnival/invitation.webp",
+   "name": "invitation.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 408448,
+   "width": 1638,
+   "height": 2047,
+   "thumb": "/downloads/asset-thumbs/fca6eb4f5f1110f6.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι invitation webp"
+  },
+  {
    "url": "/carnival/kalamata-carnival.webp",
    "name": "kalamata-carnival.webp",
    "folder": "carnival",
@@ -347,6 +391,21 @@
     "components/films/carnival-announce/scene.tsx"
    ],
    "keywords": "carnival καρναβάλι kalamata webp components crown brand tsx components films announce scene tsx"
+  },
+  {
+   "url": "/carnival/lantern-v2.webp",
+   "name": "lantern-v2.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 185204,
+   "width": 168,
+   "height": 306,
+   "thumb": "/downloads/asset-thumbs/f2421e08a1e6bb1e.webp",
+   "usedIn": [
+    "components/carnival-intro/poster-viewer.tsx"
+   ],
+   "keywords": "carnival καρναβάλι lantern v2 webp components intro poster viewer tsx"
   },
   {
    "url": "/carnival/logo.webp",
@@ -384,10 +443,8 @@
    "width": 1200,
    "height": 3000,
    "thumb": "/downloads/asset-thumbs/e472a03bf54c5963.webp",
-   "usedIn": [
-    "components/carnival-intro/poster-viewer.tsx"
-   ],
-   "keywords": "carnival καρναβάλι poster αφίσα webp components intro viewer tsx"
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι poster αφίσα webp"
   },
   {
    "url": "/carnival/scroll-ground.webp",
@@ -399,10 +456,8 @@
    "width": 1560,
    "height": 309,
    "thumb": "/downloads/asset-thumbs/729cdce62be352dc.webp",
-   "usedIn": [
-    "components/carnival-intro/guard-scroll.tsx"
-   ],
-   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή ground webp components intro guard tsx"
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή ground webp"
   },
   {
    "url": "/carnival/scroll-guard-b.webp",
@@ -414,10 +469,8 @@
    "width": 776,
    "height": 1600,
    "thumb": "/downloads/asset-thumbs/9bfb41e6619140bf.webp",
-   "usedIn": [
-    "components/carnival-intro/guard-scroll.tsx"
-   ],
-   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή guard φρουρός b webp components intro tsx"
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή guard φρουρός b webp"
   },
   {
    "url": "/carnival/scroll-guard-p.webp",
@@ -429,10 +482,8 @@
    "width": 730,
    "height": 1600,
    "thumb": "/downloads/asset-thumbs/7893f17d4ee48c56.webp",
-   "usedIn": [
-    "components/carnival-intro/guard-scroll.tsx"
-   ],
-   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή guard φρουρός p webp components intro tsx"
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή guard φρουρός p webp"
   },
   {
    "url": "/carnival/scroll-narration.mp3",
@@ -456,10 +507,23 @@
    "width": 1400,
    "height": 463,
    "thumb": "/downloads/asset-thumbs/993800216d0d0ede.webp",
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή rolled seal σφραγίδα βουλοκέρι v2 webp"
+  },
+  {
+   "url": "/carnival/scroll-rolled-seal-v3.webp",
+   "name": "scroll-rolled-seal-v3.webp",
+   "folder": "carnival",
+   "ext": "webp",
+   "kind": "image",
+   "bytes": 92274,
+   "width": 1418,
+   "height": 368,
+   "thumb": "/downloads/asset-thumbs/e67b65dcc90a94c8.webp",
    "usedIn": [
     "components/carnival-intro/guard-scroll.tsx"
    ],
-   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή rolled seal σφραγίδα βουλοκέρι v2 webp components intro guard tsx"
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή rolled seal σφραγίδα βουλοκέρι v3 webp components intro guard tsx"
   },
   {
    "url": "/carnival/scroll-sheet.webp",
@@ -471,10 +535,8 @@
    "width": 1131,
    "height": 1892,
    "thumb": "/downloads/asset-thumbs/9ed61804f3b26f95.webp",
-   "usedIn": [
-    "components/carnival-intro/guard-scroll.tsx"
-   ],
-   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή sheet webp components intro guard tsx"
+   "usedIn": [],
+   "keywords": "carnival καρναβάλι scroll πάπυρος περγαμηνή sheet webp"
   },
   {
    "url": "/carnival/scroll-stone-1.webp",
@@ -742,11 +804,10 @@
    "height": 1200,
    "thumb": "/downloads/asset-thumbs/f000289c9149ce5d.webp",
    "usedIn": [
-    "components/carnival-intro/coming-soon.tsx",
     "components/crown/content.ts",
     "components/crown/film/scene.tsx"
    ],
-   "keywords": "crown στέμμα κορώνα path διαδρομή carnival καρναβάλι webp components intro coming soon tsx components content ts components film scene tsx"
+   "keywords": "crown στέμμα κορώνα path διαδρομή carnival καρναβάλι webp components content ts components film scene tsx"
   },
   {
    "url": "/crown/path-full.webp",
@@ -926,9 +987,10 @@
    "height": 1506,
    "thumb": "/downloads/asset-thumbs/a28a6a8775e50baf.webp",
    "usedIn": [
-    "components/films/gta6-giveaway/scene.tsx"
+    "components/films/gta6-giveaway/scene.tsx",
+    "components/gta-giveaway/giveaway-popup.tsx"
    ],
-   "keywords": "gta6 cover webp components films giveaway scene tsx"
+   "keywords": "gta6 cover webp components films giveaway scene tsx components gta popup tsx"
   },
   {
    "url": "/gta6/emoji-books.svg",
@@ -1238,8 +1300,12 @@
    "width": 1672,
    "height": 941,
    "thumb": "/downloads/asset-thumbs/db87124853941408.webp",
-   "usedIn": [],
-   "keywords": "landing αρχική hero κεντρική εικόνα desk γραφείο webp"
+   "usedIn": [
+    "components/carnival-intro/crown-popup.tsx",
+    "components/landing6/data.ts",
+    "components/next-hunt/coming-soon.tsx"
+   ],
+   "keywords": "landing αρχική hero κεντρική εικόνα desk γραφείο webp components carnival intro crown popup tsx components landing6 data ts components next hunt coming soon tsx"
   },
   {
    "url": "/landing/hero-kalamata-map.webp",
@@ -1427,10 +1493,9 @@
     "components/crown/content.ts",
     "components/landing/sections.tsx",
     "components/landing3/copy.ts",
-    "components/landing6/data.ts",
     "components/returns/scene.tsx"
    ],
-   "keywords": "landing αρχική mission αποστολή carnival καρναβάλι v2 webp components crown content ts components sections tsx components landing3 copy landing6 data returns scene tsx"
+   "keywords": "landing αρχική mission αποστολή carnival καρναβάλι v2 webp components crown content ts components sections tsx components landing3 copy returns scene tsx"
   },
   {
    "url": "/landing/mission-pythea-v2.webp",
