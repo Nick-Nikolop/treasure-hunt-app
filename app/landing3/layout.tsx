@@ -1,9 +1,8 @@
-import { Commissioner, EB_Garamond } from "next/font/google"
+import { Commissioner, Noto_Serif_Display } from "next/font/google"
 
-// Noto Serif Display started breaking Turbopack builds ("next/font/google queries have exactly one entry").
-const plate = EB_Garamond({
+const plate = Noto_Serif_Display({
   subsets: ["latin", "greek"],
-  weight: ["400", "500"],
+  weight: ["300", "400"],
   variable: "--font-l3-plate",
   display: "swap",
 })
