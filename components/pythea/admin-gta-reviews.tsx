@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 
 function when(iso: string | null): string {
   if (!iso) return "—"
-  return new Date(iso).toLocaleString("el-GR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+  return new Date(iso).toLocaleString("el-GR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
 }
 
 export function ReviewChip({ status }: { status: GtaReviewStatus | null }) {

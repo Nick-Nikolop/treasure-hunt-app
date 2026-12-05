@@ -5,7 +5,9 @@ import { clearKeyAttempts } from "@/lib/carnival-intro/account"
 import { REVIEW_REASON_MAX } from "@/lib/gta-giveaway/config"
 import {
   funnelOf,
+  getGtaActivity,
   getGtaAnonymous,
+  getGtaFeed,
   getGtaPendingSummary,
   getGtaPlayers,
   getGtaSolvers,
@@ -13,7 +15,12 @@ import {
   getGtaTimeline,
   resetGtaProgress,
   reviewGtaExplanation,
+  type GtaActivity,
   type GtaAnonymous,
+  type GtaFeedFilter,
+  type GtaFeedItem,
+  type GtaFeedQuery,
+  type GtaFeedResult,
   type GtaFunnel,
   type GtaPlayerRow,
   type GtaSolver,
@@ -29,11 +36,12 @@ export interface GtaAdminData {
   anonymous: GtaAnonymous | null
   players: GtaPlayerRow[]
   submissions: GtaSubmission[]
+  activity: GtaActivity | null
 }
 
 export async function getGtaAdminData(): Promise<GtaAdminData | null> {
   if (!(await getAdminUser())) return null
-  const [players, solved, anonymous, submissions] = await Promise.all([
+  const [players, solved, anonymous, submissions, activity] = await Promise.all([
     getGtaPlayers(),
     getGtaSolvers(),
     getGtaAnonymous().catch((err) => {
@@ -41,8 +49,28 @@ export async function getGtaAdminData(): Promise<GtaAdminData | null> {
       return null
     }),
     getGtaSubmissions(),
+    getGtaActivity().catch((err) => {
+      console.error("[gta] activity counts failed:", (err as Error)?.message)
+      return null
+    }),
   ])
-  return { takenAt: new Date().toISOString(), ...solved, funnel: funnelOf(players), anonymous, players, submissions }
+  return { takenAt: new Date().toISOString(), ...solved, funnel: funnelOf(players), anonymous, players, submissions, activity }
+}
+
+const FEED_FILTERS: GtaFeedFilter[] = ["all", "checks", "phrase", "key", "progress", "steps", "solved", "reviews", "visit"]
+const FEED_RESULTS: GtaFeedResult[] = ["any", "correct", "wrong"]
+
+export async function getGtaFeedFor(query: unknown): Promise<GtaFeedItem[] | null> {
+  if (!(await getAdminUser())) return null
+  const q = (query ?? {}) as Partial<GtaFeedQuery>
+  const hours = typeof q.sinceHours === "number" && q.sinceHours > 0 ? Math.min(q.sinceHours, 24 * 60) : null
+  return getGtaFeed({
+    filter: FEED_FILTERS.includes(q.filter as GtaFeedFilter) ? (q.filter as GtaFeedFilter) : "all",
+    result: FEED_RESULTS.includes(q.result as GtaFeedResult) ? (q.result as GtaFeedResult) : "any",
+    sinceHours: hours,
+    admins: q.admins === true,
+    limit: typeof q.limit === "number" ? q.limit : 100,
+  })
 }
 
 export async function getGtaTimelineFor(userId: unknown): Promise<GtaTimelineItem[] | null> {

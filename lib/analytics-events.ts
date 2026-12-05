@@ -124,7 +124,7 @@ export const EV = {
   inviteCopy: "team.invite_copy",
   pastCrewView: "team.past_crew_view", // props: { hunt, position }
   // Founder tools
-  adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open" | "review_alert" | "review_open" | "approved" | "rejected", ok?, withReason? }
+  adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open" | "review_alert" | "review_open" | "approved" | "rejected" | "tab_<sub>" | "log_<filter|range|result|per_player|order|admins>", ok?, withReason? }
   // /gta-giveaway promotion on the landings (popup + top-bar chip)
   gtaPopup: "gta.popup", // props: { action: "shown" | "open" | "later" | "close", variant: "soon" | "open" | "continue" | "solved" | "closed" }
   gtaReviewNotice: "gta.review_notice", // site-wide notice of the admins' decision on the explanation; props: { action: "shown" | "open" | "dismiss", status: "approved" | "rejected" }

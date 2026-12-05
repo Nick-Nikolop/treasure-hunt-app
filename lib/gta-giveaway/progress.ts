@@ -636,3 +636,139 @@ export async function getGtaTimeline(userId: string): Promise<GtaTimelineItem[]>
   ]
   return items.sort((a, b) => a.at.localeCompare(b.at))
 }
+
+// ---------------------------------------------------------------- admin activity log (all accounts)
+
+export type GtaFeedFilter = "all" | "checks" | "phrase" | "key" | "progress" | "steps" | "solved" | "reviews" | "visit"
+export type GtaFeedResult = "any" | "correct" | "wrong"
+
+const FEED_KINDS: Record<GtaFeedFilter, GtaEventKind[]> = {
+  all: ["visit", "poster", "lantern", "mark", "key", "phrase", "solved", "reset", "steps", "explanation", "review"],
+  checks: ["key", "phrase"],
+  phrase: ["phrase"],
+  key: ["key"],
+  progress: ["poster", "lantern", "mark"],
+  steps: ["steps"],
+  solved: ["solved"],
+  reviews: ["explanation", "review"],
+  visit: ["visit"],
+}
+
+export interface GtaFeedQuery {
+  filter: GtaFeedFilter
+  result: GtaFeedResult
+  sinceHours: number | null
+  admins: boolean
+  limit: number
+}
+
+export interface GtaFeedItem extends GtaTimelineItem {
+  id: string
+  userId: string
+  name: string
+  email: string
+  instagram: string | null
+  isAdmin: boolean
+  /** On «phrase» lines: the key typed in the same check. */
+  keyInput?: string
+}
+
+/**
+ * Newest-first log of what every account did on the giveaway page. A full check (key + message together) shows as
+ * one «phrase» line carrying the key typed with it; lone key lines (before Dec 4, or key-only filter) stay separate.
+ */
+export async function getGtaFeed(q: GtaFeedQuery): Promise<GtaFeedItem[]> {
+  await ensureGtaStorage()
+  const kinds = FEED_KINDS[q.filter] ?? FEED_KINDS.all
+  const since = q.sinceHours ? new Date(Date.now() - q.sinceHours * 3600_000) : null
+  const pairChecks = kinds.includes("phrase")
+  const limit = Math.max(20, Math.min(1000, Math.floor(q.limit)))
+  const { rows } = await pool.query(
+    `WITH ev AS (
+       SELECT 'e' || e.id AS id, e."userId", e.kind, e.detail->>'input' AS input, e.detail->>'result' AS result,
+              (e.detail->>'mark')::int AS mark, (e.detail->>'count')::int AS count, e.detail->>'key' AS "keyResult",
+              k.input AS "keyInput", e."createdAt"
+       FROM gta_event e
+       LEFT JOIN LATERAL (
+         SELECT ka.input FROM carnival_key_attempt ka
+         WHERE e.kind = 'phrase' AND ka."userId" = e."userId"
+           AND ka."createdAt" BETWEEN e."createdAt" - interval '15 seconds' AND e."createdAt" + interval '15 seconds'
+         ORDER BY abs(extract(epoch FROM ka."createdAt" - e."createdAt")) LIMIT 1
+       ) k ON true
+       WHERE e.kind <> 'key' AND e.kind = ANY($1::text[]) AND ($2::timestamptz IS NULL OR e."createdAt" >= $2)
+       UNION ALL
+       SELECT 'k' || ka.id, ka."userId", 'key', ka.input, ka.result, NULL, NULL, NULL, NULL, ka."createdAt"
+       FROM carnival_key_attempt ka
+       WHERE 'key' = ANY($1::text[]) AND ($2::timestamptz IS NULL OR ka."createdAt" >= $2)
+         AND NOT ($3::boolean AND EXISTS (
+           SELECT 1 FROM gta_event pe WHERE pe."userId" = ka."userId" AND pe.kind = 'phrase'
+             AND pe."createdAt" BETWEEN ka."createdAt" - interval '15 seconds' AND ka."createdAt" + interval '15 seconds'
+         ))
+     )
+     SELECT ev.*, u.name, u.email, u.role, p.instagram
+     FROM ev
+     JOIN "user" u ON u.id = ev."userId"
+     LEFT JOIN gta_progress p ON p."userId" = ev."userId"
+     WHERE ($4::text = 'any'
+            OR ($4::text = 'correct' AND ev.result = 'correct')
+            OR ($4::text = 'wrong' AND ev.result IS NOT NULL AND ev.result NOT IN ('correct', 'approved')))
+       AND ($5::boolean OR u.role IS DISTINCT FROM 'superadmin')
+     ORDER BY ev."createdAt" DESC
+     LIMIT $6`,
+    [kinds, since, pairChecks, q.result, q.admins, limit + 40],
+  )
+  return rows
+    .map((r) => ({
+      id: String(r.id),
+      userId: r.userId,
+      name: r.name,
+      email: r.email,
+      instagram: r.instagram ?? null,
+      isAdmin: r.role === "superadmin" || isBootstrapEmail(r.email),
+      at: new Date(r.createdAt).toISOString(),
+      kind: r.kind as GtaEventKind,
+      input: r.input ?? undefined,
+      result: r.result ?? undefined,
+      mark: r.mark ?? undefined,
+      count: r.count ?? undefined,
+      keyResult: r.keyResult ?? undefined,
+      keyInput: r.keyInput ?? undefined,
+    }))
+    .filter((r) => q.admins || !r.isAdmin)
+    .slice(0, limit)
+}
+
+export interface GtaActivity {
+  checks1h: number
+  checks24h: number
+  checkers24h: number
+  lastCheckAt: string | null
+  lastCheckBy: string | null
+}
+
+/** Answer checks (one per key+message submit) by real players, for the tab's headline numbers. */
+export async function getGtaActivity(): Promise<GtaActivity> {
+  await ensureGtaStorage()
+  const { rows } = await pool.query(
+    `SELECT a."userId", a."createdAt", u.name, u.email, u.role
+     FROM carnival_key_attempt a JOIN "user" u ON u.id = a."userId"
+     WHERE a."createdAt" >= now() - interval '24 hours'
+     ORDER BY a."createdAt" DESC`,
+  )
+  const real = rows.filter((r) => r.role !== "superadmin" && !isBootstrapEmail(r.email))
+  const hourAgo = Date.now() - 3600_000
+  const { rows: last } = await pool.query(
+    `SELECT a."createdAt", u.name, u.email, u.role
+     FROM carnival_key_attempt a JOIN "user" u ON u.id = a."userId"
+     WHERE u.role IS DISTINCT FROM 'superadmin'
+     ORDER BY a."createdAt" DESC LIMIT 20`,
+  )
+  const lastReal = last.find((r) => !isBootstrapEmail(r.email))
+  return {
+    checks1h: real.filter((r) => new Date(r.createdAt).getTime() >= hourAgo).length,
+    checks24h: real.length,
+    checkers24h: new Set(real.map((r) => r.userId)).size,
+    lastCheckAt: lastReal ? new Date(lastReal.createdAt).toISOString() : null,
+    lastCheckBy: lastReal?.name ?? null,
+  }
+}
