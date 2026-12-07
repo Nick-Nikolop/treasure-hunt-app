@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react"
 import useSWR from "swr"
-import { Activity, ChevronDown, Eye, Hourglass, Instagram, Loader2, RotateCcw, Search, Trophy, Users } from "lucide-react"
+import { Activity, ChevronDown, KeyRound, Eye, Hourglass, Instagram, Loader2, RotateCcw, Search, Trophy, Users } from "lucide-react"
 import { adminResetGtaPlayer, getGtaAdminData, type GtaAdminData } from "@/app/admin/gta-actions"
 import { ReviewChip, Submissions } from "./admin-gta-reviews"
 import { ActivityLog } from "./admin-gta-log"
 import { QuotaChips, QuotaPanel } from "./admin-gta-quota"
+import { ChecksOverview } from "./admin-gta-checks"
 import { Pill, PillRow, Timeline, ago, when } from "./admin-gta-shared"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
@@ -463,7 +464,7 @@ function Players({ data, onReset, onChange }: { data: GtaAdminData; onReset: (p:
 
 // ---------------------------------------------------------------- tab
 
-type SubTab = "overview" | "log" | "players" | "reviews"
+type SubTab = "overview" | "log" | "checks" | "players" | "reviews"
 
 export function AdminGtaPanel() {
   const { data, isLoading, mutate } = useSWR("gta-admin", () => getGtaAdminData(), { refreshInterval: 20_000 })
@@ -493,6 +494,12 @@ export function AdminGtaPanel() {
   }
   const TABS: { id: SubTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: "log", label: "Καταγραφή", icon: <Activity className="size-4" aria-hidden="true" /> },
+    {
+      id: "checks",
+      label: "Έλεγχοι",
+      icon: <KeyRound className="size-4" aria-hidden="true" />,
+      badge: data.players.filter((p) => data.quotas?.[p.userId]?.remaining === 0 && !p.isAdmin).length || undefined,
+    },
     { id: "players", label: "Παίκτες", icon: <Users className="size-4" aria-hidden="true" />, badge: data.players.length },
     { id: "reviews", label: "Αιτιολογήσεις", icon: <Hourglass className="size-4" aria-hidden="true" />, badge: pending || undefined },
     { id: "overview", label: "Σύνοψη", icon: <Trophy className="size-4" aria-hidden="true" /> },
@@ -502,7 +509,7 @@ export function AdminGtaPanel() {
     <div className="flex flex-col gap-4">
       <Headline data={data} onOpen={open} />
 
-      <div role="tablist" aria-label="Ενότητες GTA VI" className="grid grid-cols-4 gap-1 rounded-sm border border-border bg-card/40 p-1">
+      <div role="tablist" aria-label="Ενότητες GTA VI" className="grid grid-cols-5 gap-1 rounded-sm border border-border bg-card/40 p-1">
         {TABS.map((t) => {
           const active = tab === t.id
           return (
@@ -535,6 +542,7 @@ export function AdminGtaPanel() {
       </div>
 
       {tab === "log" && <ActivityLog />}
+      {tab === "checks" && <ChecksOverview data={data} onChange={() => mutate()} />}
       {tab === "players" && <Players data={data} onReset={onReset} onChange={() => mutate()} />}
       {tab === "reviews" && <Submissions data={data} onChange={() => mutate()} />}
       {tab === "overview" && (

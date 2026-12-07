@@ -2,7 +2,7 @@
 
 import { getAdminUser } from "@/lib/admin"
 import { logActivity } from "@/lib/activity"
-import { clearKeyAttempts, getKeyQuotas, listPenalties, resetKeyQuota, type PenaltyRow } from "@/lib/carnival-intro/account"
+import { clearKeyAttempts, getCheckUse, getKeyQuotas, listPenalties, resetKeyQuota, type CheckUse, type PenaltyRow } from "@/lib/carnival-intro/account"
 import type { KeyQuota } from "@/lib/carnival-intro/limits"
 import { REVIEW_REASON_MAX } from "@/lib/gta-giveaway/config"
 import {
@@ -43,6 +43,8 @@ export interface GtaAdminData {
   quotas: Record<string, KeyQuota>
   /** Penalty + notice funnel per account (only accounts that ever had one / a reset). */
   penalties: Record<string, PenaltyRow>
+  /** Checks made per account: last hour, today (Athens), ever, last one. */
+  checkUse: Record<string, CheckUse>
 }
 
 export async function getGtaAdminData(): Promise<GtaAdminData | null> {
@@ -61,9 +63,10 @@ export async function getGtaAdminData(): Promise<GtaAdminData | null> {
     }),
   ])
   const ids = players.map((p) => p.userId)
-  const [quotas, penalties] = await Promise.all([
+  const [quotas, penalties, checkUse] = await Promise.all([
     getKeyQuotas(ids).catch(() => new Map<string, KeyQuota>()),
     listPenalties(ids).catch(() => new Map<string, PenaltyRow>()),
+    getCheckUse().catch(() => ({}) as Record<string, CheckUse>),
   ])
   return {
     takenAt: new Date().toISOString(),
@@ -75,6 +78,7 @@ export async function getGtaAdminData(): Promise<GtaAdminData | null> {
     activity,
     quotas: Object.fromEntries(quotas),
     penalties: Object.fromEntries(penalties),
+    checkUse,
   }
 }
 

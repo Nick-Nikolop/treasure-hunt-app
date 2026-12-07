@@ -170,6 +170,26 @@ export async function getKeyQuotas(userIds: string[]): Promise<Map<string, KeyQu
   )
 }
 
+export type CheckUse = { lastHour: number; today: number; total: number; lastAt: string | null }
+
+/** Admin «Έλεγχοι»: how many checks each account made (last hour, Athens day, ever) and when the last one was. */
+export async function getCheckUse(): Promise<Record<string, CheckUse>> {
+  await ensureStorage()
+  const dayStart = new Date(athensDayStart(Date.now()))
+  const { rows } = await pool.query<{ userId: string; lastHour: number; today: number; total: number; lastAt: Date }>(
+    `SELECT "userId",
+            count(*) FILTER (WHERE "createdAt" > now() - interval '1 hour')::int AS "lastHour",
+            count(*) FILTER (WHERE "createdAt" >= $1)::int AS today,
+            count(*)::int AS total,
+            max("createdAt") AS "lastAt"
+     FROM carnival_key_attempt GROUP BY "userId"`,
+    [dayStart],
+  )
+  return Object.fromEntries(
+    rows.map((r) => [r.userId, { lastHour: r.lastHour, today: r.today, total: r.total, lastAt: iso(r.lastAt) }]),
+  )
+}
+
 /** Admin: give the account all its checks back now (history stays, older attempts just stop counting). */
 export async function resetKeyQuota(userId: string, by: string) {
   await ensureStorage()
