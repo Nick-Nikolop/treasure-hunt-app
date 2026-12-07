@@ -21,6 +21,7 @@ export type HitKind =
   | "copy_opened" // a saved / copied / mirrored copy of a page was opened away from the live site
   | "inspect" // saved the page, opened view-source / DevTools, copied a big block
   | "scrape" // many full pages fast from one network, or a script posing as a browser
+  | "brute_key" // checked a key that only cryptanalysis produces (equivalent / combined key); target = category
 
 export type Severity = "info" | "watch" | "high" | "critical"
 

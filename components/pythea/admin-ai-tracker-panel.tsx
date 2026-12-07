@@ -12,6 +12,7 @@ import {
   FileWarning,
   Fingerprint,
   Globe2,
+  Hammer,
   KeyRound,
   Network,
   RefreshCw,
@@ -21,7 +22,8 @@ import {
   UserX,
   X,
 } from "lucide-react"
-import { adminGetAiTracker } from "@/app/admin/ai-tracker-actions"
+import { adminGetAiTracker, adminSetPenalty } from "@/app/admin/ai-tracker-actions"
+import type { PenaltyRow } from "@/lib/carnival-intro/account"
 import { track } from "@/lib/analytics-client"
 import { EV } from "@/lib/analytics-events"
 import { cn } from "@/lib/utils"
@@ -59,9 +61,10 @@ const KIND: Record<HitKind, { label: string; icon: typeof Bot }> = {
   copy_opened: { label: "Άνοιξε αντίγραφο της σελίδας", icon: Copy },
   inspect: { label: "Αποθήκευση / Inspect", icon: Code2 },
   scrape: { label: "Scraping", icon: Radar },
+  brute_key: { label: "Κλειδί από brute force", icon: Hammer },
 }
 
-const KIND_ORDER: HitKind[] = ["decoy_used", "ref_pasted", "copy_opened", "trap", "scrape", "inspect", "probe", "agent_visit", "llms"]
+const KIND_ORDER: HitKind[] = ["brute_key", "decoy_used", "ref_pasted", "copy_opened", "trap", "scrape", "inspect", "probe", "agent_visit", "llms"]
 
 const TARGET: Record<string, string> = {
   answers: "ψεύτικο αρχείο λύσεων",
@@ -85,6 +88,12 @@ const TARGET: Record<string, string> = {
   print_page: "εκτύπωση / PDF",
   fast_crawl: "πολλές σελίδες σε ένα λεπτό",
   spoofed_browser: "script που παριστάνει browser",
+  combined: "το ενιαίο κλειδί μίας Vigenère (π.χ. ΣΝΣΙΣΝΣ)",
+  equivalent: "ισοδύναμο κλειδί που βγάζει το μήνυμα (π.χ. ΜΑΚΡΙΝΗ)",
+  joined: "δύο ισοδύναμα κλειδιά ενωμένα",
+  variant: "παραλλαγή κρυπτανάλυσης (Α=1 ή ανάποδες μετατοπίσεις)",
+  anagram: "αναγραμματισμός ισοδύναμου κλειδιού",
+  suspect: "ύποπτη λέξη μαζί με σωστό μήνυμα (μόνο καταγραφή)",
 }
 
 const AGENT_TYPE: Record<string, string> = {
@@ -253,6 +262,8 @@ export function AdminAiTrackerPanel() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Accounts
               accounts={data.accounts}
+              penalties={data.penalties ?? {}}
+              onPenaltyChange={() => mutate()}
               selected={account}
               now={now}
               onSelect={(a) => {
@@ -339,13 +350,54 @@ function Kpis({ data }: { data: AiTrackerSnapshot }) {
   )
 }
 
+function PenaltyButton({ account, penalty, onChange }: { account: AiTrackerAccount; penalty?: PenaltyRow; onChange: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const active = !!penalty?.active
+  const toggle = async () => {
+    const name = personLabel(account)
+    const ok = window.confirm(
+      active
+        ? `Άρση ποινής για ${name}; Θα έχει ξανά 4 ελέγχους την ώρα.`
+        : `Τιμωρία για ${name}; Από αυτή τη στιγμή θα έχει 3 ελέγχους τη μέρα και θα δει το pop-up με το βίντεο στην επόμενη σελίδα.`,
+    )
+    if (!ok) return
+    setBusy(true)
+    track(EV.adminAiTracker, { action: active ? "unpenalize" : "penalize" })
+    await adminSetPenalty(account.id, !active).catch(() => null)
+    setBusy(false)
+    onChange()
+  }
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={busy}
+      aria-label={active ? `Άρση ποινής για ${personLabel(account)}` : `Τιμωρία για ${personLabel(account)}`}
+      title={active ? `Ποινή ενεργή (${penalty?.source === "admin" ? "από admin" : "αυτόματα"}). Πάτα για άρση.` : "Τιμωρία: 3 ελέγχοι τη μέρα + pop-up"}
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 font-sans text-xs font-bold transition-colors disabled:opacity-50",
+        active
+          ? "border-[var(--ai-critical)] bg-[var(--ai-critical)]/15 text-[var(--ai-critical)] hover:bg-[var(--ai-critical)]/25"
+          : "border-border text-muted-foreground hover:border-[var(--ai-critical)] hover:text-[var(--ai-critical)]",
+      )}
+    >
+      <Hammer className="size-3.5" aria-hidden="true" />
+      {active ? "3/μέρα · Άρση" : "Τιμωρία"}
+    </button>
+  )
+}
+
 function Accounts({
   accounts,
+  penalties,
+  onPenaltyChange,
   selected,
   now,
   onSelect,
 }: {
   accounts: AiTrackerAccount[]
+  penalties: Record<string, PenaltyRow>
+  onPenaltyChange: () => void
   selected: AiTrackerAccount | null
   now: number
   onSelect: (a: AiTrackerAccount | null) => void
@@ -360,12 +412,12 @@ function Accounts({
           {accounts.map((a) => {
             const active = selected?.id === a.id
             return (
-              <li key={a.id}>
+              <li key={a.id} className={cn("flex items-center gap-2 pr-1", active && "bg-brass/10")}>
                 <button
                   type="button"
                   onClick={() => onSelect(active ? null : a)}
                   aria-pressed={active}
-                  className={cn("flex w-full items-center gap-3 px-1 py-2.5 text-left transition-colors hover:bg-muted/40", active && "bg-brass/10")}
+                  className="flex min-w-0 flex-1 items-center gap-3 px-1 py-2.5 text-left transition-colors hover:bg-muted/40"
                 >
                   <span className="size-2.5 shrink-0 rounded-full" style={{ background: SEVERITY[a.worst].color }} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
@@ -379,6 +431,7 @@ function Accounts({
                     <span className="font-sans text-[11px] text-muted-foreground">{ago(a.last, now)}</span>
                   </span>
                 </button>
+                <PenaltyButton account={a} penalty={penalties[a.id]} onChange={onPenaltyChange} />
               </li>
             )
           })}

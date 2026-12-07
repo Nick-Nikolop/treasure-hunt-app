@@ -7,9 +7,13 @@ import { useEffect, useState, useTransition, type FormEvent, type KeyboardEvent 
 import { checkGtaSolution } from "@/app/gta-giveaway/actions"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
+import { mutate as globalMutate } from "swr"
+import { CHECK_NOTICE_KEY } from "@/components/gta-giveaway/check-notice"
 import { AUTH_PROMPT_CHARS, KEY_LIMIT, type KeyQuota } from "@/lib/carnival-intro/limits"
 import { cn } from "@/lib/utils"
 import { buzz } from "./haptics"
+
+const DEFAULT_LIMIT = KEY_LIMIT
 
 export type SolveNotice = "wrong" | "unset" | "cooldown" | null
 
@@ -143,6 +147,7 @@ export function SolveCheck({
         return
       }
       setNotice("wrong")
+      globalMutate(CHECK_NOTICE_KEY)
       buzz("wrong")
       if (!reduce) shake.start({ x: [0, -12, 10, -7, 4, 0], transition: { duration: 0.45 } })
     })
@@ -285,8 +290,14 @@ export function SolveCheck({
           )}
           {shown === "cooldown" && (
             <motion.p key="cooldown" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-[var(--ci-cream)]/75">
-              Έκανες και τους {KEY_LIMIT} ελέγχους αυτής της ώρας.
-              {quota?.nextAt ? ` Επιστρέφουν όλοι στις ${clockTime(quota.nextAt)}.` : " Περίμενε λίγο και δοκίμασε ξανά."}
+              {quota?.daily ? (
+                <>Έκανες και τους {quota.limit} ελέγχους της σημερινής μέρας. Επιστρέφουν τα μεσάνυχτα.</>
+              ) : (
+                <>
+                  Έκανες και τους {quota?.limit ?? KEY_LIMIT} ελέγχους αυτής της ώρας.
+                  {quota?.nextAt ? ` Επιστρέφουν όλοι στις ${clockTime(quota.nextAt)}.` : " Περίμενε λίγο και δοκίμασε ξανά."}
+                </>
+              )}
             </motion.p>
           )}
         </AnimatePresence>
@@ -350,6 +361,7 @@ export function KeyField({
 }
 
 function QuotaMeter({ quota, lockedOut }: { quota: KeyQuota; lockedOut: boolean }) {
+  const KEY_LIMIT = quota.limit ?? DEFAULT_LIMIT
   return (
     <div className="flex flex-col items-center gap-2.5" aria-live="polite">
       <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -358,7 +370,16 @@ function QuotaMeter({ quota, lockedOut }: { quota: KeyQuota; lockedOut: boolean 
         ))}
       </div>
       <p className="text-pretty font-sans text-sm leading-relaxed text-[var(--ci-cream)]/60">
-        {lockedOut ? (
+        {quota.daily ? (
+          lockedOut ? (
+            <>Έκανες και τους {KEY_LIMIT} ελέγχους της σημερινής μέρας. Επιστρέφουν τα μεσάνυχτα.</>
+          ) : (
+            <>
+              Σου μένουν <strong className="font-bold text-[var(--ci-cream)]">{quota.remaining}</strong> από {KEY_LIMIT} ελέγχους για σήμερα. Τα
+              μεσάνυχτα επιστρέφουν και οι {KEY_LIMIT}.
+            </>
+          )
+        ) : lockedOut ? (
           <>
             Έκανες και τους {KEY_LIMIT} ελέγχους.
             {quota.nextAt && (

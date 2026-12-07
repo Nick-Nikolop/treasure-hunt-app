@@ -25,6 +25,7 @@ const KIND_TEXT: Record<HitKind, string> = {
   copy_opened: "άνοιξε αντίγραφο της σελίδας εκτός site",
   inspect: "αποθήκευση σελίδας / Inspect",
   scrape: "scraping του site",
+  brute_key: "έλεγξε κλειδί από brute force",
 }
 
 const SEV: Record<Severity, { label: string; color: string }> = {

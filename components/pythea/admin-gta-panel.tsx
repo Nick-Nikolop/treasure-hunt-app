@@ -6,6 +6,7 @@ import { Activity, ChevronDown, Eye, Hourglass, Instagram, Loader2, RotateCcw, S
 import { adminResetGtaPlayer, getGtaAdminData, type GtaAdminData } from "@/app/admin/gta-actions"
 import { ReviewChip, Submissions } from "./admin-gta-reviews"
 import { ActivityLog } from "./admin-gta-log"
+import { QuotaChips, QuotaPanel } from "./admin-gta-quota"
 import { Pill, PillRow, Timeline, ago, when } from "./admin-gta-shared"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
@@ -304,12 +305,16 @@ const SORTS: { id: PlayerSort; label: string }[] = [
 
 const lastMove = (p: GtaPlayerRow) => p.lastSeenAt || p.firstSeenAt || ""
 
-function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayerRow) => void }) {
+function Players({ data, onReset, onChange }: { data: GtaAdminData; onReset: (p: GtaPlayerRow) => void; onChange: () => void }) {
   const [open, setOpen] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [group, setGroup] = useState<StageGroup>("all")
   const [sort, setSort] = useState<PlayerSort>("recent")
   const [admins, setAdmins] = useState(true)
+  const [penalizedOnly, setPenalizedOnly] = useState(false)
+  const penalties = data.penalties ?? {}
+  const quotas = data.quotas ?? {}
+  const penalizedCount = data.players.filter((p) => penalties[p.userId]?.active).length
 
   const counts = useMemo(() => {
     const c: Record<StageGroup, number> = { all: 0, solved: 0, checking: 0, steps: 0, marks: 0, visit: 0 }
@@ -326,13 +331,14 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
     const list = data.players.filter(
       (p) =>
         (admins || !p.isAdmin) &&
+        (!penalizedOnly || !!penalties[p.userId]?.active) &&
         (group === "all" || stage(p).group === group) &&
         (!q || [p.name, p.email, p.instagram ?? ""].some((v) => v.toLowerCase().includes(q))),
     )
     if (sort === "recent") return [...list].sort((a, b) => lastMove(b).localeCompare(lastMove(a)))
     if (sort === "tries") return [...list].sort((a, b) => b.keyTries + b.phraseTries - (a.keyTries + a.phraseTries))
     return list
-  }, [data.players, query, group, sort, admins])
+  }, [data.players, query, group, sort, admins, penalizedOnly, penalties])
 
   return (
     <Card title={`ΠΑΙΚΤΕΣ ΜΕ ΛΟΓΑΡΙΑΣΜΟ (${data.players.length})`}>
@@ -363,6 +369,9 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
           ))}
           <Pill active={admins} onClick={() => setAdmins((v) => !v)}>
             Με admins
+          </Pill>
+          <Pill active={penalizedOnly} count={penalizedCount} onClick={() => setPenalizedOnly((v) => !v)}>
+            Με ποινή
           </Pill>
         </PillRow>
 
@@ -401,6 +410,7 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
                         <span>
                           {p.keyTries} {p.keyTries === 1 ? "έλεγχος" : "έλεγχοι"}
                         </span>
+                        <QuotaChips quota={quotas[p.userId]} penalty={penalties[p.userId]} />
                         {(p.solvedAt || lastMove(p)) && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -428,6 +438,7 @@ function Players({ data, onReset }: { data: GtaAdminData; onReset: (p: GtaPlayer
                           </div>
                         ))}
                       </dl>
+                      <QuotaPanel player={p} quota={quotas[p.userId]} penalty={penalties[p.userId]} onChange={onChange} />
                       <Timeline userId={p.userId} />
                       <div className="flex justify-end border-t border-border py-2">
                         <button
@@ -524,7 +535,7 @@ export function AdminGtaPanel() {
       </div>
 
       {tab === "log" && <ActivityLog />}
-      {tab === "players" && <Players data={data} onReset={onReset} />}
+      {tab === "players" && <Players data={data} onReset={onReset} onChange={() => mutate()} />}
       {tab === "reviews" && <Submissions data={data} onChange={() => mutate()} />}
       {tab === "overview" && (
         <div className="flex flex-col gap-4">
@@ -546,7 +557,7 @@ export function AdminGtaPanel() {
       )}
 
       <p className="font-sans text-[11px] leading-relaxed text-muted-foreground">
-        Ανανεώνεται κάθε 20 δευτερόλεπτα · τελευταία {when(data.takenAt)}. Από τις 4 Δεκεμβρίου κλειδί και μήνυμα ελέγχονται μαζί (4 έλεγχοι την ώρα).
+        Ανανεώνεται κάθε 20 δευτερόλεπτα · τελευταία {when(data.takenAt)}. Από τις 4 Δεκεμβρίου κλειδί και μήνυμα ελέγχονται μαζί (4 έλεγχοι την ώρα, 3 τη μέρα για όσους έχουν ποινή).
       </p>
     </div>
   )

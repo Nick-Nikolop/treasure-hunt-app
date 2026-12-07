@@ -3,7 +3,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { pool } from "@/lib/db"
 import { verifySolution, type KeyVerdict } from "./key"
-import { KEY_LIMIT, KEY_WINDOW_MS, NOTES_LIMIT, type KeyQuota } from "./limits"
+import { KEY_LIMIT, KEY_WINDOW_MS, NOTES_LIMIT, PENALTY_KEY_LIMIT, type KeyQuota } from "./limits"
 
 // Created at runtime so production (its own database) gets the tables on first use.
 const STATEMENTS = [
@@ -20,6 +20,26 @@ const STATEMENTS = [
     "notes" text NOT NULL DEFAULT '',
     "updatedAt" timestamptz NOT NULL DEFAULT now()
   )`,
+  // Per-account GTA admin state: the brute-force penalty («active» = 3 checks per Athens day), the notice
+  // funnel (shown / video / ack) and an admin check reset (attempts before «quotaResetAt» stop counting).
+  `CREATE TABLE IF NOT EXISTS "gta_penalty" (
+    "userId" text PRIMARY KEY,
+    "active" boolean NOT NULL DEFAULT false,
+    "source" text,
+    "category" text,
+    "count" integer NOT NULL DEFAULT 0,
+    "penalizedAt" timestamptz,
+    "penalizedBy" text,
+    "noticeAt" timestamptz,
+    "seenAt" timestamptz,
+    "updatedAt" timestamptz NOT NULL DEFAULT now()
+  )`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "shownAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "videoStartAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "videoEndAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "liftedAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "quotaResetAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "quotaResetBy" text`,
 ]
 
 let ready: Promise<void> | null = null
@@ -40,19 +60,51 @@ export async function currentUserId(): Promise<string | null> {
 
 type Queryable = Pick<typeof pool, "query">
 
-async function quotaFor(db: Queryable, userId: string): Promise<KeyQuota> {
-  // A day of history is plenty: any gap of an hour or more always starts a fresh window.
-  const { rows } = await db.query<{ createdAt: Date }>(
-    `SELECT "createdAt" FROM carnival_key_attempt
-     WHERE "userId" = $1 AND "createdAt" > now() - interval '1 day'
-     ORDER BY "createdAt" ASC`,
-    [userId],
-  )
+const ATHENS_PARTS = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Athens",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+})
+
+/** Start of the Athens calendar day that contains `at` (handles summer/winter time). */
+function athensWall(at: number) {
+  const p = Object.fromEntries(ATHENS_PARTS.formatToParts(new Date(at)).map((x) => [x.type, x.value]))
+  const offset = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(at / 1000) * 1000
+  return { midnight: Date.UTC(+p.year, +p.month - 1, +p.day), offset }
+}
+
+export function athensDayStart(at: number): number {
+  const { midnight, offset } = athensWall(at)
+  // On clock-change days the offset at midnight differs from the offset now.
+  return midnight - athensWall(midnight - offset).offset
+}
+
+const nextAthensDay = (at: number) => athensDayStart(athensDayStart(at) + 36 * 60 * 60 * 1000)
+
+type QuotaState = { active: boolean; resetAt: number | null }
+
+/** Pure: attempts (ms, ascending, last day) + penalty state → what the player has left. */
+export function computeQuota(attempts: number[], state: QuotaState, now = Date.now()): KeyQuota {
+  const counted = state.resetAt === null ? attempts : attempts.filter((t) => t > state.resetAt!)
+  if (state.active) {
+    const dayStart = athensDayStart(now)
+    const used = counted.filter((t) => t >= dayStart).length
+    return {
+      remaining: Math.max(0, PENALTY_KEY_LIMIT - used),
+      nextAt: used ? new Date(nextAthensDay(now)).toISOString() : null,
+      limit: PENALTY_KEY_LIMIT,
+      daily: true,
+    }
+  }
   // Fixed window from the first check: first at 13:35 → all checks come back together at 14:35.
   let start: number | null = null
   let used = 0
-  for (const r of rows) {
-    const t = new Date(r.createdAt).getTime()
+  for (const t of counted) {
     if (start === null || t >= start + KEY_WINDOW_MS) {
       start = t
       used = 1
@@ -60,8 +112,181 @@ async function quotaFor(db: Queryable, userId: string): Promise<KeyQuota> {
       used += 1
     }
   }
-  if (start === null || Date.now() >= start + KEY_WINDOW_MS) return { remaining: KEY_LIMIT, nextAt: null }
-  return { remaining: Math.max(0, KEY_LIMIT - used), nextAt: new Date(start + KEY_WINDOW_MS).toISOString() }
+  if (start === null || now >= start + KEY_WINDOW_MS) return { remaining: KEY_LIMIT, nextAt: null, limit: KEY_LIMIT }
+  return { remaining: Math.max(0, KEY_LIMIT - used), nextAt: new Date(start + KEY_WINDOW_MS).toISOString(), limit: KEY_LIMIT }
+}
+
+async function quotaFor(db: Queryable, userId: string): Promise<KeyQuota> {
+  const state = await db.query<{ active: boolean; quotaResetAt: Date | null }>(
+    `SELECT active, "quotaResetAt" FROM gta_penalty WHERE "userId" = $1`,
+    [userId],
+  )
+  // A day of history is plenty: the hourly window and the Athens calendar day both fit inside it.
+  const { rows } = await db.query<{ createdAt: Date }>(
+    `SELECT "createdAt" FROM carnival_key_attempt
+     WHERE "userId" = $1 AND "createdAt" > now() - interval '26 hours'
+     ORDER BY "createdAt" ASC`,
+    [userId],
+  )
+  const s = state.rows[0]
+  return computeQuota(
+    rows.map((r) => new Date(r.createdAt).getTime()),
+    { active: !!s?.active, resetAt: s?.quotaResetAt ? new Date(s.quotaResetAt).getTime() : null },
+  )
+}
+
+/** Admin GTA tab: every account's checks left right now and when they come back. */
+export async function getKeyQuotas(userIds: string[]): Promise<Map<string, KeyQuota>> {
+  await ensureStorage()
+  if (!userIds.length) return new Map()
+  const [states, attempts] = await Promise.all([
+    pool.query<{ userId: string; active: boolean; quotaResetAt: Date | null }>(
+      `SELECT "userId", active, "quotaResetAt" FROM gta_penalty WHERE "userId" = ANY($1)`,
+      [userIds],
+    ),
+    pool.query<{ userId: string; createdAt: Date }>(
+      `SELECT "userId", "createdAt" FROM carnival_key_attempt
+       WHERE "userId" = ANY($1) AND "createdAt" > now() - interval '26 hours'
+       ORDER BY "createdAt" ASC`,
+      [userIds],
+    ),
+  ])
+  const byUser = new Map<string, number[]>()
+  for (const r of attempts.rows) {
+    const list = byUser.get(r.userId) ?? []
+    list.push(new Date(r.createdAt).getTime())
+    byUser.set(r.userId, list)
+  }
+  const stateOf = new Map(states.rows.map((r) => [r.userId, r]))
+  const now = Date.now()
+  return new Map(
+    userIds.map((id) => {
+      const s = stateOf.get(id)
+      return [
+        id,
+        computeQuota(byUser.get(id) ?? [], { active: !!s?.active, resetAt: s?.quotaResetAt ? new Date(s.quotaResetAt).getTime() : null }, now),
+      ]
+    }),
+  )
+}
+
+/** Admin: give the account all its checks back now (history stays, older attempts just stop counting). */
+export async function resetKeyQuota(userId: string, by: string) {
+  await ensureStorage()
+  await pool.query(
+    `INSERT INTO gta_penalty ("userId", "quotaResetAt", "quotaResetBy", "updatedAt") VALUES ($1, now(), $2, now())
+     ON CONFLICT ("userId") DO UPDATE SET "quotaResetAt" = now(), "quotaResetBy" = $2, "updatedAt" = now()`,
+    [userId, by],
+  )
+}
+
+export type NoticeStage = "shown" | "video_start" | "video_end" | "ack"
+
+/** The player's own browser reports how far they got with the notice (latest time per stage). */
+export async function recordNoticeStage(userId: string, stage: NoticeStage) {
+  await ensureStorage()
+  const column = { shown: "shownAt", video_start: "videoStartAt", video_end: "videoEndAt", ack: "seenAt" }[stage]
+  await pool.query(`UPDATE gta_penalty SET "${column}" = now() WHERE "userId" = $1`, [userId])
+}
+
+export type PenaltyNotice = { show: boolean; penalized: boolean; limit: number }
+
+/**
+ * The brute-force notice. `penalize` = from this moment 3 checks per Athens calendar day (the popup is not needed
+ * for it to apply; repeats only show the notice again). `by` = the admin who pressed «Τιμωρία», null when automatic.
+ * Each new notice clears the previous shown / video / ack times, so the admin sees the latest one.
+ */
+export async function flagBruteForce(userId: string, opts: { penalize: boolean; category: string; by?: string | null }) {
+  await ensureStorage()
+  await pool.query(
+    `INSERT INTO gta_penalty ("userId", active, source, category, count, "penalizedAt", "penalizedBy", "noticeAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, 1, CASE WHEN $2 THEN now() END, $5, now(), now())
+     ON CONFLICT ("userId") DO UPDATE SET
+       active = gta_penalty.active OR EXCLUDED.active,
+       source = CASE WHEN EXCLUDED.active AND NOT gta_penalty.active THEN EXCLUDED.source ELSE gta_penalty.source END,
+       category = EXCLUDED.category,
+       count = gta_penalty.count + 1,
+       "penalizedAt" = CASE WHEN EXCLUDED.active AND NOT gta_penalty.active THEN now() ELSE gta_penalty."penalizedAt" END,
+       "penalizedBy" = CASE WHEN EXCLUDED.active AND NOT gta_penalty.active THEN EXCLUDED."penalizedBy" ELSE gta_penalty."penalizedBy" END,
+       "noticeAt" = now(),
+       "shownAt" = NULL,
+       "videoStartAt" = NULL,
+       "videoEndAt" = NULL,
+       "seenAt" = NULL,
+       "updatedAt" = now()`,
+    [userId, opts.penalize, opts.by ? "admin" : "auto", opts.category.slice(0, 40), opts.by ?? null],
+  )
+}
+
+export async function liftPenalty(userId: string) {
+  await ensureStorage()
+  await pool.query(`UPDATE gta_penalty SET active = false, "liftedAt" = now(), "updatedAt" = now() WHERE "userId" = $1 AND active`, [userId])
+}
+
+export async function getPenaltyNotice(userId: string): Promise<PenaltyNotice> {
+  await ensureStorage()
+  const { rows } = await pool.query<{ active: boolean; pending: boolean }>(
+    `SELECT active, ("noticeAt" IS NOT NULL AND ("seenAt" IS NULL OR "seenAt" < "noticeAt")) AS pending
+     FROM gta_penalty WHERE "userId" = $1`,
+    [userId],
+  )
+  const r = rows[0]
+  return { show: !!r?.pending, penalized: !!r?.active, limit: r?.active ? PENALTY_KEY_LIMIT : KEY_LIMIT }
+}
+
+export async function markPenaltyNoticeSeen(userId: string) {
+  await ensureStorage()
+  await pool.query(`UPDATE gta_penalty SET "seenAt" = now() WHERE "userId" = $1`, [userId])
+}
+
+export type PenaltyRow = {
+  userId: string
+  active: boolean
+  source: string | null
+  category: string | null
+  count: number
+  penalizedAt: string | null
+  liftedAt: string | null
+  noticeAt: string | null
+  shownAt: string | null
+  videoStartAt: string | null
+  videoEndAt: string | null
+  ackAt: string | null
+  quotaResetAt: string | null
+}
+
+const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
+
+/** For the admin tabs: penalty, notice funnel and last check reset per account. */
+export async function listPenalties(userIds: string[] | "all"): Promise<Map<string, PenaltyRow>> {
+  await ensureStorage()
+  if (userIds !== "all" && !userIds.length) return new Map()
+  const { rows } = await pool.query(
+    `SELECT "userId", active, source, category, count, "penalizedAt", "liftedAt", "noticeAt", "shownAt",
+            "videoStartAt", "videoEndAt", "seenAt", "quotaResetAt"
+     FROM gta_penalty ${userIds === "all" ? "" : `WHERE "userId" = ANY($1)`}`,
+    userIds === "all" ? [] : [userIds],
+  )
+  return new Map(
+    rows.map((r) => [
+      r.userId as string,
+      {
+        userId: r.userId,
+        active: !!r.active,
+        source: r.source ?? null,
+        category: r.category ?? null,
+        count: Number(r.count ?? 0),
+        penalizedAt: iso(r.penalizedAt),
+        liftedAt: iso(r.liftedAt),
+        noticeAt: iso(r.noticeAt),
+        shownAt: iso(r.shownAt),
+        videoStartAt: iso(r.videoStartAt),
+        videoEndAt: iso(r.videoEndAt),
+        ackAt: iso(r.seenAt),
+        quotaResetAt: iso(r.quotaResetAt),
+      },
+    ]),
+  )
 }
 
 export async function getKeyQuota(userId: string): Promise<KeyQuota> {

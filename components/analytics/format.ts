@@ -421,6 +421,19 @@ export function describeEvent(e: EventLike): { text: string; detail: string | nu
         detail: typeof p.length === "number" ? `${p.length} characters` : str(p.reason) ?? null,
         tone: p.action === "submit" ? "key" : "quiet",
       }
+    case "gta.check_notice":
+      return {
+        text:
+          p.action === "ack"
+            ? "Pressed «Oops, ΟΚ καταλαβαίνω» on the brute-force notice"
+            : p.action === "video_start"
+              ? "Brute-force notice: video started"
+              : p.action === "video_end"
+                ? "Brute-force notice: watched the video to the end"
+                : "Saw the brute-force notice (video popup)",
+        detail: p.penalized ? "penalised: 3 checks per day" : null,
+        tone: "quiet",
+      }
     case "gta.review_notice":
       return {
         text:

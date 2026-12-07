@@ -2,9 +2,21 @@
 
 import { headers } from "next/headers"
 import { after } from "next/server"
-import { checkDecoyInText, checkDecoyUse, checkPastedRefs } from "@/lib/ai-tracker/store"
+import { checkDecoyInText, checkDecoyUse, checkPastedRefs, recordAiHit } from "@/lib/ai-tracker/store"
 import { getAdminUser } from "@/lib/admin"
-import { attemptSolve, clearKeyAttempts, currentUserId, getKeyQuota, saveNotes } from "@/lib/carnival-intro/account"
+import {
+  attemptSolve,
+  clearKeyAttempts,
+  currentUserId,
+  flagBruteForce,
+  getKeyQuota,
+  getPenaltyNotice,
+  recordNoticeStage,
+  saveNotes,
+  type NoticeStage,
+  type PenaltyNotice,
+} from "@/lib/carnival-intro/account"
+import { detectBruteKey } from "@/lib/gta-giveaway/brute"
 import { solvedPhrase } from "@/lib/carnival-intro/key"
 import { type KeyQuota, NOTES_LIMIT } from "@/lib/carnival-intro/limits"
 import { EXPLANATION_MAX, EXPLANATION_MIN, GTA_STEPS, INSTAGRAM_HANDLE } from "@/lib/gta-giveaway/config"
@@ -60,7 +72,22 @@ export async function checkGtaSolution(key: unknown, phrase: unknown): Promise<S
   } catch (err) {
     console.error("[gta] solve record failed:", (err as Error)?.message)
   }
-  if (!solved) return { verdict: "wrong", quota: result.quota }
+  if (!solved) {
+    // Keys that only cryptanalysis produces: the player gets the plain «wrong» here and the notice from its own call.
+    const brute = k.trim() ? detectBruteKey(k, !!result.phraseOk) : null
+    if (!brute) return { verdict: "wrong", quota: result.quota }
+    const severity = brute.level === "high" ? "high" : brute.level === "medium" ? "watch" : "info"
+    after(() => recordAiHit({ kind: "brute_key", severity, target: brute.category, path: "/gta-giveaway", headers: reqHeaders, userId }))
+    if (brute.level === "low") return { verdict: "wrong", quota: result.quota }
+    try {
+      const admin = await getAdminUser()
+      await flagBruteForce(userId, { penalize: !admin, category: brute.category })
+      return { verdict: "wrong", quota: await getKeyQuota(userId) }
+    } catch (err) {
+      console.error("[gta] brute flag failed:", (err as Error)?.message)
+      return { verdict: "wrong", quota: result.quota }
+    }
+  }
   return { verdict: "correct", quota: result.quota, phrase: solvedPhrase(), solvedAt: solvedAt ?? new Date().toISOString() }
 }
 
@@ -107,6 +134,23 @@ export async function ackMyGtaReview(): Promise<void> {
   const userId = await currentUserId()
   if (!userId) return
   await markGtaReviewSeen(userId).catch(() => {})
+}
+
+/** Site-wide: should the signed-in player see the brute-force notice now. Says nothing about how it was decided. */
+export async function getMyCheckNotice(): Promise<PenaltyNotice | null> {
+  const userId = await currentUserId()
+  if (!userId) return null
+  return getPenaltyNotice(userId).catch(() => null)
+}
+
+const NOTICE_STAGES: NoticeStage[] = ["shown", "video_start", "video_end", "ack"]
+
+/** How far the player got with the notice: popup shown, video started, video watched to the end, «OK» pressed. */
+export async function trackMyCheckNotice(stage: unknown): Promise<void> {
+  if (!NOTICE_STAGES.includes(stage as NoticeStage)) return
+  const userId = await currentUserId()
+  if (!userId) return
+  await recordNoticeStage(userId, stage as NoticeStage).catch(() => {})
 }
 
 /** «Ξεκίνα από την αρχή» exists only for superadmins (testing): clears their tries and giveaway progress. */

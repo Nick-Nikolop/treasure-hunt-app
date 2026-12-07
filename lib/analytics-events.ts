@@ -127,6 +127,7 @@ export const EV = {
   adminGta: "admin.gta", // admin «GTA VI» tab + winner alert. props: { action: "timeline" | "reset" | "winner_alert" | "winner_open" | "review_alert" | "review_open" | "approved" | "rejected" | "tab_<sub>" | "log_<filter|range|result|per_player|order|admins>", ok?, withReason? }
   // /gta-giveaway promotion on the landings (popup + top-bar chip)
   gtaPopup: "gta.popup", // props: { action: "shown" | "open" | "later" | "close", variant: "soon" | "open" | "continue" | "solved" | "closed" }
+  gtaCheckNotice: "gta.check_notice", // brute-force notice after a check (video popup); props: { action: "shown" | "video_start" | "video_end" | "ack", penalized: boolean }
   gtaReviewNotice: "gta.review_notice", // site-wide notice of the admins' decision on the explanation; props: { action: "shown" | "open" | "dismiss", status: "approved" | "rejected" }
   gtaChip: "gta.chip", // top-bar «GTA VI Giveaway» chip. props: { solved, where: "topbar" | "nav" | "menu" }
   adminTraffic: "admin.traffic", // admin «Επισκεψιμότητα» tab. props: { action: "range" | "refresh" | "page_open" | "pages_sort" | "pages_device" | "pages_group" | "pages_attention" | "pages_active_only" | "pages_search" | "pages_reset" | "pages_csv", days?, device?, path?, by?, group? } (never the typed search text)

@@ -25,6 +25,7 @@ import { MaintenanceScreen } from '@/components/pythea/maintenance-screen'
 import { ViewAsBanner } from '@/components/landing6/view-as-banner'
 import { GtaWinnerAlert } from '@/components/gta-giveaway/winner-alert'
 import { GtaReviewNotice } from '@/components/gta-giveaway/review-notice'
+import { GtaCheckNotice } from '@/components/gta-giveaway/check-notice'
 import { getViewAsState, VIEW_AS_COOKIE } from '@/lib/view-as'
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, type Locale } from '@/lib/i18n'
 import { SITE, TEASER, SITE_URL, KEYWORDS, BRAND, BRAND_NAME_EN, VERIFICATION } from '@/lib/seo'
@@ -250,6 +251,8 @@ export default async function RootLayout({
             <GtaWinnerAlert />
             {/* Signed-in players: the admins' decision on their GTA VI explanation, shown once. */}
             <GtaReviewNotice />
+            {/* Signed-in players who checked a cryptanalysis key: video popup (+ penalty), decided on the server. */}
+            <GtaCheckNotice />
             {/* Founder only (nick_nikol@hotmail.gr): new suspicious AI Tracker hits. Other admins never poll. */}
             <AiTrackerFounderAlert />
             {viewAs && <ViewAsBanner name={viewAs.name} email={viewAs.email} />}

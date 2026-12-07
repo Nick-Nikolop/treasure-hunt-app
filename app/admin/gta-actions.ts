@@ -1,7 +1,9 @@
 "use server"
 
 import { getAdminUser } from "@/lib/admin"
-import { clearKeyAttempts } from "@/lib/carnival-intro/account"
+import { logActivity } from "@/lib/activity"
+import { clearKeyAttempts, getKeyQuotas, listPenalties, resetKeyQuota, type PenaltyRow } from "@/lib/carnival-intro/account"
+import type { KeyQuota } from "@/lib/carnival-intro/limits"
 import { REVIEW_REASON_MAX } from "@/lib/gta-giveaway/config"
 import {
   funnelOf,
@@ -37,6 +39,10 @@ export interface GtaAdminData {
   players: GtaPlayerRow[]
   submissions: GtaSubmission[]
   activity: GtaActivity | null
+  /** Checks left right now per account (penalised = per Athens day). */
+  quotas: Record<string, KeyQuota>
+  /** Penalty + notice funnel per account (only accounts that ever had one / a reset). */
+  penalties: Record<string, PenaltyRow>
 }
 
 export async function getGtaAdminData(): Promise<GtaAdminData | null> {
@@ -54,7 +60,22 @@ export async function getGtaAdminData(): Promise<GtaAdminData | null> {
       return null
     }),
   ])
-  return { takenAt: new Date().toISOString(), ...solved, funnel: funnelOf(players), anonymous, players, submissions, activity }
+  const ids = players.map((p) => p.userId)
+  const [quotas, penalties] = await Promise.all([
+    getKeyQuotas(ids).catch(() => new Map<string, KeyQuota>()),
+    listPenalties(ids).catch(() => new Map<string, PenaltyRow>()),
+  ])
+  return {
+    takenAt: new Date().toISOString(),
+    ...solved,
+    funnel: funnelOf(players),
+    anonymous,
+    players,
+    submissions,
+    activity,
+    quotas: Object.fromEntries(quotas),
+    penalties: Object.fromEntries(penalties),
+  }
 }
 
 const FEED_FILTERS: GtaFeedFilter[] = ["all", "checks", "phrase", "key", "progress", "steps", "solved", "reviews", "visit"]
@@ -98,6 +119,22 @@ export async function adminReviewGta(userId: unknown, decision: unknown, reason:
   if (decision !== "approved" && decision !== "rejected") return false
   const note = typeof reason === "string" ? reason.trim().slice(0, REVIEW_REASON_MAX) : ""
   return reviewGtaExplanation(userId, decision, note || null, admin.id)
+}
+
+/** «Επαναφορά ελέγχων»: all checks back now (penalised or not). Attempts stay in the history. */
+export async function adminResetGtaQuota(userId: unknown): Promise<boolean> {
+  const admin = await getAdminUser()
+  if (!admin || typeof userId !== "string" || !userId || userId.length > 80) return false
+  await resetKeyQuota(userId, admin.id)
+  await logActivity({
+    category: "admin",
+    action: "gta_quota_reset",
+    actorId: admin.id,
+    actorName: admin.name ?? null,
+    targetUserId: userId,
+    summary: "GTA giveaway: checks reset by an admin",
+  }).catch(() => {})
+  return true
 }
 
 export async function adminResetGtaPlayer(userId: unknown): Promise<boolean> {

@@ -3,6 +3,8 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { Eye, RotateCcw, X } from "lucide-react"
 import { useState } from "react"
+import { createPortal } from "react-dom"
+import { CheckNoticeDialog } from "@/components/gta-giveaway/check-notice"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import { EASE } from "./palette"
@@ -21,6 +23,7 @@ export type AdminView =
   | "wrong"
   | "cooldown"
   | "unset"
+  | "brute"
   | "popup-soon"
   | "popup-open"
   | "popup-continue"
@@ -42,6 +45,7 @@ const GROUPS: { title: string; items: { view: AdminView; label: string }[] }[] =
       { view: "wrong", label: "Λάθος" },
       { view: "cooldown", label: "Τέλος ελέγχων ώρας" },
       { view: "unset", label: "Μη διαθέσιμος έλεγχος" },
+      { view: "brute", label: "Κλειδί από brute force (βίντεο + ποινή)" },
     ],
   },
   {
@@ -69,15 +73,18 @@ const GROUPS: { title: string; items: { view: AdminView; label: string }[] }[] =
 /** Superadmins only: opens every popup and every possible answer of the giveaway without touching real progress. */
 export function AdminPreview({ onView, onReset }: { onView: (view: AdminView) => void; onReset: () => void }) {
   const [open, setOpen] = useState(false)
+  const [brute, setBrute] = useState(false)
 
   const pick = (view: AdminView) => {
     track(EV.carnivalAdminPreview, { view })
     setOpen(false)
+    if (view === "brute") return setBrute(true)
     onView(view)
   }
 
   return (
     <div className="fixed bottom-24 left-3 z-[85] flex flex-col items-start gap-2 lg:bottom-4 lg:left-4">
+      {brute && createPortal(<CheckNoticeDialog penalized onAck={() => setBrute(false)} />, document.body)}
       <AnimatePresence>
         {open && (
           <motion.div
