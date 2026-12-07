@@ -8,7 +8,7 @@ import {
   attemptSolve,
   clearKeyAttempts,
   currentUserId,
-  flagBruteForce,
+  markSuspectKey,
   getKeyQuota,
   getPenaltyNotice,
   recordNoticeStage,
@@ -73,20 +73,18 @@ export async function checkGtaSolution(key: unknown, phrase: unknown): Promise<S
     console.error("[gta] solve record failed:", (err as Error)?.message)
   }
   if (!solved) {
-    // Keys that only cryptanalysis produces: the player gets the plain «wrong» here and the notice from its own call.
+    // Keys that only cryptanalysis produces: the player just sees «wrong»; the admins get an alert and decide themselves.
     const brute = k.trim() ? detectBruteKey(k, !!result.phraseOk) : null
     if (!brute) return { verdict: "wrong", quota: result.quota }
     const severity = brute.level === "high" ? "high" : brute.level === "medium" ? "watch" : "info"
     after(() => recordAiHit({ kind: "brute_key", severity, target: brute.category, path: "/gta-giveaway", headers: reqHeaders, userId }))
     if (brute.level === "low") return { verdict: "wrong", quota: result.quota }
     try {
-      const admin = await getAdminUser()
-      await flagBruteForce(userId, { penalize: !admin, category: brute.category })
-      return { verdict: "wrong", quota: await getKeyQuota(userId) }
+      await markSuspectKey(userId, brute.category, k.trim())
     } catch (err) {
-      console.error("[gta] brute flag failed:", (err as Error)?.message)
-      return { verdict: "wrong", quota: result.quota }
+      console.error("[gta] suspect mark failed:", (err as Error)?.message)
     }
+    return { verdict: "wrong", quota: result.quota }
   }
   return { verdict: "correct", quota: result.quota, phrase: solvedPhrase(), solvedAt: solvedAt ?? new Date().toISOString() }
 }

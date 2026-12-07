@@ -40,6 +40,20 @@ const STATEMENTS = [
   `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "liftedAt" timestamptz`,
   `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "quotaResetAt" timestamptz`,
   `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "quotaResetBy" text`,
+  // Suspect keys (cryptanalysis) only alert the admins now, never penalise by themselves.
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "suspectAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "suspectCount" integer NOT NULL DEFAULT 0`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "suspectCategory" text`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "suspectSeenAt" timestamptz`,
+  `ALTER TABLE "gta_penalty" ADD COLUMN IF NOT EXISTS "suspectKeys" jsonb NOT NULL DEFAULT '[]'::jsonb`,
+  // Penalties the system put on by itself (before Dec 7 2026) become suspects for the admins to decide on.
+  `UPDATE gta_penalty SET active = false, "liftedAt" = now(), "seenAt" = now(),
+     "suspectAt" = coalesce("suspectAt", "penalizedAt", "noticeAt"), "suspectCount" = greatest("suspectCount", "count"),
+     "suspectCategory" = coalesce("suspectCategory", category), "updatedAt" = now()
+   WHERE active AND source = 'auto' AND "penalizedBy" IS NULL`,
+  `UPDATE gta_penalty SET "seenAt" = now(), "suspectAt" = coalesce("suspectAt", "noticeAt"),
+     "suspectCount" = greatest("suspectCount", "count"), "suspectCategory" = coalesce("suspectCategory", category)
+   WHERE NOT active AND "penalizedBy" IS NULL AND "noticeAt" IS NOT NULL AND ("seenAt" IS NULL OR "seenAt" < "noticeAt")`,
 ]
 
 let ready: Promise<void> | null = null
@@ -238,6 +252,89 @@ export async function flagBruteForce(userId: string, opts: { penalize: boolean; 
   )
 }
 
+/** A key only cryptanalysis produces: note it for the admins (badge + list). No penalty, no popup for the player. */
+export async function markSuspectKey(userId: string, category: string, key: string) {
+  await ensureStorage()
+  const entry = JSON.stringify([{ key: key.slice(0, 60), category: category.slice(0, 40), at: new Date().toISOString() }])
+  // Newest first, last 20 kept: admins see exactly what was submitted.
+  await pool.query(
+    `INSERT INTO gta_penalty ("userId", "suspectAt", "suspectCount", "suspectCategory", "suspectKeys", "updatedAt")
+     VALUES ($1, now(), 1, $2, $3::jsonb, now())
+     ON CONFLICT ("userId") DO UPDATE SET "suspectAt" = now(), "suspectCount" = gta_penalty."suspectCount" + 1,
+       "suspectCategory" = EXCLUDED."suspectCategory",
+       "suspectKeys" = (SELECT coalesce(jsonb_agg(e), '[]'::jsonb) FROM (
+         SELECT e FROM jsonb_array_elements($3::jsonb || gta_penalty."suspectKeys") WITH ORDINALITY AS t(e, i) ORDER BY i LIMIT 20
+       ) x),
+       "updatedAt" = now()`,
+    [userId, category.slice(0, 40), entry],
+  )
+}
+
+export type SuspectSummary = { count: number; latest: { userId: string; name: string; at: string; category: string | null } | null }
+
+/** Non-admin accounts with a suspect key the admins have not marked «Το είδα» yet. */
+export async function getSuspectSummary(): Promise<SuspectSummary> {
+  await ensureStorage()
+  const { rows } = await pool.query<{ userId: string; name: string; suspectAt: Date; suspectCategory: string | null }>(
+    `SELECT p."userId", u.name, p."suspectAt", p."suspectCategory"
+     FROM gta_penalty p JOIN "user" u ON u.id = p."userId"
+     WHERE p."suspectAt" IS NOT NULL AND (p."suspectSeenAt" IS NULL OR p."suspectSeenAt" < p."suspectAt")
+       AND coalesce(u.role, '') <> 'superadmin'
+     ORDER BY p."suspectAt" DESC`,
+  )
+  const r = rows[0]
+  return {
+    count: rows.length,
+    latest: r ? { userId: r.userId, name: r.name, at: new Date(r.suspectAt).toISOString(), category: r.suspectCategory } : null,
+  }
+}
+
+/**
+ * Once per process: suspect rows without the submitted keys get them from the attempt history (the keys were
+ * stored there all along, the detector just runs again over them).
+ */
+let backfilled: Promise<void> | null = null
+export function backfillSuspectKeys(detect: (key: string) => string | null) {
+  backfilled ??= (async () => {
+    await ensureStorage()
+    const { rows } = await pool.query<{ userId: string; input: string; createdAt: Date }>(
+      `SELECT a."userId", a.input, a."createdAt" FROM carnival_key_attempt a
+       WHERE a.input IS NOT NULL AND a.result <> 'correct'
+         AND NOT EXISTS (SELECT 1 FROM gta_penalty p WHERE p."userId" = a."userId" AND jsonb_array_length(p."suspectKeys") > 0)
+       ORDER BY a."createdAt" DESC`,
+    )
+    const found = new Map<string, { key: string; category: string; at: string }[]>()
+    for (const r of rows) {
+      const category = detect(r.input)
+      if (!category) continue
+      const list = found.get(r.userId) ?? []
+      if (list.length < 20) list.push({ key: r.input.slice(0, 60), category, at: new Date(r.createdAt).toISOString() })
+      found.set(r.userId, list)
+    }
+    for (const [userId, list] of found) {
+      await pool.query(
+        `INSERT INTO gta_penalty ("userId", "suspectAt", "suspectCount", "suspectCategory", "suspectKeys", "suspectSeenAt", "updatedAt")
+         VALUES ($1, $2, $3, $4, $5::jsonb, NULL, now())
+         ON CONFLICT ("userId") DO UPDATE SET "suspectKeys" = EXCLUDED."suspectKeys",
+           "suspectAt" = coalesce(gta_penalty."suspectAt", EXCLUDED."suspectAt"),
+           "suspectCount" = greatest(gta_penalty."suspectCount", EXCLUDED."suspectCount"),
+           "suspectCategory" = coalesce(gta_penalty."suspectCategory", EXCLUDED."suspectCategory")`,
+        [userId, list[0].at, list.length, list[0].category, JSON.stringify(list)],
+      )
+    }
+  })().catch((err) => {
+    backfilled = null
+    console.error("[gta] suspect backfill failed:", (err as Error)?.message)
+  })
+  return backfilled
+}
+
+/** Admin pressed «Το είδα» on a suspect account. */
+export async function markSuspectSeen(userId: string) {
+  await ensureStorage()
+  await pool.query(`UPDATE gta_penalty SET "suspectSeenAt" = now() WHERE "userId" = $1`, [userId])
+}
+
 export async function liftPenalty(userId: string) {
   await ensureStorage()
   await pool.query(`UPDATE gta_penalty SET active = false, "liftedAt" = now(), "updatedAt" = now() WHERE "userId" = $1 AND active`, [userId])
@@ -273,6 +370,13 @@ export type PenaltyRow = {
   videoEndAt: string | null
   ackAt: string | null
   quotaResetAt: string | null
+  suspectAt: string | null
+  suspectCount: number
+  suspectCategory: string | null
+  /** A suspect key the admins have not marked «Το είδα» yet. */
+  suspectNew: boolean
+  /** What they submitted, newest first. */
+  suspectKeys: { key: string; category: string; at: string }[]
 }
 
 const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
@@ -283,7 +387,9 @@ export async function listPenalties(userIds: string[] | "all"): Promise<Map<stri
   if (userIds !== "all" && !userIds.length) return new Map()
   const { rows } = await pool.query(
     `SELECT "userId", active, source, category, count, "penalizedAt", "liftedAt", "noticeAt", "shownAt",
-            "videoStartAt", "videoEndAt", "seenAt", "quotaResetAt"
+            "videoStartAt", "videoEndAt", "seenAt", "quotaResetAt",
+            "suspectAt", "suspectCount", "suspectCategory", "suspectKeys",
+            ("suspectAt" IS NOT NULL AND ("suspectSeenAt" IS NULL OR "suspectSeenAt" < "suspectAt")) AS "suspectNew"
      FROM gta_penalty ${userIds === "all" ? "" : `WHERE "userId" = ANY($1)`}`,
     userIds === "all" ? [] : [userIds],
   )
@@ -304,6 +410,11 @@ export async function listPenalties(userIds: string[] | "all"): Promise<Map<stri
         videoEndAt: iso(r.videoEndAt),
         ackAt: iso(r.seenAt),
         quotaResetAt: iso(r.quotaResetAt),
+        suspectAt: iso(r.suspectAt),
+        suspectCount: Number(r.suspectCount ?? 0),
+        suspectCategory: r.suspectCategory ?? null,
+        suspectNew: !!r.suspectNew,
+        suspectKeys: Array.isArray(r.suspectKeys) ? r.suspectKeys : [],
       },
     ]),
   )

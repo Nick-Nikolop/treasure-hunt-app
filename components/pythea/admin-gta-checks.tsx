@@ -1,9 +1,9 @@
 "use client"
 
-import { Gavel, Loader2, RotateCcw } from "lucide-react"
+import { Check, Gavel, Loader2, RotateCcw, ShieldAlert } from "lucide-react"
 import { useMemo, useState } from "react"
 import { adminSetPenalty } from "@/app/admin/ai-tracker-actions"
-import { adminResetGtaQuota, type GtaAdminData } from "@/app/admin/gta-actions"
+import { adminMarkSuspectSeen, adminResetGtaQuota, type GtaAdminData } from "@/app/admin/gta-actions"
 import { EV } from "@/lib/analytics-events"
 import { track } from "@/lib/analytics-client"
 import type { GtaPlayerRow } from "@/lib/gta-giveaway/progress"
@@ -11,15 +11,24 @@ import { cn } from "@/lib/utils"
 import { QuotaChips } from "./admin-gta-quota"
 import { Pill, PillRow, ago } from "./admin-gta-shared"
 
-type Filter = "used" | "locked" | "partial" | "penalized" | "all"
+type Filter = "suspect" | "used" | "locked" | "partial" | "penalized" | "all"
 
 const FILTERS: { id: Filter; label: string }[] = [
+  { id: "suspect", label: "Ύποπτα κλειδιά" },
   { id: "used", label: "Έλεγξαν σήμερα" },
   { id: "locked", label: "Χωρίς ελέγχους τώρα" },
   { id: "partial", label: "Έχουν ξεκινήσει" },
   { id: "penalized", label: "Με ποινή" },
   { id: "all", label: "Όλοι" },
 ]
+
+const SUSPECT_LABEL: Record<string, string> = {
+  combined: "συνδυασμένο κλειδί",
+  equivalent: "ισοδύναμο κλειδί",
+  joined: "δύο κλειδιά κολλημένα",
+  variant: "παραλλαγή με μετατόπιση",
+  anagram: "αναγραμματισμός ισοδύναμου",
+}
 
 function Total({ label, value, hint, warn }: { label: string; value: number; hint?: string; warn?: boolean }) {
   return (
@@ -33,7 +42,9 @@ function Total({ label, value, hint, warn }: { label: string; value: number; hin
 
 /** «Έλεγχοι»: the state of everyone's tries at a glance, with reset / penalty right on the row. */
 export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChange: () => void }) {
-  const [filter, setFilter] = useState<Filter>("used")
+  const [filter, setFilter] = useState<Filter>(() =>
+    data.players.some((p) => data.penalties?.[p.userId]?.suspectNew && !p.isAdmin) ? "suspect" : "used",
+  )
   const [admins, setAdmins] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const quotas = data.quotas ?? {}
@@ -49,11 +60,12 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
       partial: !!q && !!q.nextAt && q.remaining > 0,
       penalized: !!penalties[p.userId]?.active,
       used: (use[p.userId]?.today ?? 0) > 0,
+      suspect: (penalties[p.userId]?.suspectCount ?? 0) > 0,
     }
   }
 
   const totals = useMemo(() => {
-    const t = { lastHour: 0, today: 0, total: 0, locked: 0, partial: 0, penalized: 0, players: 0 }
+    const t = { lastHour: 0, today: 0, total: 0, locked: 0, partial: 0, penalized: 0, players: 0, suspects: 0, suspectsNew: 0 }
     for (const p of people) {
       const u = use[p.userId]
       const g = groupOf(p)
@@ -64,6 +76,8 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
       if (g.partial) t.partial++
       if (g.penalized) t.penalized++
       if (g.used) t.players++
+      if (g.suspect) t.suspects++
+      if (penalties[p.userId]?.suspectNew) t.suspectsNew++
     }
     return t
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,6 +89,10 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
       return filter === "all" || g[filter]
     })
     return list.sort((a, b) => {
+      const na = penalties[a.userId]?.suspectNew ? 0 : 1
+      const nb = penalties[b.userId]?.suspectNew ? 0 : 1
+      if (na !== nb) return na - nb
+      if (filter === "suspect") return (penalties[b.userId]?.suspectAt ?? "").localeCompare(penalties[a.userId]?.suspectAt ?? "")
       const qa = quotas[a.userId]
       const qb = quotas[b.userId]
       const lockA = qa?.remaining === 0 ? 0 : 1
@@ -94,6 +112,14 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
     setBusy(`r:${p.userId}`)
     const ok = await adminResetGtaQuota(p.userId).catch(() => false)
     track(EV.adminGta, { action: "quota_reset", ok, from: "checks" })
+    setBusy(null)
+    onChange()
+  }
+
+  const seen = async (p: GtaPlayerRow) => {
+    setBusy(`s:${p.userId}`)
+    await adminMarkSuspectSeen(p.userId).catch(() => false)
+    track(EV.adminGta, { action: "suspect_seen" })
     setBusy(null)
     onChange()
   }
@@ -120,7 +146,26 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
     <section className="flex flex-col gap-4 rounded-sm border border-border bg-card/40 p-4 md:p-5">
       <h3 className="font-sans text-xs font-bold tracking-chip text-muted-foreground">ΚΑΤΑΣΤΑΣΗ ΕΛΕΓΧΩΝ</h3>
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
+      {totals.suspectsNew > 0 && (
+        <button
+          type="button"
+          onClick={() => setFilter("suspect")}
+          className="flex items-start gap-3 rounded-sm border-2 border-destructive bg-destructive/10 p-3 text-left font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+        >
+          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-bold text-foreground">
+              {totals.suspectsNew === 1 ? "1 λογαριασμός έγραψε ύποπτο κλειδί" : `${totals.suspectsNew} λογαριασμοί έγραψαν ύποπτο κλειδί`}
+            </span>
+            <span className="text-xs leading-relaxed text-muted-foreground">
+              Κλειδιά που βγαίνουν μόνο με κρυπτανάλυση. Καμία ποινή δεν μπαίνει αυτόματα: δες τι έγραψαν και πάτα «Τιμωρία» ή «Το είδα».
+            </span>
+          </span>
+        </button>
+      )}
+
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-7">
+        <Total label="ΥΠΟΠΤΑ ΚΛΕΙΔΙΑ" value={totals.suspects} hint={totals.suspectsNew ? `${totals.suspectsNew} νέα` : "λογαριασμοί"} warn={totals.suspectsNew > 0} />
         <Total label="ΤΕΛΕΥΤΑΙΑ ΩΡΑ" value={totals.lastHour} hint="έλεγχοι" />
         <Total label="ΣΗΜΕΡΑ" value={totals.today} hint={`από ${totals.players} ${totals.players === 1 ? "παίκτη" : "παίκτες"}`} />
         <Total label="ΣΥΝΟΛΙΚΑ" value={totals.total} hint="από την αρχή" />
@@ -146,7 +191,8 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
         <ul className="flex flex-col divide-y divide-border border-t border-border">
           {rows.map((p) => {
             const u = use[p.userId]
-            const active = !!penalties[p.userId]?.active
+            const pen = penalties[p.userId]
+            const active = !!pen?.active
             return (
               <li key={p.userId} className="flex flex-col gap-2 py-3 md:flex-row md:items-center md:gap-4">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -162,8 +208,39 @@ export function ChecksOverview({ data, onChange }: { data: GtaAdminData; onChang
                     </span>
                     {u?.lastAt && <span>· τελευταίος {ago(u.lastAt)}</span>}
                   </span>
+                  {pen && pen.suspectCount > 0 && (
+                    <div className={cn("mt-1 flex flex-col gap-1.5 rounded-sm border p-2.5", pen.suspectNew ? "border-destructive/70 bg-destructive/10" : "border-border")}>
+                      <span className="flex flex-wrap items-center gap-2 font-sans text-[11px] font-bold tracking-chip text-destructive">
+                        <ShieldAlert className="size-3.5" aria-hidden="true" />
+                        ΥΠΟΠΤΑ ΚΛΕΙΔΙΑ · {pen.suspectCount}
+                        {pen.suspectNew && <span className="rounded-sm bg-destructive px-1.5 text-[10px] text-background">ΝΕΟ</span>}
+                      </span>
+                      <ul className="flex flex-col gap-1">
+                        {pen.suspectKeys.slice(0, 8).map((e, i) => (
+                          <li key={`${e.at}-${i}`} className="flex flex-wrap items-baseline gap-x-2 font-sans text-xs">
+                            <span className="font-mono text-sm font-bold tracking-wider text-foreground">{e.key}</span>
+                            <span className="text-muted-foreground">{SUSPECT_LABEL[e.category] ?? e.category}</span>
+                            <span className="tabular-nums text-muted-foreground">· {ago(e.at)}</span>
+                          </li>
+                        ))}
+                        {!pen.suspectKeys.length && <li className="font-sans text-xs text-muted-foreground">Πριν αποθηκεύονταν τα κλειδιά: δες τα στην καρτέλα «Παίκτες».</li>}
+                      </ul>
+                    </div>
+                  )}
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  {pen?.suspectNew && (
+                    <button
+                      type="button"
+                      onClick={() => seen(p)}
+                      disabled={!!busy}
+                      data-track="admin-gta-checks-seen"
+                      className={cn(small, "border-border text-foreground hover:border-brass hover:text-brass")}
+                    >
+                      {busy === `s:${p.userId}` ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Check className="size-3.5" aria-hidden="true" />}
+                      Το είδα
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => reset(p)}

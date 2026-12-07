@@ -2,8 +2,9 @@
 
 import { getAdminUser } from "@/lib/admin"
 import { logActivity } from "@/lib/activity"
-import { clearKeyAttempts, getCheckUse, getKeyQuotas, listPenalties, resetKeyQuota, type CheckUse, type PenaltyRow } from "@/lib/carnival-intro/account"
+import { backfillSuspectKeys, clearKeyAttempts, getCheckUse, getSuspectSummary, markSuspectSeen, getKeyQuotas, listPenalties, resetKeyQuota, type CheckUse, type PenaltyRow, type SuspectSummary } from "@/lib/carnival-intro/account"
 import type { KeyQuota } from "@/lib/carnival-intro/limits"
+import { detectBruteKey } from "@/lib/gta-giveaway/brute"
 import { REVIEW_REASON_MAX } from "@/lib/gta-giveaway/config"
 import {
   funnelOf,
@@ -47,8 +48,14 @@ export interface GtaAdminData {
   checkUse: Record<string, CheckUse>
 }
 
+const suspectCategory = (key: string) => {
+  const hit = detectBruteKey(key, false)
+  return hit && hit.level !== "low" ? hit.category : null
+}
+
 export async function getGtaAdminData(): Promise<GtaAdminData | null> {
   if (!(await getAdminUser())) return null
+  await backfillSuspectKeys(suspectCategory)
   const [players, solved, anonymous, submissions, activity] = await Promise.all([
     getGtaPlayers(),
     getGtaSolvers(),
@@ -107,13 +114,28 @@ export interface GtaAdminAlert {
   winner: GtaSolver | null
   pending: number
   latest: { userId: string; name: string; submittedAt: string } | null
+  /** Players who typed a key only cryptanalysis produces, not yet marked «Το είδα». */
+  suspects: SuspectSummary
 }
 
 /** Light poll for the alert admins see anywhere on the site (new explanations to review). Null for everyone else. */
 export async function getGtaAdminAlert(): Promise<GtaAdminAlert | null> {
   if (!(await getAdminUser())) return null
-  const [{ winner }, summary] = await Promise.all([getGtaSolvers(), getGtaPendingSummary()])
-  return { winner, pending: summary.count, latest: summary.latest }
+  await backfillSuspectKeys(suspectCategory)
+  const [{ winner }, summary, suspects] = await Promise.all([
+    getGtaSolvers(),
+    getGtaPendingSummary(),
+    getSuspectSummary().catch((): SuspectSummary => ({ count: 0, latest: null })),
+  ])
+  return { winner, pending: summary.count, latest: summary.latest, suspects }
+}
+
+/** «Το είδα» on a suspect key alert. Does not penalise. */
+export async function adminMarkSuspectSeen(userId: unknown): Promise<boolean> {
+  const admin = await getAdminUser()
+  if (!admin || typeof userId !== "string" || !userId || userId.length > 80) return false
+  await markSuspectSeen(userId)
+  return true
 }
 
 /** Approve or reject a player's explanation, with an optional note the player sees. */

@@ -487,7 +487,9 @@ export function AdminGtaPanel() {
   if (!data) return <p className="font-sans text-sm text-destructive">Τα στοιχεία του giveaway δεν φόρτωσαν. Κάνε ανανέωση.</p>
 
   const pending = data.submissions.filter((s) => s.review.status === "pending").length
-  const tab: SubTab = picked ?? (pending ? "reviews" : "log")
+  const suspects = data.players.filter((p) => data.penalties?.[p.userId]?.suspectNew && !p.isAdmin).length
+  const linked = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("gta") : null
+  const tab: SubTab = picked ?? (linked === "checks" || suspects ? "checks" : pending ? "reviews" : "log")
   const open = (t: SubTab) => {
     setPicked(t)
     track(EV.adminGta, { action: `tab_${t}` })
@@ -498,7 +500,7 @@ export function AdminGtaPanel() {
       id: "checks",
       label: "Έλεγχοι",
       icon: <KeyRound className="size-4" aria-hidden="true" />,
-      badge: data.players.filter((p) => data.quotas?.[p.userId]?.remaining === 0 && !p.isAdmin).length || undefined,
+      badge: suspects || undefined,
     },
     { id: "players", label: "Παίκτες", icon: <Users className="size-4" aria-hidden="true" />, badge: data.players.length },
     { id: "reviews", label: "Αιτιολογήσεις", icon: <Hourglass className="size-4" aria-hidden="true" />, badge: pending || undefined },

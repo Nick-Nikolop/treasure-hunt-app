@@ -23,7 +23,7 @@ import { getPhaseContext, getPublicPhase } from '@/lib/phase-guard'
 import { isHeldByMaintenance } from '@/lib/site-maintenance'
 import { MaintenanceScreen } from '@/components/pythea/maintenance-screen'
 import { ViewAsBanner } from '@/components/landing6/view-as-banner'
-import { GtaWinnerAlert } from '@/components/gta-giveaway/winner-alert'
+import { GtaSuspectAlert, GtaWinnerAlert } from '@/components/gta-giveaway/winner-alert'
 import { GtaReviewNotice } from '@/components/gta-giveaway/review-notice'
 import { GtaCheckNotice } from '@/components/gta-giveaway/check-notice'
 import { getViewAsState, VIEW_AS_COOKIE } from '@/lib/view-as'
@@ -249,6 +249,7 @@ export default async function RootLayout({
             <CookieConsent />
             {/* Superadmins only: new GTA VI explanations to review. Nobody else polls or sees it. */}
             <GtaWinnerAlert />
+            <GtaSuspectAlert />
             {/* Signed-in players: the admins' decision on their GTA VI explanation, shown once. */}
             <GtaReviewNotice />
             {/* Signed-in players who checked a cryptanalysis key: video popup (+ penalty), decided on the server. */}
